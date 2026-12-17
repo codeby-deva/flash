@@ -1,0 +1,11 @@
+//! Platform-independent rules for Flash. Everything here can be tested
+//! without a desktop: command parsing, action validation, when to ask first,
+//! and the request formats of each AI service.
+
+pub mod agent;
+pub mod commands;
+pub mod connection;
+pub mod cost;
+pub mod options;
+pub mod providers;
+pub mod review;

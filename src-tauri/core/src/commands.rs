@@ -1,0 +1,807 @@
+//! Built-in commands and the one desktop tool a model may call.
+//! Port of `app/commands.js` and `app/shortcuts.js`. Every step a model sends
+//! goes through `validate` before anything reaches the desktop.
+
+use regex::Regex;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::sync::OnceLock;
+
+pub const MAX_STEPS: usize = 8;
+
+pub const ACTIONS: [&str; 14] = [
+    "open",
+    "move",
+    "click",
+    "double_click",
+    "right_click",
+    "scroll",
+    "press",
+    "type",
+    "label",
+    "box",
+    "line",
+    "copy_region",
+    "record",
+    "wait",
+];
+
+pub const FOLDERS: [&str; 5] = ["desktop", "downloads", "documents", "pictures", "videos"];
+
+/// Program name → (macOS app name, Windows target).
+pub const PROGRAMS: [(&str, &str, &str); 14] = [
+    ("calendar", "Calendar", "outlookcal:"),
+    ("mail", "Mail", "mailto:"),
+    ("calculator", "Calculator", "calc.exe"),
+    ("notes", "Notes", "notepad.exe"),
+    ("files", "Finder", "explorer.exe"),
+    ("browser", "Safari", "https://www.google.com"),
+    ("settings", "System Settings", "ms-settings:"),
+    ("music", "Music", "spotify:"),
+    ("camera", "Photo Booth", "microsoft.windows.camera:"),
+    ("spotify", "Spotify", "spotify:"),
+    ("chrome", "Google Chrome", "chrome.exe"),
+    ("slack", "Slack", "slack:"),
+    ("textedit", "TextEdit", "notepad.exe"),
+    ("notepad", "TextEdit", "notepad.exe"),
+];
+
+const ALIASES: [(&str, &str); 16] = [
+    ("safari", "browser"),
+    ("web browser", "browser"),
+    ("default browser", "browser"),
+    ("google chrome", "chrome"),
+    ("microsoft edge", "edge"),
+    ("microsoft word", "word"),
+    ("microsoft excel", "excel"),
+    ("microsoft teams", "teams"),
+    ("visual studio code", "vscode"),
+    ("vs code", "vscode"),
+    ("finder", "files"),
+    ("file explorer", "files"),
+    ("system settings", "settings"),
+    ("system preferences", "settings"),
+    ("photo booth", "camera"),
+    ("apple music", "music"),
+];
+
+const KEY_ALIASES: [(&str, &str); 52] = [
+    ("control", "ctrl"),
+    ("ctl", "ctrl"),
+    ("cmd", "primary"),
+    ("command", "primary"),
+    ("win", "meta"),
+    ("windows", "meta"),
+    ("super", "meta"),
+    ("os", "meta"),
+    ("gui", "meta"),
+    ("option", "alt"),
+    ("opt", "alt"),
+    ("return", "enter"),
+    ("cr", "enter"),
+    ("esc", "escape"),
+    ("del", "delete"),
+    ("bs", "backspace"),
+    ("spacebar", "space"),
+    ("space bar", "space"),
+    ("arrowup", "up"),
+    ("arrow_up", "up"),
+    ("arrow up", "up"),
+    ("arrowdown", "down"),
+    ("arrow_down", "down"),
+    ("arrow down", "down"),
+    ("arrowleft", "left"),
+    ("arrow_left", "left"),
+    ("arrow left", "left"),
+    ("arrowright", "right"),
+    ("arrow_right", "right"),
+    ("arrow right", "right"),
+    ("pgup", "pageup"),
+    ("page_up", "pageup"),
+    ("page up", "pageup"),
+    ("prior", "pageup"),
+    ("pgdn", "pagedown"),
+    ("page_down", "pagedown"),
+    ("page down", "pagedown"),
+    ("next", "pagedown"),
+    ("equal", "="),
+    ("equals", "="),
+    ("minus", "-"),
+    ("dash", "-"),
+    ("hyphen", "-"),
+    ("comma", ","),
+    ("period", "."),
+    ("dot", "."),
+    ("slash", "/"),
+    ("forwardslash", "/"),
+    ("bracketleft", "["),
+    ("leftbracket", "["),
+    ("bracketright", "]"),
+    ("rightbracket", "]"),
+];
+
+/// One desktop action. Positions and sizes use 0–1000 on each axis.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct Step {
+    pub action: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub x: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub y: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub w: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub h: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dy: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub seconds: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub effect: Option<String>,
+}
+
+impl Step {
+    pub fn new(action: &str) -> Self {
+        Step {
+            action: action.to_string(),
+            ..Default::default()
+        }
+    }
+    pub fn with_text(action: &str, text: &str) -> Self {
+        Step {
+            text: Some(text.to_string()),
+            ..Step::new(action)
+        }
+    }
+    pub fn is_click(&self) -> bool {
+        self.action.contains("click")
+    }
+    pub fn text(&self) -> &str {
+        self.text.as_deref().unwrap_or("")
+    }
+}
+
+/// A field a model filled with the wrong type. It is rejected when the action
+/// uses the field, like `Number.isFinite` and `typeof` in the original.
+const WRONG: f64 = f64::NAN;
+
+fn number(value: &Value, key: &str) -> Option<f64> {
+    match value.get(key) {
+        None | Some(Value::Null) => None,
+        Some(Value::Number(n)) => n.as_f64(),
+        Some(_) => Some(WRONG),
+    }
+}
+
+/// Read steps exactly as a model sent them. Nothing is trusted until `validate`.
+pub fn parse_steps(value: &Value) -> Result<Vec<Step>, String> {
+    let list = value
+        .as_array()
+        .ok_or_else(|| format!("Expected 1–{MAX_STEPS} actions"))?;
+    list.iter()
+        .map(|item| {
+            let action = item
+                .get("action")
+                .and_then(Value::as_str)
+                .ok_or("Unsupported action")?;
+            let text = match item.get("text") {
+                Some(Value::String(s)) => Some(s.clone()),
+                // A non-string text is rejected wherever text is required.
+                Some(Value::Null) | None => None,
+                Some(_) => None,
+            };
+            Ok(Step {
+                action: action.to_string(),
+                x: number(item, "x"),
+                y: number(item, "y"),
+                w: number(item, "w"),
+                h: number(item, "h"),
+                text,
+                dy: number(item, "dy"),
+                seconds: number(item, "seconds"),
+                effect: item
+                    .get("effect")
+                    .and_then(Value::as_str)
+                    .map(str::to_string),
+            })
+        })
+        .collect()
+}
+
+fn app_names() -> Vec<&'static str> {
+    PROGRAMS
+        .iter()
+        .map(|(name, _, _)| *name)
+        .chain(FOLDERS.iter().copied())
+        .collect()
+}
+
+/// "Chrome", "Google Chrome.app" and "Safari" mean listed programs.
+pub fn app_name(text: &str) -> String {
+    let collapsed = text.trim().to_lowercase();
+    let collapsed = whitespace().replace_all(&collapsed, " ");
+    let name = collapsed
+        .strip_suffix(".app")
+        .unwrap_or(&collapsed)
+        .to_string();
+    ALIASES
+        .iter()
+        .find(|(alias, _)| *alias == name)
+        .map(|(_, target)| target.to_string())
+        .unwrap_or(name)
+}
+
+pub fn program(name: &str) -> Option<(&'static str, &'static str)> {
+    PROGRAMS
+        .iter()
+        .find(|(id, _, _)| *id == name)
+        .map(|(_, mac, other)| (*mac, *other))
+}
+
+fn whitespace() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| Regex::new(r"\s+").unwrap())
+}
+
+fn chord_only() -> &'static Regex {
+    static R: OnceLock<Regex> = OnceLock::new();
+    R.get_or_init(|| {
+        Regex::new(
+            r"(?i)^(?:(?:primary|ctrl|alt|shift|meta)\s*\+\s*){0,4}(?:[a-z0-9,./=\[\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown)$",
+        )
+        .unwrap()
+    })
+}
+
+pub fn is_chord(text: &str) -> bool {
+    chord_only().is_match(text)
+}
+
+/// Empty components stay, so "+delete" and "ctrl++a" are rejected rather than
+/// silently dropped.
+pub fn normalize_shortcut(value: &str) -> String {
+    static PLUS: OnceLock<Regex> = OnceLock::new();
+    let plus = PLUS.get_or_init(|| Regex::new(r"\s*\+\s*").unwrap());
+    let lower = value.to_lowercase();
+    let collapsed = whitespace().replace_all(&lower, " ");
+    let joined = plus.replace_all(collapsed.trim(), "+");
+    joined
+        .split('+')
+        .map(|part| {
+            KEY_ALIASES
+                .iter()
+                .find(|(alias, _)| *alias == part)
+                .map(|(_, key)| *key)
+                .unwrap_or(part)
+        })
+        .collect::<Vec<_>>()
+        .join("+")
+}
+
+fn finite_in_range(n: Option<f64>) -> bool {
+    matches!(n, Some(v) if v.is_finite() && (0.0..=1000.0).contains(&v))
+}
+
+fn integer(n: Option<f64>) -> Option<i64> {
+    match n {
+        Some(v) if v.is_finite() && v.fract() == 0.0 => Some(v as i64),
+        _ => None,
+    }
+}
+
+/// Check a whole batch before the first action. Normalizes app names and
+/// shortcuts in place.
+pub fn validate(steps: &mut [Step]) -> Result<(), String> {
+    if steps.is_empty() || steps.len() > MAX_STEPS {
+        return Err(format!("Expected 1–{MAX_STEPS} actions"));
+    }
+    let names = app_names();
+    for s in steps.iter_mut() {
+        if !ACTIONS.contains(&s.action.as_str()) {
+            return Err("Unsupported action".into());
+        }
+        let a = s.action.as_str();
+        if ["open", "type", "press", "label"].contains(&a) {
+            match &s.text {
+                Some(t) if !t.is_empty() && t.encode_utf16().count() <= 5000 => {}
+                _ => return Err("Invalid text".into()),
+            }
+        }
+        if a == "open" {
+            let name = app_name(s.text());
+            if !names.contains(&name.as_str()) {
+                return Err("Unsupported app".into());
+            }
+            s.text = Some(name);
+        }
+        if a == "press" {
+            let chord = normalize_shortcut(s.text());
+            if !is_chord(&chord) {
+                return Err("Unsupported shortcut".into());
+            }
+            s.text = Some(chord);
+        }
+        let a = s.action.as_str();
+        if a == "scroll" && !matches!(integer(s.dy), Some(dy) if dy.abs() <= 3000) {
+            return Err("Invalid scroll amount".into());
+        }
+        if a == "record" && !matches!(integer(s.seconds), Some(n) if (1..=15).contains(&n)) {
+            return Err("Record 1–15 seconds".into());
+        }
+        if (["move", "label", "line", "box", "copy_region"].contains(&a)
+            || s.x.is_some()
+            || s.y.is_some())
+            && !(finite_in_range(s.x) && finite_in_range(s.y))
+        {
+            return Err("Invalid position".into());
+        }
+        if ["box", "line", "copy_region"].contains(&a) {
+            let sized = matches!(s.w, Some(w) if w.is_finite() && w > 0.0)
+                && matches!(s.h, Some(h) if h.is_finite() && h > 0.0);
+            if !sized
+                || s.x.unwrap_or(0.0) + s.w.unwrap_or(0.0) > 1000.0
+                || s.y.unwrap_or(0.0) + s.h.unwrap_or(0.0) > 1000.0
+            {
+                return Err("Invalid region".into());
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn without_command_prefix(input: &str) -> String {
+    static R: OnceLock<[Regex; 3]> = OnceLock::new();
+    let [a, b, c] = R.get_or_init(|| {
+        [
+            Regex::new(r"(?i)^(?:hey,?\s+)?(?:open\s*sky|flash),?\s+").unwrap(),
+            Regex::new(r"(?i)^(?:please,?\s+)?(?:can|could)\s+you\s+").unwrap(),
+            Regex::new(r"(?i)^please,?\s+").unwrap(),
+        ]
+    });
+    let t = a.replace(input, "");
+    let t = b.replace(&t, "");
+    c.replace(&t, "").into_owned()
+}
+
+pub fn spoken(input: &str) -> String {
+    static END: OnceLock<Regex> = OnceLock::new();
+    static PLEASE: OnceLock<Regex> = OnceLock::new();
+    let end = END.get_or_init(|| Regex::new(r"[.!?]+$").unwrap());
+    let please = PLEASE.get_or_init(|| Regex::new(r",? please$").unwrap());
+    let lower = input.trim().to_lowercase();
+    let stripped = end.replace(&lower, "");
+    let text = whitespace().replace_all(stripped.trim(), " ");
+    please
+        .replace(&without_command_prefix(&text), "")
+        .into_owned()
+}
+
+pub fn chinese_commands(language: &str) -> bool {
+    ["auto", "zh", "zh-Hans", "zh-Hant"].contains(&language)
+}
+
+const KEYS: [(&str, &str); 29] = [
+    ("new tab", "primary+t"),
+    ("open a new tab", "primary+t"),
+    ("open new tab", "primary+t"),
+    ("next tab", "ctrl+tab"),
+    ("previous tab", "ctrl+shift+tab"),
+    ("last tab", "primary+9"),
+    ("reopen closed tab", "primary+shift+t"),
+    ("reopen the last tab", "primary+shift+t"),
+    ("address bar", "primary+l"),
+    ("select the address bar", "primary+l"),
+    ("focus the address bar", "primary+l"),
+    ("find on page", "primary+f"),
+    ("find on this page", "primary+f"),
+    ("zoom in", "primary+="),
+    ("zoom out", "primary+-"),
+    ("reset zoom", "primary+0"),
+    ("actual size", "primary+0"),
+    ("page down", "pagedown"),
+    ("page up", "pageup"),
+    ("select all", "primary+a"),
+    ("copy selection", "primary+c"),
+    ("copy the selection", "primary+c"),
+    ("copy selected text", "primary+c"),
+    ("bold the selection", "primary+b"),
+    ("bold selected text", "primary+b"),
+    ("italicize the selection", "primary+i"),
+    ("italicize selected text", "primary+i"),
+    ("underline the selection", "primary+u"),
+    ("underline selected text", "primary+u"),
+];
+
+const NAVIGATION: [(&str, &str, &str); 11] = [
+    ("go back", "primary+[", "alt+left"),
+    ("go forward", "primary+]", "alt+right"),
+    ("switch apps", "primary+tab", "alt+tab"),
+    ("scroll to the top", "primary+up", "ctrl+home"),
+    ("scroll to the bottom", "primary+down", "ctrl+end"),
+    ("start of line", "primary+left", "home"),
+    ("end of line", "primary+right", "end"),
+    (
+        "select to the start of the line",
+        "primary+shift+left",
+        "shift+home",
+    ),
+    (
+        "select to the end of the line",
+        "primary+shift+right",
+        "shift+end",
+    ),
+    ("select previous word", "alt+shift+left", "ctrl+shift+left"),
+    ("select next word", "alt+shift+right", "ctrl+shift+right"),
+];
+
+fn press(text: &str) -> Step {
+    Step::with_text("press", text)
+}
+
+/// Each phrase maps to one action. Unrecognized clauses go to the model.
+pub fn shortcut(text: &str, mac: bool) -> Option<Step> {
+    if let Some((_, m, o)) = NAVIGATION.iter().find(|(p, _, _)| *p == text) {
+        return Some(press(if mac { m } else { o }));
+    }
+    if let Some((_, k)) = KEYS.iter().find(|(p, _)| *p == text) {
+        return Some(press(k));
+    }
+    static R: OnceLock<[Regex; 6]> = OnceLock::new();
+    let [relative, tab, arrow, scroll, clicks, screenshot] = R.get_or_init(|| {
+        [
+            Regex::new(r"^(?:go|switch) to (?:the )?((?:next|previous|last) tab)$").unwrap(),
+            Regex::new(r"^(?:go to |switch to )?tab ([1-9])$").unwrap(),
+            Regex::new(r"^press (?:the )?(left|right|up|down) arrow(?: key)?$").unwrap(),
+            Regex::new(
+                r"^scroll (up|down)(?: (a (?:little(?: bit)?|bit)(?: more)?|more|again|\d+))?$",
+            )
+            .unwrap(),
+            Regex::new(r"^(?:right|double)[ -]click$").unwrap(),
+            Regex::new(r"^(?:take a |copy a )?screenshot$").unwrap(),
+        ]
+    });
+    if let Some(c) = relative.captures(text) {
+        let name = c.get(1).unwrap().as_str();
+        return KEYS.iter().find(|(p, _)| *p == name).map(|(_, k)| press(k));
+    }
+    if let Some(c) = tab.captures(text) {
+        return Some(press(&format!("primary+{}", &c[1])));
+    }
+    if let Some(c) = arrow.captures(text) {
+        return Some(press(&c[1]));
+    }
+    if let Some(c) = scroll.captures(text) {
+        let amount = c.get(2).map(|m| m.as_str());
+        let dy: f64 = match amount {
+            Some(a) if a.starts_with("a ") => 200.0,
+            None | Some("more") | Some("again") => 600.0,
+            Some(n) => n.parse().unwrap_or(600.0),
+        };
+        return Some(Step {
+            dy: Some(if &c[1] == "up" { -dy } else { dy }),
+            ..Step::new("scroll")
+        });
+    }
+    if clicks.is_match(text) {
+        return Some(Step::new(if text.starts_with("right") {
+            "right_click"
+        } else {
+            "double_click"
+        }));
+    }
+    if screenshot.is_match(text) {
+        return Some(Step {
+            x: Some(0.0),
+            y: Some(0.0),
+            w: Some(1000.0),
+            h: Some(1000.0),
+            ..Step::new("copy_region")
+        });
+    }
+    None
+}
+
+/// A typed or spoken request that runs on this computer without a model.
+pub fn local(input: &str, language: &str, mac: bool) -> Option<Step> {
+    static R: OnceLock<[Regex; 7]> = OnceLock::new();
+    let [typed, label, chrome, arrow, open, press_key, record] = R.get_or_init(|| {
+        [
+            Regex::new(r"(?is)^type (.+)$").unwrap(),
+            Regex::new(r"(?is)^label (.+)$").unwrap(),
+            Regex::new(r"(?i)^(?:打开|打開|开启|開啟) *(?:Google +)?Chrome[。！.!]?$").unwrap(),
+            Regex::new(r"^按下?向([左右上下])[键鍵][。！.!]?$").unwrap(),
+            Regex::new(r"^open (?:up )?(?:(?:my|the) )?([a-z ]+?)(?: (app|folder))?$").unwrap(),
+            Regex::new(r"(?is)^press (.+)$").unwrap(),
+            Regex::new(r"^record (\d+)(?: seconds?)?$").unwrap(),
+        ]
+    });
+    if let Some(c) = typed.captures(input.trim_start()) {
+        if !c[1].trim().is_empty() {
+            return Some(Step::with_text("type", &c[1]));
+        }
+    }
+    if let Some(c) = label.captures(input.trim()) {
+        return Some(Step {
+            x: Some(500.0),
+            y: Some(400.0),
+            ..Step::with_text("label", &c[1])
+        });
+    }
+    if chinese_commands(language) {
+        if chrome.is_match(input.trim()) {
+            return Some(Step::with_text("open", "chrome"));
+        }
+        if let Some(c) = arrow.captures(input.trim()) {
+            let key = match &c[1] {
+                "左" => "left",
+                "右" => "right",
+                "上" => "up",
+                _ => "down",
+            };
+            return Some(press(key));
+        }
+    }
+    let text = spoken(input);
+    if let Some(c) = open.captures(&text) {
+        let name = app_name(&c[1]);
+        let kind = c.get(2).map(|m| m.as_str());
+        if (kind != Some("app") && FOLDERS.contains(&name.as_str()))
+            || (kind != Some("folder") && program(&name).is_some())
+        {
+            return Some(Step::with_text("open", &name));
+        }
+    }
+    if let Some(step) = shortcut(&text, mac) {
+        return Some(step);
+    }
+    // Normalize each candidate in order; an invalid one falls through, so
+    // "don't press enter" stays with the model.
+    let spaced = whitespace().replace_all(input.trim(), " ").into_owned();
+    for candidate in [
+        input.trim().to_string(),
+        without_command_prefix(&spaced),
+        text.clone(),
+    ] {
+        if let Some(c) = press_key.captures(&candidate) {
+            let chord = normalize_shortcut(&c[1]);
+            if is_chord(&chord) {
+                return Some(press(&chord));
+            }
+        }
+    }
+    if text == "click" {
+        return Some(Step::new("click"));
+    }
+    if let Some(c) = record.captures(&text) {
+        return Some(Step {
+            seconds: c[1].parse().ok(),
+            ..Step::new("record")
+        });
+    }
+    None
+}
+
+/// Resolves "a little more" only right after a successful local scroll.
+#[derive(Default)]
+pub struct LocalCommands {
+    previous: Option<(std::time::Instant, f64)>,
+}
+
+impl LocalCommands {
+    pub fn reset(&mut self) {
+        self.previous = None;
+    }
+    pub fn matches(&mut self, input: &str, language: &str, mac: bool) -> Option<Step> {
+        let previous = self.previous.take();
+        if let Some((at, direction)) = previous {
+            static MORE: OnceLock<Regex> = OnceLock::new();
+            static MORE_ZH: OnceLock<Regex> = OnceLock::new();
+            let more = MORE.get_or_init(|| {
+                Regex::new(r"^(?:a little more|a bit more|scroll a little more)$").unwrap()
+            });
+            let more_zh = MORE_ZH.get_or_init(|| {
+                Regex::new(r"^(?:再滚动一点|再滾動一點|再捲動一點)[。！？.!?]?$").unwrap()
+            });
+            if at.elapsed().as_millis() < 15000
+                && (more.is_match(&spoken(input))
+                    || (chinese_commands(language) && more_zh.is_match(input.trim())))
+            {
+                return Some(Step {
+                    dy: Some(direction * 200.0),
+                    ..Step::new("scroll")
+                });
+            }
+        }
+        local(input, language, mac)
+    }
+    pub fn completed(&mut self, step: &Step) {
+        if step.action == "scroll" {
+            if let Some(dy) = step.dy.filter(|d| *d != 0.0) {
+                self.previous = Some((std::time::Instant::now(), dy.signum()));
+            }
+        }
+    }
+}
+
+pub const EFFECTS: [&str; 7] = ["none", "pay", "delete", "run", "send", "move", "agree"];
+
+/// The desktop tool, in the Chat Completions shape (`function` nested).
+pub fn tool_parameters() -> Value {
+    let number = json!({ "type": "number", "minimum": 0, "maximum": 1000 });
+    json!({
+        "type": "object",
+        "required": ["steps"],
+        "properties": {
+            "steps": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": MAX_STEPS,
+                "items": {
+                    "type": "object",
+                    "required": ["action", "effect"],
+                    "properties": {
+                        "action": { "type": "string", "enum": ACTIONS },
+                        "x": number, "y": number, "w": number, "h": number,
+                        "text": {
+                            "type": "string",
+                            "description": format!("Literal typing, label, shortcut or app name: {}", app_names().join(", ")),
+                        },
+                        "dy": { "type": "integer", "description": "Scroll amount. Positive down." },
+                        "seconds": { "type": "number", "description": "Recording length, 1–15 seconds" },
+                        "effect": {
+                            "type": "string",
+                            "enum": EFFECTS,
+                            "description": "What this step itself causes. pay: buys, books or orders. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command. agree: accepts terms, installs or grants access. Otherwise none. Opensky asks the person first.",
+                        },
+                    },
+                },
+            },
+        },
+    })
+}
+
+pub const TOOL_NAME: &str = "desktop";
+
+pub fn tool_description() -> String {
+    format!("Perform 1–{MAX_STEPS} ordered actions per call, including waits. All positions and dimensions use 0 to 1000 on each axis. Inspect the new screen before the next batch.")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn steps(value: Value) -> Result<Vec<Step>, String> {
+        let mut list = parse_steps(&value)?;
+        validate(&mut list)?;
+        Ok(list)
+    }
+
+    #[test]
+    fn rejects_empty_and_long_batches() {
+        assert!(steps(json!([])).is_err());
+        let nine: Vec<Value> = (0..9).map(|_| json!({"action": "wait"})).collect();
+        assert_eq!(steps(json!(nine)).unwrap_err(), "Expected 1–8 actions");
+        assert!(steps(json!("click")).is_err());
+    }
+
+    #[test]
+    fn rejects_unknown_actions_and_bad_fields() {
+        assert_eq!(
+            steps(json!([{"action": "shell"}])).unwrap_err(),
+            "Unsupported action"
+        );
+        assert_eq!(
+            steps(json!([{"action": "type"}])).unwrap_err(),
+            "Invalid text"
+        );
+        assert_eq!(
+            steps(json!([{"action": "type", "text": 5}])).unwrap_err(),
+            "Invalid text"
+        );
+        assert_eq!(
+            steps(json!([{"action": "open", "text": "terminal"}])).unwrap_err(),
+            "Unsupported app"
+        );
+        assert_eq!(
+            steps(json!([{"action": "scroll", "dy": 1.5}])).unwrap_err(),
+            "Invalid scroll amount"
+        );
+        assert_eq!(
+            steps(json!([{"action": "scroll", "dy": 4000}])).unwrap_err(),
+            "Invalid scroll amount"
+        );
+        assert_eq!(
+            steps(json!([{"action": "record", "seconds": 20}])).unwrap_err(),
+            "Record 1–15 seconds"
+        );
+        assert_eq!(
+            steps(json!([{"action": "click", "x": 1001, "y": 3}])).unwrap_err(),
+            "Invalid position"
+        );
+        assert_eq!(
+            steps(json!([{"action": "click", "x": "5", "y": 3}])).unwrap_err(),
+            "Invalid position"
+        );
+        assert_eq!(
+            steps(json!([{"action": "move"}])).unwrap_err(),
+            "Invalid position"
+        );
+        assert_eq!(
+            steps(json!([{"action": "box", "x": 900, "y": 0, "w": 200, "h": 10}])).unwrap_err(),
+            "Invalid region"
+        );
+        assert_eq!(
+            steps(json!([{"action": "press", "text": "ctrl++a"}])).unwrap_err(),
+            "Unsupported shortcut"
+        );
+    }
+
+    #[test]
+    fn normalizes_names_and_chords() {
+        let list = steps(json!([
+            {"action": "open", "text": "Google Chrome.app"},
+            {"action": "press", "text": "Cmd + Shift + T"},
+            {"action": "click", "x": 10, "y": 20},
+        ]))
+        .unwrap();
+        assert_eq!(list[0].text(), "chrome");
+        assert_eq!(list[1].text(), "primary+shift+t");
+        assert_eq!(normalize_shortcut("+delete"), "+delete");
+        assert!(!is_chord("+delete"));
+        assert!(!is_chord("ctrl+enter+"));
+    }
+
+    #[test]
+    fn matches_built_in_commands() {
+        let mac = true;
+        assert_eq!(
+            local("open downloads", "auto", mac),
+            Some(Step::with_text("open", "downloads"))
+        );
+        assert_eq!(
+            local("Open up Safari, please.", "auto", mac),
+            Some(Step::with_text("open", "browser"))
+        );
+        assert_eq!(local("open the notes folder", "auto", mac), None);
+        assert_eq!(local("go back", "auto", mac), Some(press("primary+[")));
+        assert_eq!(local("go back", "auto", false), Some(press("alt+left")));
+        assert_eq!(local("press cmd+L", "auto", mac), Some(press("primary+l")));
+        assert_eq!(local("don't press enter", "auto", mac), None);
+        assert_eq!(
+            local("scroll down a bit", "auto", mac).unwrap().dy,
+            Some(200.0)
+        );
+        assert_eq!(local("scroll up", "auto", mac).unwrap().dy, Some(-600.0));
+        assert_eq!(
+            local("type Hello\nthere", "auto", mac).unwrap().text(),
+            "Hello\nthere"
+        );
+        assert_eq!(local("label Hi", "auto", mac).unwrap().x, Some(500.0));
+        assert_eq!(
+            local("screenshot", "auto", mac).unwrap().action,
+            "copy_region"
+        );
+        assert_eq!(
+            local("record 5 seconds", "auto", mac).unwrap().seconds,
+            Some(5.0)
+        );
+        assert_eq!(local("按向左键", "zh", mac), Some(press("left")));
+        assert_eq!(local("find the cheapest flight", "auto", mac), None);
+    }
+
+    #[test]
+    fn a_little_more_follows_only_a_recent_scroll() {
+        let mut local = LocalCommands::default();
+        assert_eq!(local.matches("a little more", "auto", true), None);
+        let step = local.matches("scroll up", "auto", true).unwrap();
+        local.completed(&step);
+        assert_eq!(
+            local.matches("a little more", "auto", true).unwrap().dy,
+            Some(-200.0)
+        );
+        // Used once, then forgotten.
+        assert_eq!(local.matches("a little more", "auto", true), None);
+    }
+}

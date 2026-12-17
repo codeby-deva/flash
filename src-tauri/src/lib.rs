@@ -1,0 +1,1106 @@
+//! Flash, the Rust build. Tauri runs the existing screens in the system's own
+//! web view (WebKit on macOS) instead of a bundled Chromium. Everything that
+//! touches keys, the screen or input lives here, in Rust.
+//!
+//! Port of the window, tray, shortcut and settings parts of `app/main.js`.
+
+mod capture;
+mod engine;
+mod platform;
+mod review_window;
+mod store;
+
+use engine::{engine, Engine};
+use flash_core::{commands, connection, options, providers};
+use serde_json::{json, Map, Value};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+use store::{keychain, Store};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::TrayIconBuilder;
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_autostart::{MacosLauncher, ManagerExt as _};
+use tauri_plugin_clipboard_manager::ClipboardExt;
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+use tauri_plugin_opener::OpenerExt;
+
+const BRIDGE: &str = include_str!("../bridge/sky.js");
+const DEFAULT_SHORTCUT: &str = "Control+Space";
+const LOGIN_FLAG: &str = "--login";
+const BAR: (f64, f64) = (240.0, 42.0);
+const SETUP: (f64, f64) = (720.0, 596.0);
+const SETUP_STEPS: [&str; 12] = [
+    "welcome", "mic", "voice", "ai", "chatgpt", "local", "key", "server", "access", "shortcut",
+    "practice", "ready",
+];
+
+/// What each window may send and ask for. Mirrors the allowlists in Electron's
+/// `preload.js` and `setup-preload.js`; anything else is refused in Rust.
+const BAR_SEND: [&str; 8] = [
+    "resize", "stop", "hide", "result", "audio", "command", "next", "warm",
+];
+const BAR_INVOKE: [&str; 12] = [
+    "voice",
+    "settings",
+    "set",
+    "connect",
+    "models",
+    "permissions",
+    "testAccess",
+    "shortcut",
+    "startAtLogin",
+    "checkUpdates",
+    "openLink",
+    "openSetup",
+];
+const SETUP_SEND: [&str; 9] = [
+    "step", "close", "minimize", "coach", "guide", "height", "drag", "reveal", "later",
+];
+const SETUP_INVOKE: [&str; 11] = [
+    "settings",
+    "set",
+    "connect",
+    "account",
+    "connector",
+    "onDevice",
+    "permissions",
+    "inspectServer",
+    "getKey",
+    "startAtLogin",
+    "setup",
+];
+
+struct Marks {
+    generation: AtomicU64,
+}
+
+struct Escape {
+    last: Mutex<Option<Instant>>,
+}
+
+#[derive(Default)]
+struct SetupState {
+    start: Mutex<Option<String>>,
+}
+
+fn bridge(role: &str) -> String {
+    BRIDGE.replace("__ROLE__", role)
+}
+
+pub(crate) fn ui(app: &AppHandle, name: &str, data: Value) {
+    let _ = app.emit_to("bar", "ui", json!([name, data]));
+}
+
+fn setup_send(app: &AppHandle, name: &str, data: Value) {
+    let _ = app.emit_to("setup", "setup", json!([name, data]));
+}
+
+pub(crate) fn with_store<T>(app: &AppHandle, f: impl FnOnce(&Store) -> T) -> T {
+    let state = app.state::<Mutex<Store>>();
+    let store = state.lock().unwrap();
+    f(&store)
+}
+
+fn write_store(app: &AppHandle, next: Map<String, Value>) -> Result<(), String> {
+    app.state::<Mutex<Store>>().lock().unwrap().write(next)
+}
+
+fn config(app: &AppHandle) -> Map<String, Value> {
+    with_store(app, |s| s.config.clone())
+}
+
+/// A key from the environment. A custom key only applies to its own address.
+fn env_key_for(
+    config: &Map<String, Value>,
+    env: &std::collections::HashMap<String, String>,
+    id: &str,
+) -> Option<String> {
+    let variable = providers::env_var(id)?;
+    let value = env.get(variable)?.clone();
+    if id == "custom" {
+        let root = env
+            .get("OPENSKY_CUSTOM_BASE_URL")
+            .and_then(|u| providers::normalize_base_url(u).ok());
+        if root.is_none() || root.as_deref() != config.get("customBaseUrl").and_then(Value::as_str)
+        {
+            return None;
+        }
+    }
+    Some(value)
+}
+
+fn env_key(store: &Store, id: &str) -> Option<String> {
+    env_key_for(&store.config, &store.env, id)
+}
+
+fn has_key(store: &Store, id: &str) -> bool {
+    env_key(store, id).is_some()
+        || providers::slot(id).is_some_and(|slot| store.config.contains_key(slot))
+}
+
+pub(crate) fn provider_id(store: &Store) -> String {
+    store
+        .str("provider")
+        .map(str::to_string)
+        .or_else(|| providers::available_key(|id| has_key(store, id)).map(str::to_string))
+        .unwrap_or_else(|| "chatgpt".into())
+}
+
+pub(crate) fn configured(app: &AppHandle) -> bool {
+    with_store(app, |s| {
+        s.str("provider").is_some() || providers::available_key(|id| has_key(s, id)).is_some()
+    })
+}
+
+/// The key for a service, from the environment or the Keychain. Never logged.
+pub(crate) fn api_key(app: &AppHandle, id: &str) -> Option<String> {
+    let (env, slot, root) = with_store(app, |s| {
+        (
+            env_key(s, id),
+            providers::slot(id).filter(|slot| s.config.contains_key(*slot)),
+            s.str("customBaseUrl").unwrap_or("").to_string(),
+        )
+    });
+    if env.is_some() {
+        return env;
+    }
+    let secret = keychain::get(slot?)?;
+    if id != "custom" {
+        return Some(secret);
+    }
+    // Checked again at use, in case the settings file was edited by hand.
+    secret
+        .strip_prefix(&format!("{root}\n"))
+        .map(str::to_string)
+}
+
+pub(crate) fn endpoint(app: &AppHandle, id: &str) -> Option<String> {
+    if id == "custom" {
+        return with_store(app, |s| {
+            s.str("customBaseUrl").map(providers::custom_endpoint)
+        });
+    }
+    providers::find(id).map(|p| p.endpoint.to_string())
+}
+
+pub(crate) fn slow(app: &AppHandle) -> bool {
+    with_store(app, |s| s.flag("slow").unwrap_or(false))
+}
+
+pub(crate) fn bar_focused(app: &AppHandle) -> bool {
+    app.get_webview_window("bar")
+        .and_then(|w| w.is_focused().ok())
+        .unwrap_or(false)
+}
+
+/// The primary display's work area in logical points: (x, y, width, height).
+fn work_area(app: &AppHandle) -> (f64, f64, f64, f64) {
+    app.primary_monitor()
+        .ok()
+        .flatten()
+        .map(|m| {
+            let scale = m.scale_factor();
+            let area = m.work_area();
+            (
+                area.position.x as f64 / scale,
+                area.position.y as f64 / scale,
+                area.size.width as f64 / scale,
+                area.size.height as f64 / scale,
+            )
+        })
+        .unwrap_or((0.0, 25.0, 1440.0, 875.0))
+}
+
+pub(crate) fn work_area_height(app: &AppHandle) -> (f64, f64) {
+    let (_, y, _, h) = work_area(app);
+    (y, h)
+}
+
+/// Where a question drops down from the bar, so it looks like part of it.
+pub(crate) fn below_bar(app: &AppHandle, width: f64) -> (f64, f64) {
+    let (x, y, w, _) = work_area(app);
+    let center = x + w / 2.0;
+    (
+        (center - width / 2.0).clamp(x, x + w - width).round(),
+        (y + 7.0).round(),
+    )
+}
+
+fn place_bar(app: &AppHandle, width: f64, height: f64) {
+    let Some(bar) = app.get_webview_window("bar") else {
+        return;
+    };
+    let (x, y, w, h) = work_area(app);
+    // Keep the bar's top center as its anchor.
+    let width = width.clamp(120.0, w);
+    let height = height.clamp(30.0, h - 14.0);
+    let _ = bar.set_size(tauri::LogicalSize::new(width, height));
+    let _ = bar.set_position(tauri::LogicalPosition::new(
+        (x + (w - width) / 2.0).round(),
+        y + 7.0,
+    ));
+}
+
+fn build_windows(app: &AppHandle) -> tauri::Result<()> {
+    WebviewWindowBuilder::new(app, "bar", WebviewUrl::App("bar.html".into()))
+        .title("Flash")
+        .inner_size(BAR.0, BAR.1)
+        .decorations(false)
+        .transparent(true)
+        .resizable(false)
+        .shadow(false)
+        .always_on_top(true)
+        .visible_on_all_workspaces(true)
+        .skip_taskbar(true)
+        .visible(false)
+        .initialization_script(bridge("bar"))
+        .build()?;
+    place_bar(app, BAR.0, BAR.1);
+    let (x, y, w, h) = app
+        .primary_monitor()?
+        .map(|m| {
+            let s = m.scale_factor();
+            (
+                m.position().x as f64 / s,
+                m.position().y as f64 / s,
+                m.size().width as f64 / s,
+                m.size().height as f64 / s,
+            )
+        })
+        .unwrap_or((0.0, 0.0, 1440.0, 900.0));
+    let overlay = WebviewWindowBuilder::new(app, "overlay", WebviewUrl::App("overlay.html".into()))
+        .title("Flash")
+        .position(x, y)
+        .inner_size(w, h)
+        .decorations(false)
+        .transparent(true)
+        .resizable(false)
+        .shadow(false)
+        .always_on_top(true)
+        .visible_on_all_workspaces(true)
+        .skip_taskbar(true)
+        .focusable(false)
+        .focused(false)
+        // Labels and Flash's own pointer stay out of every screenshot.
+        .content_protected(true)
+        .visible(false)
+        .initialization_script(bridge("overlay"))
+        .build()?;
+    overlay.set_ignore_cursor_events(true)?;
+    Ok(())
+}
+
+pub(crate) fn mark(app: &AppHandle, data: Value) {
+    let Some(overlay) = app.get_webview_window("overlay") else {
+        return;
+    };
+    let _ = overlay.show();
+    let _ = app.emit_to("overlay", "mark", json!([data]));
+    let marks = app.state::<Marks>();
+    let generation = marks.generation.fetch_add(1, Ordering::SeqCst) + 1;
+    let action = data["action"].as_str().unwrap_or("");
+    let wait = if matches!(action, "pointer" | "tap") {
+        900
+    } else {
+        7000
+    };
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(wait)).await;
+        if app.state::<Marks>().generation.load(Ordering::SeqCst) == generation {
+            clear_overlay(&app);
+        }
+    });
+}
+
+pub(crate) fn clear_overlay(app: &AppHandle) {
+    app.state::<Marks>()
+        .generation
+        .fetch_add(1, Ordering::SeqCst);
+    if let Some(overlay) = app.get_webview_window("overlay") {
+        let _ = overlay.hide();
+        let _ = app.emit_to("overlay", "clear", json!([]));
+    }
+}
+
+/// Esc stops while Flash works; a second Esc within a second hides the bar.
+pub(crate) fn watch_escape(app: &AppHandle, on: bool) {
+    let shortcuts = app.global_shortcut();
+    let registered = shortcuts.is_registered("Escape");
+    if !on {
+        if registered {
+            let _ = shortcuts.unregister("Escape");
+        }
+        return;
+    }
+    if registered {
+        return;
+    }
+    let _ = shortcuts.on_shortcut("Escape", |app, _, event| {
+        if event.state != ShortcutState::Pressed {
+            return;
+        }
+        let twice = {
+            let escape = app.state::<Escape>();
+            let mut last = escape.last.lock().unwrap();
+            let twice = last.is_some_and(|t| t.elapsed() < Duration::from_secs(1));
+            *last = Some(Instant::now());
+            twice
+        };
+        engine(app).stop("");
+        if twice {
+            hide_bar(app);
+        } else {
+            engine(app).end("note", json!("Stopped. Press Esc again to hide."));
+        }
+    });
+}
+
+fn hide_bar(app: &AppHandle) {
+    if let Some(bar) = app.get_webview_window("bar") {
+        let _ = bar.hide();
+    }
+}
+
+/// The icon, the shortcut and a second launch all lead here.
+fn open(app: &AppHandle) {
+    if with_store(app, |s| s.flag("onboarded").unwrap_or(false)) {
+        show(app);
+    } else {
+        let step = with_store(app, |s| s.str("setupStep").map(str::to_string));
+        open_setup(app, step.as_deref());
+    }
+}
+
+fn show(app: &AppHandle) {
+    let Some(bar) = app.get_webview_window("bar") else {
+        return;
+    };
+    let opened = !bar.is_visible().unwrap_or(false);
+    if !bar.is_focused().unwrap_or(false) {
+        *engine(app).previous.lock().unwrap() = platform::front_app();
+    }
+    let _ = bar.show();
+    let _ = bar.set_focus();
+    ui(app, "focus", Value::Null);
+    if opened && !engine(app).busy.load(Ordering::SeqCst) {
+        ui(app, "opened", Value::Null);
+    }
+}
+
+/// Hand the keyboard back to the app the person came from.
+pub(crate) fn release(app: &AppHandle) {
+    if !bar_focused(app) {
+        return;
+    }
+    if let Some(previous) = engine(app).previous.lock().unwrap().clone() {
+        platform::activate(previous.pid);
+    }
+}
+
+pub(crate) fn open_setup(app: &AppHandle, step: Option<&str>) {
+    let wanted = step.filter(|s| SETUP_STEPS.contains(s)).map(str::to_string);
+    if let Some(win) = app.get_webview_window("setup") {
+        if let Some(step) = &wanted {
+            setup_send(app, "go", json!(step));
+        }
+        let _ = win.unminimize();
+        let _ = win.show();
+        let _ = win.set_focus();
+        return;
+    }
+    app.state::<SetupState>()
+        .start
+        .lock()
+        .unwrap()
+        .clone_from(&wanted);
+    let (x, y, w, h) = work_area(app);
+    let scale = (w / (SETUP.0 + 32.0))
+        .min(h / (SETUP.1 + 32.0))
+        .clamp(0.8, 1.0);
+    let (width, height) = ((SETUP.0 * scale).round(), (SETUP.1 * scale).round());
+    let built = WebviewWindowBuilder::new(app, "setup", WebviewUrl::App("setup.html".into()))
+        .title("Flash")
+        .inner_size(width, height)
+        .position(
+            (x + (w - width) / 2.0).round(),
+            (y + ((h - height) * 0.55).max(0.0)).round(),
+        )
+        .decorations(false)
+        .transparent(true)
+        .resizable(false)
+        .maximizable(false)
+        .shadow(true)
+        .initialization_script(bridge("setup"))
+        .build();
+    if let Ok(win) = built {
+        let _ = win.set_zoom(scale);
+        let _ = win.set_focus();
+    }
+}
+
+pub(crate) fn copy_image(app: &AppHandle, image: image::RgbaImage) -> Result<(), String> {
+    let (w, h) = image.dimensions();
+    let picture = tauri::image::Image::new_owned(image.into_raw(), w, h);
+    app.clipboard()
+        .write_image(&picture)
+        .map_err(|_| "Couldn’t copy the screenshot.".to_string())
+}
+
+/// Open a listed folder or app. Names were validated against fixed lists, and
+/// no shell is involved.
+pub(crate) fn open_program(name: &str) -> Result<(), String> {
+    let folder = match name {
+        "desktop" => dirs::desktop_dir(),
+        "downloads" => dirs::download_dir(),
+        "documents" => dirs::document_dir(),
+        "pictures" => dirs::picture_dir(),
+        "videos" => dirs::video_dir(),
+        _ => None,
+    };
+    let mut command = std::process::Command::new("/usr/bin/open");
+    if let Some(dir) = folder {
+        command.arg(dir);
+    } else {
+        let (mac, _) = commands::program(name).ok_or("Unsupported app")?;
+        command.args(["-a", mac]);
+    }
+    let status = command
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .map_err(|_| format!("Could not open {name}."))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("Could not open {name}."))
+    }
+}
+
+fn permission_state() -> Value {
+    json!({
+        "input": if platform::trusted() { "ready" } else { "allow" },
+        "screen": if platform::screen_allowed() { "ready" } else { "allow" },
+        // Voice isn't ported yet, so the microphone is never asked for.
+        "mic": "allow",
+        "detail": "Allow Accessibility to click and type.",
+    })
+}
+
+fn credentials(store: &Store) -> Value {
+    let mut result = Map::new();
+    for id in [
+        "openai",
+        "google",
+        "api",
+        "vercel",
+        "deepseek",
+        "custom",
+        "openrouter",
+        "trustedrouter",
+        "routerlive",
+        "gemini",
+    ] {
+        let saved = providers::slot(id).is_some_and(|slot| store.config.contains_key(slot));
+        let env = env_key(store, id).and(providers::env_var(id));
+        result.insert(id.into(), json!({ "saved": saved, "env": env }));
+    }
+    let root = store
+        .env
+        .get("OPENSKY_CUSTOM_BASE_URL")
+        .filter(|_| store.env.contains_key("OPENSKY_CUSTOM_API_KEY"))
+        .and_then(|u| providers::normalize_base_url(u).ok())
+        .unwrap_or_default();
+    result["custom"]["envBaseUrl"] = json!(root);
+    Value::Object(result)
+}
+
+fn shortcut_keys(shortcut: &str) -> Vec<String> {
+    shortcut
+        .split('+')
+        .map(|k| match k {
+            "Control" => "⌃".to_string(),
+            "Alt" | "Option" => "⌥".to_string(),
+            "Shift" => "⇧".to_string(),
+            "Command" | "CommandOrControl" | "Super" => "⌘".to_string(),
+            other => other.to_string(),
+        })
+        .collect()
+}
+
+fn settings(app: &AppHandle) -> Value {
+    let login = app.autolaunch().is_enabled().unwrap_or(false);
+    let shortcut = with_store(app, |s| {
+        s.str("shortcut").unwrap_or(DEFAULT_SHORTCUT).to_string()
+    });
+    with_store(app, |s| {
+        let id = provider_id(s);
+        let mut models = Map::new();
+        for p in providers::PROVIDERS {
+            models.insert(p.id.into(), json!(providers::model(&s.config, p.id)));
+        }
+        json!({
+            "version": app.package_info().version.to_string(),
+            "packaged": !cfg!(debug_assertions),
+            "automaticUpdates": s.flag("automaticUpdates") != Some(false),
+            "updatesItself": false,
+            "updateProgress": "",
+            "provider": id,
+            "configured": s.str("provider").is_some() || providers::available_key(|p| has_key(s, p)).is_some(),
+            "model": providers::model(&s.config, &id),
+            "models": models,
+            "locale": "en",
+            "credentials": credentials(s),
+            "customBaseUrl": s.str("customBaseUrl").unwrap_or(""),
+            "hears": "here",
+            "language": s.str("language").unwrap_or("auto"),
+            "languages": [
+                { "id": "auto", "label": "Automatic", "native": "", "whisper": false, "examples": null, "status": null },
+                { "id": "en", "label": "English", "native": "English", "whisper": false, "examples": null, "status": null },
+            ],
+            "preferences": s.str("preferences").unwrap_or(""),
+            "slow": s.flag("slow").unwrap_or(false),
+            "reviewMode": flash_core::review::review_level(s.str("reviewMode")),
+            "shareControls": false,
+            "controlNames": false,
+            "pointerMode": s.str("pointerMode").unwrap_or("sensitive"),
+            "speed": s.str("speed").unwrap_or(""),
+            "shortcut": shortcut,
+            "shortcutKeys": shortcut_keys(&shortcut),
+            "shortcutFixed": false,
+            "show": s.str("show").unwrap_or("both"),
+            "startAtLogin": login,
+            "startAtLoginAvailable": true,
+            "startAtLoginError": null,
+            "startedAtLogin": std::env::args().any(|a| a == LOGIN_FLAG),
+            // Voice isn't in the Rust build yet.
+            "voice": false,
+            "autoListen": false,
+            "packagedVoice": false,
+            "onboarded": s.flag("onboarded").unwrap_or(false),
+            "setupStep": s.str("setupStep").unwrap_or(""),
+            "platform": std::env::consts::OS.replace("macos", "darwin"),
+            "hypr": false,
+            "gnome": false,
+            "permissions": permission_state(),
+        })
+    })
+}
+
+fn register_shortcut(app: &AppHandle, shortcut: &str) -> Result<(), String> {
+    app.global_shortcut()
+        .on_shortcut(shortcut, |app, _, event| {
+            if event.state == ShortcutState::Pressed {
+                open(app);
+            }
+        })
+        .map_err(|_| "Another app already uses this shortcut. Press a different one.".to_string())
+}
+
+fn refresh(app: &AppHandle) {
+    let data = settings(app);
+    ui(app, "prefs", data.clone());
+    setup_send(app, "prefs", data);
+}
+
+/// The text of a setting's window never decides more than that setting.
+fn change(app: &AppHandle, name: &str, value: Value) -> Result<Value, String> {
+    let next = options::set_option(&config(app), name, value)?;
+    write_store(app, next)?;
+    if ["language", "preferences", "speed", "localVoice", "voice"].contains(&name) {
+        engine(app).stop("");
+        engine(app).forget();
+    }
+    refresh(app);
+    Ok(settings(app))
+}
+
+/// Connect only after the form checks pass. Until then, the AI that worked
+/// before stays in place.
+fn connect(app: &AppHandle, choice: &Value) -> Result<Value, String> {
+    let id = choice["connection"].as_str().unwrap_or("");
+    let model = choice["model"].as_str().ok_or("Choose a model first.")?;
+    let key = choice["key"].as_str().unwrap_or("");
+    if providers::find(id).is_none() {
+        let name = providers::NOT_YET
+            .iter()
+            .find(|(p, _)| *p == id)
+            .map(|(_, n)| *n)
+            .unwrap_or("That connection");
+        return Err(format!(
+            "{name} isn’t in the Rust build of Flash yet. Use an API key or your own server."
+        ));
+    }
+    let current = config(app);
+    let base_url = choice["address"].as_str().map(str::to_string).or_else(|| {
+        current
+            .get("customBaseUrl")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+    });
+    let env_active = with_store(app, |s| {
+        let mut probe = s.config.clone();
+        if let Some(url) = base_url
+            .as_deref()
+            .and_then(|u| providers::normalize_base_url(u).ok())
+        {
+            probe.insert("customBaseUrl".into(), json!(url));
+        }
+        env_key_for(&probe, &s.env, id).is_some()
+    });
+    let before =
+        flash_core::review::review_level(current.get("reviewMode").and_then(Value::as_str));
+    let prefs = connection::Prefs {
+        provider: id,
+        model,
+        key,
+        base_url: base_url.as_deref(),
+        remove: false,
+    };
+    let (next, key_change) = connection::save(&current, &prefs, env_active)?;
+    match &key_change {
+        connection::KeyChange::Store { slot, secret } => keychain::set(slot, secret)?,
+        connection::KeyChange::Remove { slot } => keychain::remove(slot),
+        connection::KeyChange::Keep => {}
+    }
+    let after = flash_core::review::review_level(next.get("reviewMode").and_then(Value::as_str));
+    write_store(app, next)?;
+    engine(app).stop("");
+    engine(app).forget();
+    refresh(app);
+    if after != before {
+        engine(app).end(
+            "notice",
+            json!({
+                "title": "Flash asks again",
+                "text": "You switched AI, so it checks with you before anything that matters.",
+                "left": { "label": "Change", "act": "settings", "page": "ask" },
+                "right": { "label": "OK", "act": "dismiss" },
+            }),
+        );
+    }
+    Ok(settings(app))
+}
+
+/// List a server's models. Unlike the Electron build, it doesn't yet test
+/// which ones can see pictures.
+async fn inspect_server(
+    app: &AppHandle,
+    address: &str,
+    key: Option<&str>,
+) -> Result<Value, String> {
+    let root = providers::normalize_base_url(address)?;
+    let saved = if key.is_none() {
+        with_store(app, |s| s.str("customBaseUrl").map(str::to_string))
+            .filter(|r| *r == root)
+            .and_then(|_| api_key(app, "custom"))
+    } else {
+        None
+    };
+    let key = key.map(str::to_string).or(saved);
+    let client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(15))
+        .build()
+        .map_err(|_| "Couldn’t reach that server.".to_string())?;
+    let mut request = client.get(format!("{root}/models"));
+    if let Some(key) = &key {
+        request = request.bearer_auth(key);
+    }
+    let response = request
+        .send()
+        .await
+        .map_err(|_| "Couldn’t reach that server.".to_string())?;
+    if matches!(response.status().as_u16(), 401 | 403) {
+        return Err("The server refused the key.".into());
+    }
+    let body: Value = response.json().await.unwrap_or(Value::Null);
+    let mut ids: Vec<String> = body["data"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|m| m["id"].as_str().map(str::to_string))
+        .take(200)
+        .collect();
+    ids.sort();
+    if ids.is_empty() {
+        return Err("This server didn’t list any models. Load one, or type its name.".into());
+    }
+    let models: Vec<Value> = ids
+        .into_iter()
+        .map(|id| json!({ "id": id, "sees": null }))
+        .collect();
+    Ok(json!({ "root": root, "models": models, "open": key.is_none() }))
+}
+
+fn open_link(app: &AppHandle, address: &str) -> Result<Value, String> {
+    let host = address
+        .strip_prefix("https://")
+        .map(|r| r.split('/').next().unwrap_or(""));
+    if !host.is_some_and(|h| !h.is_empty() && !h.contains('@')) {
+        return Err("Flash only opens secure web addresses.".into());
+    }
+    app.opener()
+        .open_url(address, None::<&str>)
+        .map_err(|_| "Couldn’t open the link.".to_string())?;
+    Ok(Value::Null)
+}
+
+fn permissions(app: &AppHandle, action: &str) -> Value {
+    let pane = match action {
+        "input" if !platform::trusted() => Some("Privacy_Accessibility"),
+        "screen" if !platform::request_screen() => Some("Privacy_ScreenCapture"),
+        _ => None,
+    };
+    if let Some(pane) = pane {
+        let _ = app.opener().open_url(
+            format!("x-apple.systempreferences:com.apple.preference.security?{pane}"),
+            None::<&str>,
+        );
+    }
+    permission_state()
+}
+
+fn arg(args: &[Value], i: usize) -> &Value {
+    args.get(i).unwrap_or(&Value::Null)
+}
+
+async fn bar_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Value, String> {
+    match name {
+        "voice" => {
+            engine(app).end(
+                "notice",
+                json!({
+                    "title": "Voice is coming",
+                    "text": "Voice isn’t in the Rust build of Flash yet. Type your request instead.",
+                    "right": { "label": "OK", "act": "dismiss" },
+                }),
+            );
+            Ok(Value::Null)
+        }
+        "testAccess" => {
+            tauri::async_runtime::spawn_blocking(capture::frame)
+                .await
+                .map_err(|_| "Flash couldn’t see the screen.".to_string())??;
+            refresh(app);
+            Ok(permission_state())
+        }
+        "models" => Ok(json!([])),
+        "shortcut" => {
+            if arg(args, 0).as_str() != Some("change") {
+                return Ok(Value::Null);
+            }
+            let value = arg(args, 1)
+                .as_str()
+                .ok_or("Press a shortcut.")?
+                .to_string();
+            let old = with_store(app, |s| {
+                s.str("shortcut").unwrap_or(DEFAULT_SHORTCUT).to_string()
+            });
+            if let Err(error) = register_shortcut(app, &value) {
+                return Ok(json!({ "error": error, "keys": shortcut_keys(&value) }));
+            }
+            if old != value {
+                let _ = app.global_shortcut().unregister(old.as_str());
+            }
+            let mut next = config(app);
+            next.insert("shortcut".into(), json!(value));
+            write_store(app, next)?;
+            refresh(app);
+            Ok(json!({ "value": value }))
+        }
+        "checkUpdates" => {
+            engine(app).end(
+                "notice",
+                json!({
+                    "title": "Updates aren’t ready yet",
+                    "text": "The Rust build doesn’t update itself yet. Get new versions from the Flash repository.",
+                    "right": { "label": "OK", "act": "dismiss" },
+                }),
+            );
+            Ok(Value::Null)
+        }
+        "openSetup" => {
+            open_setup(app, arg(args, 0).as_str());
+            Ok(Value::Null)
+        }
+        _ => shared_invoke(app, name, args).await,
+    }
+}
+
+async fn shared_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Value, String> {
+    match name {
+        "settings" => Ok(settings(app)),
+        "set" => change(
+            app,
+            arg(args, 0).as_str().unwrap_or(""),
+            arg(args, 1).clone(),
+        ),
+        "connect" => connect(app, arg(args, 0)),
+        "permissions" => Ok(permissions(app, arg(args, 0).as_str().unwrap_or(""))),
+        "startAtLogin" => {
+            let enabled = arg(args, 0).as_bool().ok_or("Choose on or off.")?;
+            let launcher = app.autolaunch();
+            let done = if enabled {
+                launcher.enable()
+            } else {
+                launcher.disable()
+            };
+            done.map_err(|_| "Couldn’t change Open at login.".to_string())?;
+            refresh(app);
+            Ok(settings(app))
+        }
+        "openLink" => open_link(app, arg(args, 0).as_str().unwrap_or("")),
+        "getKey" => {
+            let id = arg(args, 0).as_str().unwrap_or("");
+            match providers::find(id)
+                .map(|p| p.key_page)
+                .filter(|p| !p.is_empty())
+            {
+                Some(page) => open_link(app, page),
+                None => Ok(Value::Null),
+            }
+        }
+        _ => Err(format!("{name} isn’t in the Rust build of Flash yet.")),
+    }
+}
+
+async fn setup_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Value, String> {
+    match name {
+        "account" | "connector" => {
+            Err("ChatGPT sign-in isn’t in the Rust build of Flash yet. Use an API key.".into())
+        }
+        "onDevice" => Err("Running AI on this Mac isn’t in the Rust build of Flash yet.".into()),
+        "inspectServer" => {
+            let address = arg(args, 0).as_str().unwrap_or("");
+            let key = arg(args, 1)
+                .as_str()
+                .map(str::trim)
+                .filter(|k| !k.is_empty());
+            inspect_server(app, address, key).await
+        }
+        "setup" => match arg(args, 0).as_str().unwrap_or("") {
+            "begin" => {
+                let start = app.state::<SetupState>().start.lock().unwrap().clone();
+                Ok(json!({ "step": start, "sizes": { "width": SETUP.0, "height": SETUP.1 } }))
+            }
+            "showBar" => {
+                show(app);
+                Ok(Value::Null)
+            }
+            "finish" => {
+                let mut next = config(app);
+                next.insert("onboarded".into(), json!(true));
+                next.remove("setupStep");
+                write_store(app, next)?;
+                if let Some(win) = app.get_webview_window("setup") {
+                    let _ = win.close();
+                }
+                refresh(app);
+                show(app);
+                Ok(Value::Null)
+            }
+            "listen" => Err("Typing only.".into()),
+            _ => Ok(Value::Null),
+        },
+        _ => shared_invoke(app, name, args).await,
+    }
+}
+
+fn bar_send(app: &AppHandle, name: &str, args: &[Value]) {
+    let engine = engine(app);
+    match name {
+        "resize" => {
+            if let (Some(w), Some(h)) = (arg(args, 0).as_f64(), arg(args, 1).as_f64()) {
+                if w.is_finite() && h.is_finite() {
+                    place_bar(app, w, h);
+                }
+            }
+        }
+        "stop" => engine.stop(""),
+        "hide" => {
+            engine.stop("");
+            hide_bar(app);
+        }
+        "command" => {
+            let Some(input) = arg(args, 0).as_str().filter(|t| !t.trim().is_empty()) else {
+                return;
+            };
+            let input = input.to_string();
+            tauri::async_runtime::spawn(engine.run(input));
+        }
+        "next" => match arg(args, 0).as_str().unwrap_or("") {
+            "asks:seen" => {
+                let mut next = config(app);
+                next.insert("asksLess".into(), json!(true));
+                let _ = write_store(app, next);
+            }
+            "daily:off" => {
+                let _ = change(app, "automaticUpdates", json!(false));
+            }
+            act @ ("retry" | "carry") => {
+                let request = engine.request.lock().unwrap().clone();
+                if request.is_empty() {
+                    return;
+                }
+                let input = if act == "retry" {
+                    request
+                } else {
+                    format!("Carry on with this request. Part of it may already be done, so look at the screen first: {request}")
+                };
+                tauri::async_runtime::spawn(engine.run(input));
+            }
+            other => {
+                if let Some(step) = other.strip_prefix("setup:") {
+                    open_setup(app, Some(step));
+                }
+            }
+        },
+        // Voice, screen frames from the renderer and warming a ChatGPT session
+        // belong to features that aren't ported yet.
+        _ => {}
+    }
+}
+
+fn setup_send_from(app: &AppHandle, name: &str, args: &[Value]) {
+    let Some(win) = app.get_webview_window("setup") else {
+        return;
+    };
+    match name {
+        "step" => {
+            if let Some(step) = arg(args, 0).as_str().filter(|s| SETUP_STEPS.contains(s)) {
+                let mut next = config(app);
+                next.insert("setupStep".into(), json!(step));
+                if ["practice", "ready"].contains(&step) {
+                    next.insert("onboarded".into(), json!(true));
+                }
+                let _ = write_store(app, next);
+            }
+        }
+        "close" => {
+            let _ = win.close();
+        }
+        "minimize" => {
+            let _ = win.minimize();
+        }
+        _ => {}
+    }
+}
+
+/// Every call from a window's `sky` bridge arrives here. The window's label
+/// decides which names it may use, exactly like Electron's preload lists.
+#[tauri::command]
+async fn sky(
+    app: AppHandle,
+    webview_window: tauri::WebviewWindow,
+    kind: String,
+    name: String,
+    args: Vec<Value>,
+) -> Result<Value, String> {
+    let label = webview_window.label().to_string();
+    match (label.as_str(), kind.as_str()) {
+        ("bar", "send") if BAR_SEND.contains(&name.as_str()) => {
+            bar_send(&app, &name, &args);
+            Ok(Value::Null)
+        }
+        ("bar", "invoke") if BAR_INVOKE.contains(&name.as_str()) => {
+            bar_invoke(&app, &name, &args).await
+        }
+        ("setup", "send") if SETUP_SEND.contains(&name.as_str()) => {
+            setup_send_from(&app, &name, &args);
+            Ok(Value::Null)
+        }
+        ("setup", "invoke") if SETUP_INVOKE.contains(&name.as_str()) => {
+            setup_invoke(&app, &name, &args).await
+        }
+        _ => Err("Unknown window.".into()),
+    }
+}
+
+/// Only the open approval window can use this.
+#[tauri::command]
+fn review(
+    app: AppHandle,
+    webview_window: tauri::WebviewWindow,
+    kind: String,
+    value: Value,
+) -> Result<Value, String> {
+    review_window::handle(&app, webview_window.label(), &kind, &value)
+}
+
+fn tray(app: &AppHandle) -> tauri::Result<()> {
+    let show_item = MenuItem::with_id(app, "show", "Ask Flash", true, None::<&str>)?;
+    let settings_item = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
+    let stop_item = MenuItem::with_id(app, "stop", "Stop", true, None::<&str>)?;
+    let separator = PredefinedMenuItem::separator(app)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit Flash", true, None::<&str>)?;
+    let menu = Menu::with_items(
+        app,
+        &[&show_item, &settings_item, &stop_item, &separator, &quit],
+    )?;
+    TrayIconBuilder::with_id("flash")
+        .icon_templated(tauri::image::Image::from_bytes(include_bytes!(
+            "../icons/tray.png"
+        ))?)
+        .tooltip("Flash")
+        .menu(&menu)
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "show" => open(app),
+            "settings" => {
+                show(app);
+                ui(app, "open", json!("main"));
+            }
+            "stop" => engine(app).stop(""),
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .build(app)?;
+    Ok(())
+}
+
+pub fn run() {
+    // Before any other thread starts: keep keys out of apps Flash opens.
+    let env = store::take_provider_environment();
+    tauri::Builder::default()
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            Some(vec![LOGIN_FLAG]),
+        ))
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
+        .manage(Marks {
+            generation: AtomicU64::new(0),
+        })
+        .manage(Escape {
+            last: Mutex::new(None),
+        })
+        .manage(SetupState::default())
+        .manage(review_window::Reviews::default())
+        .setup(move |app| {
+            #[cfg(target_os = "macos")]
+            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+            let handle = app.handle().clone();
+            let dir = app.path().app_config_dir()?;
+            app.manage(Mutex::new(Store::open(dir, env)));
+            app.manage(Arc::new(Engine::new(handle.clone())));
+            build_windows(&handle)?;
+            tray(&handle)?;
+            let shortcut = with_store(&handle, |s| {
+                s.str("shortcut").unwrap_or(DEFAULT_SHORTCUT).to_string()
+            });
+            if register_shortcut(&handle, &shortcut).is_err() && shortcut != DEFAULT_SHORTCUT {
+                let _ = register_shortcut(&handle, DEFAULT_SHORTCUT);
+            }
+            // A login launch waits in the menu bar.
+            if !std::env::args().any(|a| a == LOGIN_FLAG) {
+                open(&handle);
+            }
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![sky, review])
+        .run(tauri::generate_context!())
+        .expect("error while running Flash");
+}

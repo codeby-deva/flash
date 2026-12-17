@@ -14,3 +14,5 @@ vendor/
 *.key
 coverage/
 preferences.json
+src-tauri/target/
+src-tauri/gen/
