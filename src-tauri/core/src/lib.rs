@@ -11,3 +11,4 @@ pub mod options;
 pub mod presets;
 pub mod providers;
 pub mod review;
+pub mod speech;

@@ -161,6 +161,7 @@ impl Engine {
     }
 
     pub fn stop(&self, message: &str) {
+        crate::voice::stop(&self.app);
         self.locals.lock().unwrap().reset();
         self.cancel();
         review_window::dismiss(&self.app);

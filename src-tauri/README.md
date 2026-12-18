@@ -7,7 +7,7 @@ This folder is the Rust build of Flash. It replaces Electron with [Tauri 2](http
 
 The Electron app in `app/main.js` hasn't been deleted yet. Both builds read the same pages.
 
-Status: **phase 1, macOS only.** The build compiles for Apple Silicon. Nobody has run it on a Mac yet, so expect rough edges the first time.
+Status: **macOS only.** The build compiles for Apple Silicon and has been opened on a Mac. Voice and ChatGPT sign-in are new and haven't been tried on a Mac yet.
 
 ## Build and run on a Mac
 
@@ -29,6 +29,26 @@ cd src-tauri && cargo tauri build
 
 The first time it runs, macOS asks for Accessibility and Screen Recording. Allow both in System Settings → Privacy & Security, then quit and reopen Flash. The default shortcut is ⌃Space.
 
+Flash has no Dock icon. To quit it, click its icon in the menu bar and choose **Quit Flash**, or run `pkill -x flash`.
+
+### Choosing an AI
+
+- **ChatGPT:** sign in with your ChatGPT account. Requests count toward your plan. The first time, Flash downloads OpenAI's Codex program (version 0.178.0 from registry.npmjs.org, checked against its SHA-512) into its own folder. If Codex is already installed, Flash uses that copy instead. Codex runs with its shell, apps and web search turned off; Flash only gives it the `desktop` tool.
+- **An API key:** pick a service (Claude, OpenAI, Google, xAI Grok, OpenRouter, DeepSeek, Mistral, Groq, Vercel), paste a key, then choose a model from the list the service returns.
+- **Any other service:** type the address of any OpenAI-compatible API (for example `https://example.com/v1`) and its key, if it has one.
+
+A Claude or SuperGrok subscription can't be used here, because their terms don't allow third-party apps. Use an API key for those services instead.
+
+### Name
+
+Settings → Shortcut and name lets you give Flash a name, such as "Jarvis". Start a request with it ("Jarvis, open Safari") and the name is left out of the request. The AI is also told what you call it.
+
+### Voice
+
+Press the microphone in the bar, or turn on "Start listening when Flash opens". Your Mac turns speech into text by itself (Apple's on-device speech recognition). Flash refuses a language that has no on-device model, so the sound is never sent to Apple or anyone else, and it's never saved.
+
+macOS asks twice: once for the microphone, then once for speech recognition. If a language is missing, turn on Dictation in System Settings → Keyboard and let it download. In Settings → Voice → Language, "Automatic" follows your Mac's language; English and Spanish can also be chosen.
+
 Tests for the logic that doesn't need a screen (commands, costs, review rules, providers, settings) run on any system:
 
 ```bash
@@ -45,8 +65,14 @@ cd src-tauri/core && cargo test
 | `core/src/providers.rs` | AI services, endpoints, models | `providers.js` |
 | `core/src/connection.rs` | Switching AI and storing its key | `connections.js` |
 | `core/src/options.rs` | Settings validation | `options.js` |
+| `core/src/presets.rs` | Services on the "API key" screen | `providers.js` |
+| `core/src/chatgpt.rs` | ChatGPT model list, sign-in check, unpacking Codex | `codex.js`, `connector.js` |
+| `core/src/speech.rs` | Where a spoken request starts and ends | `speech.js` |
 | `core/src/agent.rs` | Instructions, messages, replies, the `desktop` tool | `openai.js`, `chat-completions.js`, `conversation.js` |
 | `src/engine.rs` | The ask → check → act loop, stop and takeover | `main.js` (execute) |
+| `src/engine/chatgpt.rs` | Requests through ChatGPT | `codex.js` |
+| `src/codex.rs` | Installing and running Codex | `connector.js`, `codex.js` |
+| `src/voice.rs`, `src/voice/apple.rs` | Microphone permission, speech to text | `speech.js`, `whisper.js`, `permissions.js` |
 | `src/review_window.rs` | The approval window | `controls/review-preload.js` |
 | `src/platform/mac.rs` | Mouse, keyboard, scroll, front app, permissions | `native.js` |
 | `src/capture.rs` | Screenshots | renderer capture in `main.js` |
@@ -64,19 +90,17 @@ cd src-tauri/core && cargo test
   - At start, Flash removes `*_API_KEY` variables from its own environment, so apps it opens don't inherit them.
   - A key for your own server only works with the address it was saved for.
 - **No shell.** Apps and folders open through `/usr/bin/open` with fixed names. Screen text and model replies never reach a command line.
+- **Only the bar can use the microphone.** Every other window is refused. The bar only gets it while voice is on.
 
 ## Not ported yet
 
 These show a "not in the Rust build yet" message or are hidden:
 
-- Voice: speech in and out, Whisper, OpenAI Realtime, Gemini Live (direct or through OpenRouter), MiniCPM Live.
-- ChatGPT sign-in (Codex).
+- Spoken replies, answering a question by voice, and AI services that hear you directly (OpenAI Realtime, Gemini Live, MiniCPM Live). Voice always turns speech into text on the Mac first.
 - AI running on this Mac: Flash on this Mac, Ollama, MonstarX Studio.
-
-The connections that work are API keys for OpenAI, Google, OpenRouter, Vercel, DeepSeek and TrustedRouter, plus your own OpenAI-compatible server.
 - The numbered controls map (Accessibility tree), on-screen labels and OCR.
 - Updates, recording, workflows, the coach and helper windows, and other languages. The Rust build uses English only.
-- Model lists from each service (you type the model name), and checking which of your server's models can see pictures.
+- Checking which of a service's models can see pictures.
 - Windows and Linux.
 - Your settings and keys from the Electron build aren't copied over. Set Flash up again once.
 
@@ -88,9 +112,11 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 25 passed.
+- `cargo test` in `core`: 44 passed.
 - Prettier on the changed pages and bridges: clean.
 
-Not run yet: launching the app, real input, screen capture, the Keychain and a live AI request. These need a Mac.
+Not run yet: real input, screen capture, the Keychain, ChatGPT sign-in, voice and a live AI request. These need a Mac.
+
+New dependencies since phase 1: `sha2`, `flate2` and `tar` (checking and unpacking Codex), and `objc2-speech`, `objc2-avf-audio`, `objc2-av-foundation` and `block2` (Apple's speech recognition and microphone permission).
 
 To cross-check from Linux like this, set `CC_aarch64_apple_darwin=clang` and `AR_aarch64_apple_darwin=llvm-ar-18`. Don't set them on a Mac.

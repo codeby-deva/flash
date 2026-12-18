@@ -13,6 +13,7 @@ mod engine;
 mod platform;
 mod review_window;
 mod store;
+mod voice;
 
 use engine::{engine, Engine};
 use flash_core::{commands, connection, options, presets, providers};
@@ -95,7 +96,7 @@ pub(crate) fn ui(app: &AppHandle, name: &str, data: Value) {
     let _ = app.emit_to("bar", "ui", json!([name, data]));
 }
 
-fn setup_send(app: &AppHandle, name: &str, data: Value) {
+pub(crate) fn setup_send(app: &AppHandle, name: &str, data: Value) {
     let _ = app.emit_to("setup", "setup", json!([name, data]));
 }
 
@@ -277,6 +278,15 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .skip_taskbar(true)
         .visible(false)
         .initialization_script(bridge("bar"))
+        .on_permission_request(|webview, kind| {
+            use tauri::webview::{PermissionKind, PermissionResponse};
+            if matches!(kind, PermissionKind::Microphone) && voice::may_record(webview.app_handle())
+            {
+                PermissionResponse::Allow
+            } else {
+                PermissionResponse::Deny
+            }
+        })
         .build()?;
     place_bar(app, BAR.0, BAR.1);
     let (x, y, w, h) = app
@@ -528,8 +538,7 @@ fn permission_state() -> Value {
     json!({
         "input": if platform::trusted() { "ready" } else { "allow" },
         "screen": if platform::screen_allowed() { "ready" } else { "allow" },
-        // Voice isn't ported yet, so the microphone is never asked for.
-        "mic": "allow",
+        "mic": voice::mic_state(),
         "detail": "Allow Accessibility to click and type.",
     })
 }
@@ -608,7 +617,8 @@ fn settings(app: &AppHandle) -> Value {
             "language": s.str("language").unwrap_or("auto"),
             "languages": [
                 { "id": "auto", "label": "Automatic", "native": "", "whisper": false, "examples": null, "status": null },
-                { "id": "en", "label": "English", "native": "English", "whisper": false, "examples": null, "status": null },
+                { "id": "en", "label": "English", "native": "English", "whisper": true, "examples": null, "status": null },
+                { "id": "es", "label": "Spanish", "native": "Español", "whisper": true, "examples": ["Desplázate hacia abajo"], "status": null },
             ],
             "preferences": s.str("preferences").unwrap_or(""),
             "callName": s.str("callName").unwrap_or(""),
@@ -626,10 +636,10 @@ fn settings(app: &AppHandle) -> Value {
             "startAtLoginAvailable": true,
             "startAtLoginError": null,
             "startedAtLogin": std::env::args().any(|a| a == LOGIN_FLAG),
-            // Voice isn't in the Rust build yet.
-            "voice": false,
-            "autoListen": false,
-            "packagedVoice": false,
+            "voice": s.flag("voice") != Some(false),
+            "autoListen": s.flag("autoListen").unwrap_or(false),
+            // The Mac turns speech into text itself; nothing to install.
+            "packagedVoice": cfg!(target_os = "macos"),
             "onboarded": s.flag("onboarded").unwrap_or(false),
             "setupStep": s.str("setupStep").unwrap_or(""),
             "platform": std::env::consts::OS.replace("macos", "darwin"),
@@ -893,10 +903,16 @@ fn open_link(app: &AppHandle, address: &str) -> Result<Value, String> {
     Ok(Value::Null)
 }
 
-fn permissions(app: &AppHandle, action: &str) -> Value {
+async fn permissions(app: &AppHandle, action: &str) -> Value {
+    if matches!(action, "askMic" | "mic") && voice::mic_state() == "allow" {
+        // macOS asks once. After that the switch is in System Settings.
+        voice::ask_mic().await;
+        return permission_state();
+    }
     let pane = match action {
         "input" if !platform::trusted() => Some("Privacy_Accessibility"),
         "screen" if !platform::request_screen() => Some("Privacy_ScreenCapture"),
+        "mic" if voice::mic_state() != "ready" => Some("Privacy_Microphone"),
         _ => None,
     };
     if let Some(pane) = pane {
@@ -914,17 +930,7 @@ fn arg(args: &[Value], i: usize) -> &Value {
 
 async fn bar_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Value, String> {
     match name {
-        "voice" => {
-            engine(app).end(
-                "notice",
-                json!({
-                    "title": "Voice is coming",
-                    "text": "Voice isn’t in the Rust build of Flash yet. Type your request instead.",
-                    "right": { "label": "OK", "act": "dismiss" },
-                }),
-            );
-            Ok(Value::Null)
-        }
+        "voice" => voice::start(app, arg(args, 0).as_bool() == Some(true)).await,
         "testAccess" => {
             tauri::async_runtime::spawn_blocking(capture::frame)
                 .await
@@ -982,7 +988,7 @@ async fn shared_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Va
             arg(args, 1).clone(),
         ),
         "connect" => connect(app, arg(args, 0)),
-        "permissions" => Ok(permissions(app, arg(args, 0).as_str().unwrap_or(""))),
+        "permissions" => Ok(permissions(app, arg(args, 0).as_str().unwrap_or("")).await),
         "startAtLogin" => {
             let enabled = arg(args, 0).as_bool().ok_or("Choose on or off.")?;
             let launcher = app.autolaunch();
@@ -1068,7 +1074,14 @@ async fn setup_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Val
                 show(app);
                 Ok(Value::Null)
             }
-            "listen" => Err("Typing only.".into()),
+            "listen" => {
+                voice::trial(app);
+                Ok(Value::Null)
+            }
+            "quiet" => {
+                voice::end_trial(app);
+                Ok(Value::Null)
+            }
             _ => Ok(Value::Null),
         },
         _ => shared_invoke(app, name, args).await,
@@ -1086,6 +1099,16 @@ fn bar_send(app: &AppHandle, name: &str, args: &[Value]) {
             }
         }
         "stop" => engine.stop(""),
+        "audio" => {
+            let block: Option<Vec<u8>> = arg(args, 0).as_array().and_then(|a| {
+                a.iter()
+                    .map(|b| b.as_u64().and_then(|b| u8::try_from(b).ok()))
+                    .collect()
+            });
+            if let Some(block) = block {
+                voice::audio(app, block);
+            }
+        }
         "hide" => {
             engine.stop("");
             hide_bar(app);
@@ -1137,6 +1160,9 @@ fn setup_send_from(app: &AppHandle, name: &str, args: &[Value]) {
     match name {
         "step" => {
             if let Some(step) = arg(args, 0).as_str().filter(|s| SETUP_STEPS.contains(s)) {
+                if step != "voice" {
+                    voice::end_trial(app);
+                }
                 let mut next = config(app);
                 next.insert("setupStep".into(), json!(step));
                 if ["practice", "ready"].contains(&step) {
@@ -1146,6 +1172,7 @@ fn setup_send_from(app: &AppHandle, name: &str, args: &[Value]) {
             }
         }
         "close" => {
+            voice::end_trial(app);
             let _ = win.close();
         }
         "minimize" => {
@@ -1244,6 +1271,7 @@ pub fn run() {
             last: Mutex::new(None),
         })
         .manage(SetupState::default())
+        .manage(voice::Voice::default())
         .manage(review_window::Reviews::default())
         .setup(move |app| {
             #[cfg(target_os = "macos")]

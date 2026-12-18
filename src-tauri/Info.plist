@@ -4,6 +4,8 @@
 <dict>
   <key>NSMicrophoneUsageDescription</key>
   <string>Flash listens while voice control is active.</string>
+  <key>NSSpeechRecognitionUsageDescription</key>
+  <string>Flash turns what you say into text, on this Mac only.</string>
   <key>LSUIElement</key>
   <true/>
 </dict>
