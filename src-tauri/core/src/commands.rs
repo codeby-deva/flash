@@ -668,6 +668,10 @@ pub fn tool_parameters() -> Value {
         "type": "object",
         "required": ["steps"],
         "properties": {
+            "done": {
+                "type": "boolean",
+                "description": "True when these steps surely finish the request, such as opening an app, a shortcut, typing or scrolling. Flash then ends without another screenshot. Leave false when the result needs checking.",
+            },
             "steps": {
                 "type": "array",
                 "minItems": 1,
@@ -697,6 +701,19 @@ pub fn tool_parameters() -> Value {
 }
 
 pub const TOOL_NAME: &str = "desktop";
+
+/// Steps whose result is predictable enough to end on the model's word,
+/// without another look at the screen. Clicks can miss, and anything with an
+/// effect is always checked.
+pub fn finishes_safely(steps: &[Step]) -> bool {
+    !steps.is_empty()
+        && steps.iter().all(|s| {
+            matches!(
+                s.action.as_str(),
+                "open" | "press" | "type" | "scroll" | "wait" | "label" | "box" | "line"
+            ) && s.effect.as_deref().is_none_or(|e| e == "none")
+        })
+}
 
 pub fn tool_description() -> String {
     format!("Perform 1–{MAX_STEPS} ordered actions per call, including waits. All positions and dimensions use 0 to 1000 on each axis. Inspect the new screen before the next batch.")

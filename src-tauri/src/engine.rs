@@ -61,6 +61,8 @@ pub struct Engine {
     http: reqwest::Client,
     /// The ChatGPT conversation through Codex, kept between requests.
     chatgpt: tokio::sync::Mutex<Option<chatgpt::Session>>,
+    /// Addresses that refused `reasoning_effort`, so it isn't sent again.
+    plain: Mutex<std::collections::HashSet<String>>,
 }
 
 fn signature(step: &Step) -> String {
@@ -120,6 +122,7 @@ impl Engine {
                 .build()
                 .expect("http client"),
             chatgpt: tokio::sync::Mutex::new(None),
+            plain: Mutex::new(Default::default()),
         }
     }
 
@@ -168,6 +171,21 @@ impl Engine {
         self.busy.store(false, Ordering::SeqCst);
         crate::watch_escape(&self.app, false);
         ui(&self.app, "reset", Value::Null);
+        if !message.is_empty() {
+            self.problem(message);
+        }
+    }
+
+    /// A request didn't work. Unlike Stop, listening goes on, so the next
+    /// request can simply be said.
+    fn failed(&self, message: &str) {
+        self.locals.lock().unwrap().reset();
+        self.cancel();
+        review_window::dismiss(&self.app);
+        self.busy.store(false, Ordering::SeqCst);
+        crate::watch_escape(&self.app, false);
+        ui(&self.app, "busy", json!(false));
+        ui(&self.app, "release", Value::Null);
         if !message.is_empty() {
             self.problem(message);
         }
@@ -323,7 +341,7 @@ impl Engine {
         .await;
         if let Err(message) = result {
             if token == self.current() {
-                self.stop(&message);
+                self.failed(&message);
             }
         }
     }
@@ -369,7 +387,9 @@ impl Engine {
             self.arm();
             if !talking {
                 self.status("Looking at your screen");
+                let looking = Instant::now();
                 let frame = self.frame().await?;
+                eprintln!("flash: screen in {} ms", looking.elapsed().as_millis());
                 if token != self.current() {
                     return Ok(());
                 }
@@ -377,38 +397,61 @@ impl Engine {
                 messages.push(agent::screen_turn(i == 0, text, None, &frame));
             }
             self.status("Thinking");
-            let body = agent::payload(provider.format, &model, &messages, talking, &extra);
-            let mut request = self.http.post(&endpoint).json(&body);
-            if let Some(key) = &key {
-                request = request.bearer_auth(key);
-            }
-            for (name, value) in &headers {
-                request = request.header(*name, *value);
-            }
-            let signal = self.signal();
-            let response = tokio::select! {
-                _ = signal.cancelled() => return Ok(()),
-                r = request.send() => r,
-            }
-            .map_err(|e| {
-                if e.is_timeout() {
-                    format!("{label} timed out. Try again.")
-                } else if e.is_connect() {
-                    format!("Could not reach {label}. Check your network or proxy settings.")
-                } else {
-                    format!("{label} request failed. Check your network and API key.")
+            let thinking = Instant::now();
+            // Ask for quick answers. Gateways that don't know the field may
+            // refuse it; then it's left out from now on.
+            let quick = provider.format == flash_core::providers::Format::Chat
+                && extra.get("reasoning_effort").is_none()
+                && !self.plain.lock().unwrap().contains(&endpoint);
+            let mut attempt_quick = quick;
+            let reply: Value = loop {
+                let mut body = agent::payload(provider.format, &model, &messages, talking, &extra);
+                if attempt_quick {
+                    body["reasoning_effort"] = json!("low");
                 }
-            })?;
-            if !response.status().is_success() {
-                return Err(agent::status_failure(response.status().as_u16(), label));
-            }
-            let reply: Value = tokio::select! {
-                _ = signal.cancelled() => return Ok(()),
-                r = response.json() => r,
-            }
-            .map_err(|_| {
-                format!("The response from {label} ended early. Check your connection.")
-            })?;
+                let mut request = self.http.post(&endpoint).json(&body);
+                if let Some(key) = &key {
+                    request = request.bearer_auth(key);
+                }
+                for (name, value) in &headers {
+                    request = request.header(*name, *value);
+                }
+                let signal = self.signal();
+                let response = tokio::select! {
+                    _ = signal.cancelled() => return Ok(()),
+                    r = request.send() => r,
+                }
+                .map_err(|e| {
+                    if e.is_timeout() {
+                        format!("{label} timed out. Try again.")
+                    } else if e.is_connect() {
+                        format!("Could not reach {label}. Check your network or proxy settings.")
+                    } else {
+                        format!("{label} request failed. Check your network and API key.")
+                    }
+                })?;
+                let status = response.status().as_u16();
+                if attempt_quick && matches!(status, 400 | 422) {
+                    eprintln!("flash: {label} refused reasoning_effort; sending without it");
+                    self.plain.lock().unwrap().insert(endpoint.clone());
+                    attempt_quick = false;
+                    continue;
+                }
+                if !response.status().is_success() {
+                    return Err(agent::status_failure(status, label));
+                }
+                break tokio::select! {
+                    _ = signal.cancelled() => return Ok(()),
+                    r = response.json() => r,
+                }
+                .map_err(|_| {
+                    format!("The response from {label} ended early. Check your connection.")
+                })?;
+            };
+            eprintln!(
+                "flash: {label} answered in {} ms",
+                thinking.elapsed().as_millis()
+            );
             if token != self.current() {
                 return Ok(());
             }
@@ -435,10 +478,26 @@ impl Engine {
                 self.finish(&shown, if acted && short { "done" } else { "reply" });
                 return Ok(());
             }
-            let (call_id, steps) = agent::accept_call(&reply, talking, &mut seen, label)?;
+            let call = agent::accept_call(&reply, talking, &mut seen, label)?;
+            let call_id = call.id;
             self.disarm();
-            let result = self.act(steps, false).await?;
+            let acting = Instant::now();
+            let result = self.act(call.steps, false).await?;
+            eprintln!("flash: acted in {} ms", acting.elapsed().as_millis());
             if token != self.current() {
+                return Ok(());
+            }
+            // The model said this finishes it, and the steps were predictable:
+            // no need for another screenshot and another answer.
+            if call.done {
+                {
+                    let mut history = self.history.lock().unwrap();
+                    history.push(json!({ "role": "user", "content": text }));
+                    history.push(json!({ "role": "assistant", "content": "Done." }));
+                    let excess = history.len().saturating_sub(8);
+                    history.drain(..excess);
+                }
+                self.finish(if result.is_empty() { "Done" } else { &result }, "done");
                 return Ok(());
             }
             if let Some(last) = messages.last_mut() {

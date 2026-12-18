@@ -7,8 +7,9 @@
 
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use block2::RcBlock;
 use flash_core::speech::{level, samples, Detector, Event, Resampler, RATE};
@@ -24,6 +25,9 @@ use objc2_speech::{
 };
 
 use super::{Command, Heard, Permission};
+
+/// No sound at all for this long means the microphone stopped.
+const SILENT: Duration = Duration::from_secs(3);
 
 /// Apple's code for "No speech detected".
 const NO_SPEECH: isize = 1110;
@@ -251,10 +255,10 @@ fn work(
             )
         }
         .ok_or("engine")?;
-        let (engine, resampler) = microphone(tap)?;
+        let (engine, resampler) = microphone(tap.clone())?;
         Ok((recognizer, on_device, queue, format, engine, resampler))
     });
-    let (recognizer, on_device, _queue, format, engine, mut resampler) = match setup {
+    let (recognizer, on_device, _queue, format, mut engine, mut resampler) = match setup {
         Ok(parts) => {
             let _ = ready.send(Ok(()));
             parts
@@ -271,7 +275,35 @@ fn work(
     // Requests that ended and are waiting for their final words.
     let mut finishing: Vec<Utterance> = Vec::new();
     let mut count: u32 = 0;
-    while let Ok(Command::Samples(samples)) = rx.recv() {
+    let mut warned = false;
+    loop {
+        let samples = match rx.recv_timeout(SILENT) {
+            Ok(Command::Samples(samples)) => samples,
+            Ok(Command::Stop) | Err(RecvTimeoutError::Disconnected) => break,
+            // Even a quiet room sends sound. None means macOS stopped the
+            // microphone, for example when headphones were plugged in, so
+            // start it again and keep listening.
+            Err(RecvTimeoutError::Timeout) => {
+                unsafe {
+                    engine.stop();
+                    engine.inputNode().removeTapOnBus(0);
+                }
+                match microphone(tap.clone()) {
+                    Ok((fresh, fresh_resampler)) => {
+                        eprintln!("flash: microphone restarted");
+                        engine = fresh;
+                        resampler = fresh_resampler;
+                        warned = false;
+                    }
+                    Err(_) if !warned => {
+                        warned = true;
+                        heard(Heard::Failed("The microphone stopped.".into()));
+                    }
+                    Err(_) => {}
+                }
+                continue;
+            }
+        };
         finishing.retain(|u| !u.done.load(Ordering::SeqCst));
         for block in resampler.push(&samples) {
             count = count.wrapping_add(1);

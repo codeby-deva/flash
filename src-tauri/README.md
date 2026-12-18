@@ -39,6 +39,12 @@ Flash has no Dock icon. To quit it, click its icon in the menu bar and choose **
 
 A Claude or SuperGrok subscription can't be used here, because their terms don't allow third-party apps. Use an API key for those services instead.
 
+### Speed
+
+- Every request to an OpenAI-compatible service asks for `reasoning_effort: "low"`, so models that think before answering (such as Claude Haiku 5.5) answer sooner. A service that refuses the field gets the request again without it, and Flash leaves it out for that address until it quits.
+- When a batch of steps surely finishes the request (opening an app, a shortcut, typing, scrolling), the model can mark it `done` and Flash ends without another screenshot and another answer. Clicks, and anything that sends, pays, deletes, moves, runs or agrees, are always checked on a new screenshot.
+- `cargo tauri dev` prints how long each part took: `flash: screen in … ms`, `flash: <service> answered in … ms` and `flash: acted in … ms`.
+
 ### Shortcut and moving the bar
 
 Settings → Shortcut and name → Change, then press the keys. A shortcut can be a modifier key with another key (⌃Space, ⌥⌘K), or modifier keys tapped on their own: fn, ⌃, ⌥, ⌘, or several together such as ⌃⌥. A tap means pressing and letting go within a second with no other key in between, so ⌘C never opens Flash. A modifier pressed while you are typing (less than 0.4 seconds after another key, such as Shift for a capital letter) never counts, and Caps Lock never does. Taps in other apps are only seen once Accessibility is allowed. When the shortcut fires, `cargo tauri dev` prints `flash: … tapped` or `flash: shortcut pressed`, which helps find what opened or hid the bar.
@@ -54,6 +60,8 @@ Settings → Shortcut and name lets you give Flash a name, such as "Jarvis". Sta
 ### Voice
 
 Press the microphone in the bar, or turn on "Start listening when Flash opens". Flash records the microphone itself (AVAudioEngine), not in a web page, so it keeps listening while the bar is hidden. Your Mac turns speech into text by itself (Apple's on-device speech recognition), and the sound is never saved.
+
+Flash keeps listening after each request, also when one fails, so the next one can just be said. Words said while "Done" or a note is showing start the next request. Press Stop or Esc to stop listening. If macOS stops the microphone (for example when headphones are plugged in), Flash starts it again within 3 seconds.
 
 By default Flash refuses a language that has no on-device model, so the sound is never sent anywhere. Settings → Voice → "Use Apple's online recognition" (off by default) lets Apple's servers do it for such a language: the sound then goes to Apple while Flash listens. When the Mac has the model, Flash always uses it, even with this on.
 
@@ -127,7 +135,7 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 54 passed.
+- `cargo test` in `core`: 55 passed.
 - Prettier on the changed pages and bridges: clean.
 - The Linux build, run in a virtual display: the setup screen, the bar and its icon, typing in the bar, dragging the bar by its text field (the text is kept and the bar stays put while typing, hiding and opening again), and the voice check screen with a simulated missing speech model. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
 

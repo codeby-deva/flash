@@ -211,6 +211,7 @@ function notice({ title, text, left, right, progress }) {
   const button = (kind, b) =>
     btn(kind, b.label, () => {
       closeSheet();
+      if (voice && mode === "idle") show("listening");
       refresh();
       if (b.act === "settings") openSettings(b.page);
       else if (b.act === "mic") sky.invoke("permissions", "mic").catch(fail);
@@ -300,9 +301,13 @@ function finish({ kind, text, notice: problem }) {
     return announce(text);
   }
   show("done", text);
-  doneTimer = setTimeout(() => {
-    if (mode === "done") show(voice ? "listening" : "idle");
-  }, 2000);
+  // Back to listening soon, so the next request can just be said.
+  doneTimer = setTimeout(
+    () => {
+      if (mode === "done") show(voice ? "listening" : "idle");
+    },
+    voice ? 1200 : 2000,
+  );
 }
 
 panel.onmouseenter = () => {
@@ -655,6 +660,10 @@ sky.on("ui", async (name, data) => {
       if (voice) wave.set(data);
       break;
     case "partial":
+      // Still listening after a request: new words start the next one, even
+      // while "Done" or a note is showing.
+      if (voice && data && ["done", "idle"].includes(mode) && !busy)
+        show("listening");
       if (mode === "listening") {
         waiting = false;
         said = data;
