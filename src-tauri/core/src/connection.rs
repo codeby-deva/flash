@@ -6,6 +6,9 @@ use crate::providers::{find, normalize_base_url};
 use regex::Regex;
 use serde_json::{Map, Value};
 
+/// The connection that uses a ChatGPT plan through OpenAI's Codex program.
+pub const CHATGPT: &str = "chatgpt";
+
 pub struct Prefs<'a> {
     pub provider: &'a str,
     pub model: &'a str,
@@ -41,7 +44,11 @@ pub fn save(
     env_active: bool,
 ) -> Result<(Map<String, Value>, KeyChange), String> {
     let id = prefs.provider;
-    let provider = find(id).ok_or("Unknown connection.")?;
+    // ChatGPT signs in through Codex and keeps no key here.
+    let provider = find(id);
+    if provider.is_none() && id != CHATGPT {
+        return Err("Unknown connection.".into());
+    }
     if !valid_model(id, prefs.model) {
         return Err("Choose a model first.".into());
     }
@@ -71,6 +78,9 @@ pub fn save(
     if changed {
         next.insert("shareControls".into(), false.into());
     }
+    let Some(provider) = provider else {
+        return Ok((next, KeyChange::Keep));
+    };
     let slot = provider.slot.to_string();
     let mut change = KeyChange::Keep;
     if let Some(root) = custom_root {
@@ -234,5 +244,29 @@ mod tests {
                 secret: "https://b.example.com/v1\nk".into()
             }
         );
+    }
+
+    #[test]
+    fn chatgpt_needs_no_key_and_keeps_other_keys() {
+        let mut config = Map::new();
+        config.insert("provider".into(), "openai".into());
+        config.insert("secret".into(), "keychain".into());
+        let prefs = Prefs {
+            provider: CHATGPT,
+            model: "gpt-6.1-terra",
+            key: "",
+            base_url: None,
+            remove: false,
+        };
+        let (next, change) = save(&config, &prefs, false).unwrap();
+        assert_eq!(change, KeyChange::Keep);
+        assert_eq!(next["provider"], "chatgpt");
+        assert_eq!(next["models"]["chatgpt"], "gpt-6.1-terra");
+        assert_eq!(next["secret"], "keychain");
+        let bad = Prefs {
+            model: "bad model",
+            ..prefs
+        };
+        assert!(save(&config, &bad, false).is_err());
     }
 }

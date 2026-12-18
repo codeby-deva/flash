@@ -3,6 +3,7 @@
 //! and the request formats of each AI service.
 
 pub mod agent;
+pub mod chatgpt;
 pub mod commands;
 pub mod connection;
 pub mod cost;

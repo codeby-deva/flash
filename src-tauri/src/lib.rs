@@ -5,6 +5,7 @@
 //! Port of the window, tray, shortcut and settings parts of `app/main.js`.
 
 mod capture;
+mod codex;
 mod engine;
 mod platform;
 mod review_window;
@@ -439,6 +440,29 @@ pub(crate) fn open_setup(app: &AppHandle, step: Option<&str>) {
     }
 }
 
+/// Where Flash keeps its copy of OpenAI's Codex program.
+pub(crate) fn connector_folder(app: &AppHandle) -> Result<std::path::PathBuf, String> {
+    app.path()
+        .app_data_dir()
+        .map(|dir| dir.join("connector"))
+        .map_err(|_| "Flash couldn’t find its data folder.".to_string())
+}
+
+/// The models on the person's ChatGPT plan, after signing in if asked.
+async fn chatgpt_models(app: &AppHandle, login: bool) -> Result<Value, String> {
+    let folder = connector_folder(app)?;
+    let version = app.package_info().version.to_string();
+    let opener = app.clone();
+    let models = codex::account(&folder, &version, login, move |url| {
+        opener
+            .opener()
+            .open_url(url, None::<&str>)
+            .map_err(|_| "Couldn’t open the sign-in page.".to_string())
+    })
+    .await?;
+    Ok(json!(models))
+}
+
 pub(crate) fn copy_image(app: &AppHandle, image: image::RgbaImage) -> Result<(), String> {
     let (w, h) = image.dimensions();
     let picture = tauri::image::Image::new_owned(image.into_raw(), w, h);
@@ -706,7 +730,7 @@ fn connect(app: &AppHandle, choice: &Value) -> Result<Value, String> {
     let id = choice["connection"].as_str().unwrap_or("");
     let model = choice["model"].as_str().ok_or("Choose a model first.")?;
     let key = choice["key"].as_str().unwrap_or("");
-    if providers::find(id).is_none() {
+    if providers::find(id).is_none() && id != connection::CHATGPT {
         let name = providers::NOT_YET
             .iter()
             .find(|(p, _)| *p == id)
@@ -885,6 +909,9 @@ async fn bar_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Value
             refresh(app);
             Ok(permission_state())
         }
+        "models" if with_store(app, provider_id) == connection::CHATGPT => {
+            chatgpt_models(app, false).await
+        }
         "models" => {
             // Only your own server and the services on the "any AI" screen
             // can list more models here.
@@ -963,8 +990,26 @@ async fn shared_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Va
 
 async fn setup_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Value, String> {
     match name {
-        "account" | "connector" => {
-            Err("ChatGPT sign-in isn’t in the Rust build of Flash yet. Use an API key.".into())
+        "connector" => {
+            let folder = connector_folder(app)?;
+            let http = reqwest::Client::builder()
+                .build()
+                .map_err(|_| "The ChatGPT connector couldn’t be downloaded.".to_string())?;
+            let last = Mutex::new(Instant::now() - Duration::from_secs(1));
+            codex::install(&folder, &http, |done, total| {
+                let mut last = last.lock().unwrap();
+                if done < total && last.elapsed() < Duration::from_millis(150) {
+                    return;
+                }
+                *last = Instant::now();
+                setup_send(app, "connector", json!({ "done": done, "total": total }));
+            })
+            .await?;
+            Ok(Value::Null)
+        }
+        "account" => {
+            let login = arg(args, 0).as_bool() == Some(true);
+            chatgpt_models(app, login).await
         }
         "onDevice" => Err("Running AI on this Mac isn’t in the Rust build of Flash yet.".into()),
         "inspectServer" => {

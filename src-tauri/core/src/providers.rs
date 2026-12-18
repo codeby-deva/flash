@@ -101,8 +101,7 @@ pub const PROVIDERS: [Provider; 7] = [
 ];
 
 /// Services from the Electron build that this build can't run yet.
-pub const NOT_YET: [(&str, &str); 8] = [
-    ("chatgpt", "ChatGPT"),
+pub const NOT_YET: [(&str, &str); 7] = [
     ("api", "OpenAI Realtime"),
     ("gemini", "Gemini Live"),
     ("routerlive", "Gemini Live through OpenRouter"),

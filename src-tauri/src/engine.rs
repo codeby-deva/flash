@@ -3,6 +3,8 @@
 //! `finish`, `stop` and `connect` in `app/main.js`, the checks in
 //! `app/controls/guard.js` and the loop in `app/chat-completions.js`.
 
+mod chatgpt;
+
 use crate::{capture, platform, review_window, ui};
 use flash_core::{
     agent::{self, MAX_TURNS},
@@ -57,6 +59,8 @@ pub struct Engine {
     pub previous: Mutex<Option<platform::FrontApp>>,
     armed: AtomicU64,
     http: reqwest::Client,
+    /// The ChatGPT conversation through Codex, kept between requests.
+    chatgpt: tokio::sync::Mutex<Option<chatgpt::Session>>,
 }
 
 fn signature(step: &Step) -> String {
@@ -115,6 +119,7 @@ impl Engine {
                 .timeout(Duration::from_secs(90))
                 .build()
                 .expect("http client"),
+            chatgpt: tokio::sync::Mutex::new(None),
         }
     }
 
@@ -325,6 +330,9 @@ impl Engine {
             let model = providers::model(&s.config, &id);
             (id, model, s.str("preferences").unwrap_or("").to_string())
         });
+        if id == flash_core::connection::CHATGPT {
+            return self.ask_chatgpt(text, token).await;
+        }
         let key = crate::api_key(&self.app, &id);
         let endpoint = crate::endpoint(&self.app, &id);
         let provider = match providers::find(&id) {
@@ -904,6 +912,10 @@ impl Engine {
 
     pub fn forget(&self) {
         self.history.lock().unwrap().clear();
+        // A busy request still holds the conversation; it ends with the stop.
+        if let Ok(mut session) = self.chatgpt.try_lock() {
+            *session = None;
+        }
     }
 }
 

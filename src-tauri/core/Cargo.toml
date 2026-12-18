@@ -12,3 +12,5 @@ regex = "1"
 fancy-regex = "0.14"
 base64 = "0.22"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+flate2 = "1"
+tar = { version = "0.4", default-features = false }
