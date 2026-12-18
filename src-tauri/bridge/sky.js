@@ -5,8 +5,15 @@
   const role = "__ROLE__";
   const tauri = () => window.__TAURI__;
   const current = () => tauri().webviewWindow.getCurrentWebviewWindow();
+  // Rust answers a refusal with its message. The pages expect an Error.
   const call = (kind, name, args) =>
-    tauri().core.invoke("sky", { kind, name, args });
+    tauri()
+      .core.invoke("sky", { kind, name, args })
+      .catch((error) => {
+        throw new Error(
+          typeof error === "string" ? error : "Something went wrong.",
+        );
+      });
   const listen = (event, fn) =>
     current().listen(event, ({ payload }) =>
       fn(...(Array.isArray(payload) ? payload : [payload])),

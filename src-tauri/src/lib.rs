@@ -11,7 +11,7 @@ mod review_window;
 mod store;
 
 use engine::{engine, Engine};
-use flash_core::{commands, connection, options, providers};
+use flash_core::{commands, connection, options, presets, providers};
 use serde_json::{json, Map, Value};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -30,9 +30,8 @@ const DEFAULT_SHORTCUT: &str = "Control+Space";
 const LOGIN_FLAG: &str = "--login";
 const BAR: (f64, f64) = (240.0, 42.0);
 const SETUP: (f64, f64) = (720.0, 596.0);
-const SETUP_STEPS: [&str; 12] = [
-    "welcome", "mic", "voice", "ai", "chatgpt", "local", "key", "server", "access", "shortcut",
-    "practice", "ready",
+const SETUP_STEPS: [&str; 10] = [
+    "welcome", "mic", "voice", "ai", "chatgpt", "any", "access", "shortcut", "practice", "ready",
 ];
 
 /// What each window may send and ask for. Mirrors the allowlists in Electron's
@@ -554,6 +553,11 @@ fn settings(app: &AppHandle) -> Value {
             "locale": "en",
             "credentials": credentials(s),
             "customBaseUrl": s.str("customBaseUrl").unwrap_or(""),
+            "presets": presets::PRESETS,
+            "customService": s
+                .str("customBaseUrl")
+                .and_then(presets::for_root)
+                .map(|p| p.name),
             "hears": "here",
             "language": s.str("language").unwrap_or("auto"),
             "languages": [
@@ -763,12 +767,15 @@ fn connect(app: &AppHandle, choice: &Value) -> Result<Value, String> {
     Ok(settings(app))
 }
 
-/// List a server's models. Unlike the Electron build, it doesn't yet test
-/// which ones can see pictures.
+/// List a service's models, with the key if one is given or saved for this
+/// address. A model name typed by the person is tried even when the service
+/// doesn't list models. Unlike the Electron build, it doesn't test which
+/// models can see pictures.
 async fn inspect_server(
     app: &AppHandle,
     address: &str,
     key: Option<&str>,
+    name: Option<&str>,
 ) -> Result<Value, String> {
     let root = providers::normalize_base_url(address)?;
     let saved = if key.is_none() {
@@ -783,34 +790,46 @@ async fn inspect_server(
         .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(15))
         .build()
-        .map_err(|_| "Couldn’t reach that server.".to_string())?;
+        .map_err(|_| "No answer from this address.".to_string())?;
     let mut request = client.get(format!("{root}/models"));
     if let Some(key) = &key {
         request = request.bearer_auth(key);
+        if presets::is_anthropic(&format!("{root}/")) {
+            request = request
+                .header("x-api-key", key.as_str())
+                .header("anthropic-version", "2023-06-01");
+        }
     }
-    let response = request
-        .send()
-        .await
-        .map_err(|_| "Couldn’t reach that server.".to_string())?;
-    if matches!(response.status().as_u16(), 401 | 403) {
-        return Err("The server refused the key.".into());
-    }
-    let body: Value = response.json().await.unwrap_or(Value::Null);
-    let mut ids: Vec<String> = body["data"]
+    let listed = match request.send().await {
+        Ok(response) if matches!(response.status().as_u16(), 401 | 403) => {
+            return Err("The service refused the key. Check it and try again.".into())
+        }
+        Ok(response) if response.status().is_success() => {
+            response.json::<Value>().await.unwrap_or(Value::Null)
+        }
+        Ok(_) => Value::Null,
+        Err(_) if name.is_none() => return Err("No answer from this address.".into()),
+        Err(_) => Value::Null,
+    };
+    let mut ids: Vec<String> = listed["data"]
         .as_array()
         .into_iter()
         .flatten()
         .filter_map(|m| m["id"].as_str().map(str::to_string))
-        .take(200)
+        .filter(|id| !id.is_empty() && id.len() <= 200)
+        .take(2000)
         .collect();
     ids.sort();
-    if ids.is_empty() {
+    ids.dedup();
+    let mut models: Vec<Value> = Vec::new();
+    if let Some(name) = name {
+        ids.retain(|id| id != name);
+        models.push(json!({ "id": name, "sees": null, "named": true }));
+    }
+    models.extend(ids.into_iter().map(|id| json!({ "id": id, "sees": null })));
+    if models.is_empty() {
         return Err("This server didn’t list any models. Load one, or type its name.".into());
     }
-    let models: Vec<Value> = ids
-        .into_iter()
-        .map(|id| json!({ "id": id, "sees": null }))
-        .collect();
     Ok(json!({ "root": root, "models": models, "open": key.is_none() }))
 }
 
@@ -866,7 +885,20 @@ async fn bar_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Value
             refresh(app);
             Ok(permission_state())
         }
-        "models" => Ok(json!([])),
+        "models" => {
+            // Only your own server and the services on the "any AI" screen
+            // can list more models here.
+            let custom = with_store(app, |s| {
+                (provider_id(s) == "custom")
+                    .then(|| s.str("customBaseUrl").map(str::to_string))
+                    .flatten()
+            });
+            let Some(root) = custom else {
+                return Ok(json!([]));
+            };
+            let found = inspect_server(app, &root, None, None).await?;
+            Ok(found["models"].clone())
+        }
         "shortcut" => Ok(shortcut_action(
             app,
             arg(args, 0).as_str().unwrap_or(""),
@@ -916,8 +948,9 @@ async fn shared_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Va
         "openLink" => open_link(app, arg(args, 0).as_str().unwrap_or("")),
         "getKey" => {
             let id = arg(args, 0).as_str().unwrap_or("");
-            match providers::find(id)
+            match presets::find(id)
                 .map(|p| p.key_page)
+                .or_else(|| providers::find(id).map(|p| p.key_page))
                 .filter(|p| !p.is_empty())
             {
                 Some(page) => open_link(app, page),
@@ -940,7 +973,11 @@ async fn setup_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Val
                 .as_str()
                 .map(str::trim)
                 .filter(|k| !k.is_empty());
-            inspect_server(app, address, key).await
+            let name = arg(args, 2)
+                .as_str()
+                .map(str::trim)
+                .filter(|n| !n.is_empty());
+            inspect_server(app, address, key, name).await
         }
         "setup" => match arg(args, 0).as_str().unwrap_or("") {
             "begin" => {

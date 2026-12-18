@@ -15,7 +15,6 @@ let prefs,
   token = 0,
   task = 0,
   taskDone = false,
-  download,
   wave;
 const mac = () => prefs.platform === "darwin";
 const here = () =>
@@ -52,9 +51,7 @@ const path = () => [
 const place = {
   voice: "mic",
   chatgpt: "ai",
-  local: "ai",
-  key: "ai",
-  server: "ai",
+  any: "ai",
 };
 const at = (name) => path().indexOf(place[name] || name);
 
@@ -327,24 +324,17 @@ const screens = {
         ),
         way(
           "",
-          "here",
-          tr("Keep it on {computer}", { computer: here() }),
-          tr("Private and free. One 1.9 GB download."),
-          "local",
-        ),
-        way(
-          "",
           "key",
           tr("Use an API key"),
-          tr("OpenAI, Google, OpenRouter, Vercel and more."),
-          "key",
+          tr("Claude, OpenAI, Google, xAI Grok, OpenRouter and more."),
+          "any",
         ),
         way(
           "",
           "server",
-          tr("Connect your own server"),
-          tr("On your network or online, if it’s OpenAI compatible."),
-          "server",
+          tr("Any other service"),
+          tr("Its address, a key and a model. Anything OpenAI compatible."),
+          "any",
         ),
       ),
       foot(
@@ -442,318 +432,63 @@ const screens = {
       if (current()) go("chatgpt", reason(error));
     }
   },
-  async local() {
-    const memory = line("", tr("Enough memory"), " ");
-    const storage = line("", tr("Enough storage"), " ");
-    const model = line(
-      "",
-      "Qwen3-VL 2B",
-      tr(
-        "Good at questions and simple steps. ChatGPT does better at longer tasks.",
-      ),
-      "1.9 GB",
-    );
-    const bar = h("i");
-    const next = primary(tr("Download"), null, { disabled: true });
-    show(
-      copy(
-        tr("Private on {computer}", { computer: here() }),
-        tr("Your screen and voice stay here. Works offline once downloaded."),
-        true,
-      ),
-      h(".card.in.d2", null, memory, storage, model, h(".prog", null, bar)),
-      foot(next),
-    );
+  // One screen for every service: pick one, or Other, then key and model.
+  // Each speaks the OpenAI API at its own address.
+  any() {
     const mine = token;
-    const gb = (bytes) => (bytes / 1e9).toFixed(1);
-    const update = (state) => {
-      if (mine !== token) return;
-      const { memory: ram, storage: free, needs } = state;
-      memory.querySelector("small").textContent = tr("Needs {size} GB", {
-        size: needs.memory,
-      });
-      memory.state(ram >= needs.memory ? "ok" : "no", Math.round(ram) + " GB");
-      const room = state.have ? true : free >= needs.storage;
-      storage.querySelector("small").textContent = room
-        ? tr("Needs {size} GB free", { size: needs.storage })
-        : tr("Free {size} GB, then check again", {
-            size: Math.ceil((needs.storage - free) * 10) / 10,
-          });
-      storage.state(
-        room ? "ok" : "no",
-        tr("{size} GB free", { size: Math.floor(free) }),
-      );
-      bar.style.width = (100 * state.done) / (state.total || 1) + "%";
-      next.disabled = false;
-      const amount = tr("{done} of {total} GB", {
-        done: gb(state.done),
-        total: gb(state.total),
-      });
-      if (state.state === "ready") {
-        model.state("ok", tr("Ready"));
-        bar.style.width = "100%";
-        next.textContent = tr("Continue");
-        next.onclick = async () => {
-          next.disabled = true;
-          await use();
-          after();
-        };
-      } else if (state.state === "getting") {
-        model.state("go", amount);
-        next.textContent = tr("Continue while it downloads");
-        next.onclick = async () => {
-          await use();
-          after();
-        };
-      } else if (state.state === "checking") {
-        model.state("go", tr("Checking"));
-        next.textContent = tr("Continue while it downloads");
-      } else {
-        const stopped = ["stopped", "failed", "changed"].includes(state.state);
-        model.state(
-          stopped ? "no" : "",
-          stopped ? amount : gb(state.total) + " GB",
-        );
-        if (stopped)
-          $("sub").textContent = tr(
-            "The download stopped. What’s here is kept. Check your internet connection, then carry on.",
-          );
-        next.textContent = tr(
-          !room ? "Check again" : stopped ? "Resume" : "Download",
-        );
-        if (!state.supported) {
-          $("sub").textContent = tr(
-            "This needs the Opensky app for macOS or Windows. Connect Ollama or another server instead.",
-          );
-          next.textContent = tr("Choose another way");
-          next.onclick = () => go("ai");
-        } else if (ram < needs.memory) {
-          $("sub").textContent = tr(
-            "This model needs more memory than {computer} has. ChatGPT or an API key works well here.",
-            { computer: here() },
-          );
-          next.textContent = tr("Choose another way");
-          next.onclick = () => go("ai");
-        } else
-          next.onclick = () =>
-            sky.invoke("onDevice", room ? "download" : "check").then(update);
-      }
-    };
-    const use = async () => {
-      prefs = await sky.invoke("connect", {
-        connection: "here",
-        model: "qwen3-vl-2b",
-      });
-    };
-    download = update;
-    update(await sky.invoke("onDevice", "check"));
-  },
-  key() {
-    let service,
-      choice,
-      mine = token;
-    const field = h("input.field", {
-      type: "text",
-      "aria-label": tr("API key"),
-      placeholder: tr("Paste a key"),
-      autocomplete: "off",
-      spellcheck: "false",
-    });
-    const tag = h("span.tag");
-    const note = h("div");
-    const below = h("div");
-    const next = primary(
-      tr("Continue"),
-      async () => {
-        next.disabled = true;
-        next.textContent = tr("Checking…");
-        try {
-          prefs = await sky.invoke("connect", {
-            connection: choice.connection,
-            model: choice.id,
-            key: field.value.trim(),
-          });
-          field.value = "";
-          if (mine === token) after();
-        } catch (error) {
-          if (mine !== token) return;
-          tag.replaceChildren(h("i.st.no"), tr("Not accepted"));
-          note.replaceChildren(
-            h("p.tip.warn", { role: "alert" }, tr(reason(error))),
-          );
-          next.textContent = tr("Try again");
-          next.disabled = false;
-        }
-      },
-      { disabled: true },
-    );
-    function pick(found) {
-      service = found;
-      tag.replaceChildren(h("i.st.ok"), service.name);
-      privacy();
-      choice = service.models[0];
-      below.replaceChildren(
-        choices(
-          tr("Model"),
-          service.models.map((m, i) => ({
-            value: m.connection + " " + m.id,
-            title: m.name,
-            detail: tr(m.detail),
-            badge: !i && service.models.length > 1 && tr("Suggested"),
-          })),
-          choice.connection + " " + choice.id,
-          (value) => {
-            choice = service.models.find(
-              (m) => m.connection + " " + m.id === value,
-            );
-          },
-        ),
-      );
-      next.disabled = false;
-    }
-    function privacy() {
-      note.replaceChildren(
-        safe(
-          service?.name === "Google"
-            ? tr(
-                "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.",
-                { computer: here() },
-              )
-            : service
-              ? tr(
-                  "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.",
-                  { computer: here(), service: service.name },
-                )
-              : tr(
-                  "Encrypted on {computer}. Only ever sent to the service it belongs to.",
-                  { computer: here() },
-                ),
-        ),
-      );
-    }
-    function read() {
-      const value = field.value.trim();
-      // Keys stay hidden once something is there.
-      field.type = value ? "password" : "text";
-      service = choice = null;
-      tag.replaceChildren();
-      next.disabled = true;
-      next.textContent = tr("Continue");
-      privacy();
-      const known = recognize(value);
-      if (known.service)
-        return pick(services.find((s) => s.name === known.service));
-      if (known.ask)
-        return below.replaceChildren(
-          h(
-            ".from",
-            null,
-            tr("A few services use keys like this. Which one is yours from?"),
-            h(
-              ".chips",
-              null,
-              ...known.ask.map((name) =>
-                h(
-                  "button",
-                  {
-                    onclick: () => pick(services.find((s) => s.name === name)),
-                  },
-                  name,
-                ),
-              ),
-            ),
-          ),
-        );
-      below.replaceChildren(
-        h(
-          ".from",
-          null,
-          known.unknown
-            ? tr("Opensky doesn’t recognize this key. It works with keys from")
-            : tr("Works with keys from these. Choose one to get a key."),
-          h(
-            ".chips",
-            null,
-            ...services.map((s) =>
-              h(
-                "button",
-                { onclick: () => sky.invoke("getKey", s.keyPage) },
-                s.name,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    field.oninput = read;
-    field.onkeydown = (event) => {
-      if (event.key === "Enter" && !next.disabled) next.click();
-    };
-    show(
-      copy(
-        tr("Paste your API key"),
-        tr(
-          "Opensky works out who it’s from and suggests a model. You’ll find more in Settings.",
-        ),
-        true,
-      ),
-      h(".card.in.d2", null, h(".keyw", null, field, tag), note, below),
-      foot(next),
-    );
-    read();
-  },
-  server() {
-    const mine = token;
+    const presets = prefs.presets || [];
+    let preset = presets.find((p) => p.root === prefs.customBaseUrl) || null;
     const address = h("input.field", {
-      "aria-label": tr("Server address"),
-      placeholder: "http://192.168.1.20:11434/v1",
+      "aria-label": tr("Address"),
+      placeholder: "https://api.example.com/v1",
       autocomplete: "off",
       spellcheck: "false",
     });
     const key = h("input.field.short", {
       type: "password",
-      "aria-label": tr("Key, only if your server needs one"),
-      placeholder: tr("Key, only if your server needs one"),
+      "aria-label": tr("API key"),
+      placeholder: tr("API key"),
       autocomplete: "off",
     });
-    const unlisted = tr("Model name, if it isn’t listed");
-    const named = h("input.field.short", {
-      "aria-label": unlisted,
-      placeholder: unlisted,
-      autocomplete: "off",
-      spellcheck: "false",
-      hidden: true,
-    });
+    const getKey = h("p.tip");
     const tag = h("span.tag");
     const note = h("div");
     const below = h("div");
     const next = primary(tr("Connect"), connect, { disabled: true });
-    let chosen;
-    // Only the latest test counts, and only until one of its inputs changes.
     let attempt = 0;
-    // Saves the chosen model. Until one is chosen, the button tests instead.
-    let save;
-    const step = () => {
-      const testing = !save || !!named.value.trim();
-      next.textContent = tr(testing ? "Connect" : "Continue");
-      next.onclick = testing ? connect : save;
-    };
-    function forget() {
+    const services = choose(
+      h(".chips", { "aria-label": tr("Service") }),
+      [...presets, { id: "", name: tr("Other") }].map((p) => ({
+        value: p.id,
+        node: h("button", null, p.name),
+      })),
+      preset ? preset.id : prefs.customBaseUrl ? "" : undefined,
+      (id) => {
+        preset = presets.find((p) => p.id === id) || null;
+        address.value = preset ? preset.root : "";
+        read();
+        (preset ? key : address).focus();
+      },
+    );
+    function read() {
       attempt++;
-      chosen = save = null;
       tag.replaceChildren();
       below.replaceChildren();
-      next.disabled = !/^https?:\/\/[^/\s]+/i.test(address.value.trim());
-      step();
-    }
-    function read() {
-      named.hidden = true;
-      named.value = "";
-      forget();
       const value = address.value.trim();
+      if (preset && value !== preset.root) preset = null;
+      next.disabled = !/^https?:\/\/[^/\s]+/i.test(value);
+      next.textContent = tr("Connect");
+      next.onclick = connect;
+      getKey.hidden = false;
+      getKey.replaceChildren(
+        preset
+          ? link(tr("Get a key from {service}", { service: preset.name }), () =>
+              sky.invoke("getKey", preset.id).catch(() => {}),
+            )
+          : "",
+      );
       const local = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::|\/|$)/i;
       const open = /^http:/i.test(value) && !local.test(value);
-      key.hidden = false;
       note.replaceChildren(
         safe(
           open
@@ -761,8 +496,8 @@ const screens = {
                 "This address isn’t encrypted. Fine at home, but others on a shared network could see what’s sent.",
               )
             : tr(
-                "Your screen and requests go only to this address. Voice stays on {computer}.",
-                { computer: here() },
+                "The key is kept in the macOS Keychain and only sent to {service}.",
+                { service: preset ? preset.name : tr("this address") },
               ),
           open,
         ),
@@ -772,135 +507,122 @@ const screens = {
       next.disabled = true;
       tag.replaceChildren(h("i.st.go"), tr("Testing"));
       below.replaceChildren();
-      const tested = address.value.trim();
-      const secret = key.value;
-      const name = named.value.trim();
       const run = ++attempt;
       const current = () => mine === token && run === attempt;
-      save = null;
+      const secret = key.value.trim();
       try {
         const { models, root } = await sky.invoke(
           "inspectServer",
-          tested,
+          address.value.trim(),
           secret,
-          name,
+          "",
         );
         if (!current()) return;
-        named.hidden = false;
-        const usable = models.filter((m) => m.sees !== false);
-        if (!usable.length)
-          throw Error(
-            "None of its models can see pictures. Load one that can, or type its name.",
-          );
         tag.replaceChildren(h("i.st.ok"), tr("Connected"));
-        key.hidden = true;
-        chosen = usable[0].id;
-        below.replaceChildren(
-          choices(
-            tr("Model"),
-            models.slice(0, 40).map((m, i) => ({
-              value: m.id,
-              title: m.id,
-              detail: tr(
-                m.sees
-                  ? "Can see your screen. Passed a quick test."
-                  : m.sees === false
-                    ? "Can’t see pictures, so it can’t help on screen."
-                    : m.named
-                      ? "It answers, but may not see pictures."
-                      : "Not tested yet.",
-              ),
-              badge: !i && m.sees && !m.named && tr("Suggested"),
-              disabled: m.sees === false,
-            })),
-            chosen,
-            (id) => {
-              chosen = id;
-            },
-          ),
-        );
-        named.value = "";
-        save = async () => {
-          next.disabled = true;
-          try {
-            prefs = await sky.invoke("connect", {
-              connection: "custom",
-              model: chosen,
-              key: secret,
-              address: root,
-            });
-            key.value = "";
-            if (mine === token) after();
-          } catch (error) {
-            problem(error);
-          }
-        };
-        step();
+        pickModel(models, root, secret);
       } catch (error) {
-        if (current()) problem(error);
-        return;
+        if (!current()) return;
+        tag.replaceChildren(h("i.st.no"), tr("Not connected"));
+        below.replaceChildren(h(".from", { role: "alert" }, tr(reason(error))));
+        next.disabled = false;
+        next.textContent = tr("Try again");
       }
-      next.disabled = false;
     }
-    function problem(error) {
-      const text = reason(error);
-      const silent = text === tr("No answer from this address.");
-      const nameable = [
-        "This server didn’t list any models. Load one, or type its name.",
-        "None of its models can see pictures. Load one that can, or type its name.",
-      ].some((known) => text === known || text === tr(known));
-      if (nameable) named.hidden = false;
-      tag.replaceChildren(
-        h("i.st.no"),
-        tr(silent ? "No answer" : "Not connected"),
-      );
-      below.replaceChildren(
-        h(
-          ".from",
-          { role: "alert" },
-          silent
-            ? tr(
-                "Nothing answered there. Check that the server is on, allows connections from other computers, and is on the same network.",
+    function pickModel(models, root, secret) {
+      let chosen = models.some((m) => m.id === prefs.model)
+        ? prefs.model
+        : models[0].id;
+      const find = h("input.find", {
+        placeholder: tr("Search models, or type a model name"),
+        "aria-label": tr("Search models, or type a model name"),
+        autocomplete: "off",
+        spellcheck: "false",
+      });
+      const list = h("div");
+      const refresh = () => {
+        const query = find.value.trim();
+        const lower = query.toLowerCase();
+        const shown = models
+          .filter((m) => m.id.toLowerCase().includes(lower))
+          .slice(0, 40);
+        // A name the service didn't list can still be tried.
+        if (query && !models.some((m) => m.id === query))
+          shown.unshift({ id: query, typed: true });
+        if (!shown.some((m) => m.id === chosen)) chosen = shown[0]?.id;
+        list.replaceChildren(
+          shown.length
+            ? choices(
+                tr("Model"),
+                shown.map((m) => ({
+                  value: m.id,
+                  title: m.id,
+                  detail: m.typed ? tr("The name you typed") : "",
+                })),
+                chosen,
+                (id) => {
+                  chosen = id;
+                },
               )
-            : tr(text),
-        ),
-      );
-      next.disabled = false;
-      step();
-      if (!nameable) next.textContent = tr("Try again");
+            : tip(tr("Nothing found. Type the model’s exact name.")),
+        );
+        next.disabled = !chosen;
+      };
+      find.oninput = refresh;
+      // Make room for the models: the key note has done its job.
+      getKey.hidden = true;
+      note.replaceChildren();
+      below.replaceChildren(h(".lab", null, tr("Model")), find, list);
+      refresh();
+      below.scrollIntoView({ block: "start" });
+      next.textContent = tr("Continue");
+      next.onclick = async () => {
+        next.disabled = true;
+        try {
+          prefs = await sky.invoke("connect", {
+            connection: "custom",
+            model: chosen,
+            key: secret,
+            address: root,
+          });
+          key.value = "";
+          if (mine === token) after();
+        } catch (error) {
+          if (mine !== token) return;
+          tag.replaceChildren(h("i.st.no"), tr("Not accepted"));
+          below.prepend(h("p.tip.warn", { role: "alert" }, tr(reason(error))));
+          next.disabled = false;
+        }
+      };
     }
     address.oninput = read;
-    key.oninput = forget;
-    named.oninput = () => {
-      attempt++;
-      if (!save) tag.replaceChildren();
-      next.disabled = false;
-      step();
+    key.oninput = () => {
+      if (next.onclick !== connect) read();
     };
-    for (const field of [address, key, named])
+    for (const field of [address, key])
       field.onkeydown = (event) => {
         if (event.key === "Enter" && !next.disabled) next.click();
       };
     show(
       copy(
-        tr("Connect your own server"),
+        tr("Connect your AI"),
         tr(
-          "Anything that speaks the OpenAI API works, like Ollama, LM Studio or vLLM.",
+          "Choose a service, or Other for any service that speaks the OpenAI API, like Ollama or LM Studio.",
         ),
         true,
       ),
       h(
         ".card.in.d2",
         null,
+        services,
         h(".keyw", null, address, tag),
         key,
-        named,
+        getKey,
         note,
         below,
       ),
       foot(next),
     );
-    if (prefs.customBaseUrl) address.value = prefs.customBaseUrl;
+    address.value = preset ? preset.root : prefs.customBaseUrl || "";
     read();
   },
   access() {
@@ -1280,7 +1002,6 @@ sky.on((name, data) => {
   } else if (name === "heard") heard(data);
   else if (name === "pressed") pressed();
   else if (name === "connector") onConnector(data);
-  else if (name === "onDevice" && step === "local") download?.(data);
   else if (name === "coach") coachButton(data);
   else if (name === "ended" && step === "practice") {
     if (["done", "reply"].includes(data) && !taskDone) coach(true);

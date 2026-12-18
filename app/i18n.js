@@ -3,8 +3,6 @@ const korean = {
     "Opensky가 첫 부분을 했지만 끝났는지 알 수 없습니다. 화면을 확인한 뒤 다음 단계를 요청하세요.",
   "Your voice and screen go to {service} until you stop. This can cost money.":
     "중지할 때까지 음성과 화면이 {service}(으)로 전송됩니다. 요금이 발생할 수 있습니다.",
-  "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
-    "{computer}에 암호화되어 저장됩니다. Google로만 전송됩니다. 무료 요금제에서는 Google이 전송된 내용을 제품 개선에 사용할 수 있습니다.",
   "Checking for updates…": "업데이트 확인 중…",
   "Opensky is up to date": "Opensky가 최신 버전입니다",
   "You’re running {version}. No newer compatible download is available.":
@@ -42,70 +40,19 @@ const korean = {
   "Connecting ChatGPT": "ChatGPT 연결 중",
   "Opensky handles each of these for you.": "Opensky가 모두 알아서 처리합니다.",
   "{done} of {total} MB": "{done} / {total}MB",
-  "{done} of {total} GB": "{done} / {total}GB",
   Added: "추가됨",
   "ChatGPT is connected": "ChatGPT가 연결되었습니다",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky가 {model}을(를) 선택했습니다. 설정에서 바꿀 수 있습니다.",
-  "Enough memory": "메모리 충분",
-  "Enough storage": "저장 공간 충분",
-  "Good at questions and simple steps. ChatGPT does better at longer tasks.":
-    "질문과 간단한 작업에 적합합니다. 긴 작업은 ChatGPT가 더 잘합니다.",
-  Download: "다운로드",
-  "Private on {computer}": "{computer}에서 비공개로",
-  "Your screen and voice stay here. Works offline once downloaded.":
-    "화면과 음성이 외부로 나가지 않습니다. 다운로드한 뒤에는 오프라인에서도 작동합니다.",
-  "Needs {size} GB": "{size}GB 필요",
-  "Needs {size} GB free": "여유 공간 {size}GB 필요",
-  "Free {size} GB, then check again": "{size}GB를 비운 뒤 다시 확인하세요",
-  "{size} GB free": "{size}GB 사용 가능",
-  "Continue while it downloads": "다운로드하는 동안 계속",
-  Checking: "확인 중",
-  "The download stopped. What’s here is kept. Check your internet connection, then carry on.":
-    "다운로드가 중단되었습니다. 받은 내용은 보관됩니다. 인터넷 연결을 확인한 뒤 계속하세요.",
-  "Check again": "다시 확인",
-  Resume: "이어받기",
-  "This needs the Opensky app for macOS or Windows. Connect Ollama or another server instead.":
-    "macOS 또는 Windows용 Opensky 앱이 필요합니다. 대신 Ollama나 다른 서버를 연결하세요.",
-  "This model needs more memory than {computer} has. ChatGPT or an API key works well here.":
-    "이 모델에는 {computer}보다 많은 메모리가 필요합니다. ChatGPT나 API 키를 사용하면 잘 작동합니다.",
-  "Paste a key": "키 붙여넣기",
   "Checking…": "확인 중…",
   "Not accepted": "승인되지 않음",
-  "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.":
-    "{computer}에 암호화되어 저장됩니다. {service}(으)로만 전송되며 Opensky로는 전송되지 않습니다.",
-  "Encrypted on {computer}. Only ever sent to the service it belongs to.":
-    "{computer}에 암호화되어 저장됩니다. 키를 발급한 서비스로만 전송됩니다.",
-  "A few services use keys like this. Which one is yours from?":
-    "이런 형식의 키를 쓰는 서비스가 여러 곳 있습니다. 어디에서 발급받으셨나요?",
-  "Opensky doesn’t recognize this key. It works with keys from":
-    "Opensky에서 인식할 수 없는 키입니다. 다음 서비스의 키를 지원합니다",
-  "Works with keys from these. Choose one to get a key.":
-    "다음 서비스의 키를 지원합니다. 선택하면 키를 발급받을 수 있습니다.",
-  "Paste your API key": "API 키를 붙여넣으세요",
-  "Opensky works out who it’s from and suggests a model. You’ll find more in Settings.":
-    "Opensky가 발급처를 확인하고 모델을 추천합니다. 설정에서 더 많은 모델을 볼 수 있습니다.",
-  "Server address": "서버 주소",
-  "Key, only if your server needs one": "키(서버에서 요구하는 경우에만)",
   Connect: "연결",
   "This address isn’t encrypted. Fine at home, but others on a shared network could see what’s sent.":
     "암호화되지 않은 주소입니다. 집에서는 괜찮지만 공용 네트워크에서는 다른 사람이 전송 내용을 볼 수 있습니다.",
-  "Your screen and requests go only to this address. Voice stays on {computer}.":
-    "화면과 요청은 이 주소로만 전송됩니다. 음성은 {computer}에만 남습니다.",
   Testing: "테스트 중",
   Connected: "연결됨",
-  "Can see your screen. Passed a quick test.":
-    "화면을 볼 수 있습니다. 간단한 테스트를 통과했습니다.",
-  "Can’t see pictures, so it can’t help on screen.":
-    "이미지를 볼 수 없어 화면 작업을 도울 수 없습니다.",
-  "Not tested yet.": "아직 테스트하지 않았습니다.",
   "No answer from this address.": "이 주소에서 응답이 없습니다.",
-  "No answer": "응답 없음",
   "Not connected": "연결되지 않음",
-  "Nothing answered there. Check that the server is on, allows connections from other computers, and is on the same network.":
-    "응답이 없습니다. 서버가 켜져 있고 다른 컴퓨터의 연결을 허용하며 같은 네트워크에 있는지 확인하세요.",
-  "Anything that speaks the OpenAI API works, like Ollama, LM Studio or vLLM.":
-    "Ollama, LM Studio, vLLM처럼 OpenAI API를 지원하는 서버라면 모두 사용할 수 있습니다.",
   "Off. Opensky can explain and point, but can’t click.":
     "꺼짐. Opensky가 설명하고 가리킬 수는 있지만 클릭할 수는 없습니다.",
   "Off. Opensky can’t find things on your screen.":
@@ -188,8 +135,6 @@ const korean = {
     "아직 이 컴퓨터에서 이 언어를 텍스트로 변환할 수 없습니다. 대신 입력하거나 다른 언어를 선택하세요.",
   "Your plan has no model that can see the screen yet.":
     "현재 요금제에는 화면을 볼 수 있는 모델이 없습니다.",
-  "None of its models can see pictures. Load one that can, or type its name.":
-    "이미지를 볼 수 있는 모델이 없습니다. 볼 수 있는 모델을 불러오거나 이름을 입력하세요.",
   "Couldn’t reach {service}. Check your internet connection, then try again.":
     "{service}에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.",
   "This key can’t use that model. Choose another one.":
@@ -198,14 +143,11 @@ const korean = {
     "이 서버에는 키가 필요하거나 입력한 키가 승인되지 않았습니다.",
   "This server didn’t list any models. Load one, or type its name.":
     "이 서버에 표시할 모델이 없습니다. 모델을 불러오거나 이름을 입력하세요.",
-  "Model name, if it isn’t listed": "목록에 없다면 모델 이름 입력",
   "The server didn’t accept “{name}”. Check the name.":
     "서버가 “{name}”을(를) 받아들이지 않았습니다. 이름을 확인하세요.",
   "“{name}” didn’t give a usable answer. Check the name, or try another model.":
     "“{name}”에서 쓸 수 있는 답을 받지 못했습니다. 이름을 확인하거나 다른 모델을 선택하세요.",
   "That model name can’t be used.": "사용할 수 없는 모델 이름입니다.",
-  "It answers, but may not see pictures.":
-    "응답하지만 이미지를 보지 못할 수 있습니다.",
   "Sees your screen well, and answers quickly.":
     "화면을 잘 보고 빠르게 답합니다.",
   "Sees your screen well. Billed separately from ChatGPT.":
@@ -441,15 +383,7 @@ const korean = {
   "Nothing found. Only models that can see are listed.":
     "찾을 수 없습니다. 이미지를 볼 수 있는 모델만 표시됩니다.",
   "Uses the plan you already have": "이미 사용 중인 요금제를 사용합니다",
-  "Private and free. One 1.9 GB download.":
-    "비공개이며 무료입니다. 1.9GB를 한 번 다운로드합니다.",
   "API key": "API 키",
-  "OpenAI, Google, OpenRouter, Vercel and more":
-    "OpenAI, Google, OpenRouter, Vercel 등",
-  "OpenAI, Google, OpenRouter, Vercel and more.":
-    "OpenAI, Google, OpenRouter, Vercel 등을 지원합니다.",
-  "Your own server": "직접 운영하는 서버",
-  "On your network or online": "내부 네트워크 또는 온라인",
   "Your current AI stays connected until the new one works.":
     "새 AI가 작동할 때까지 현재 AI가 유지됩니다.",
   "Say it instead of typing": "입력하는 대신 말하세요",
@@ -574,11 +508,7 @@ const korean = {
   "Sign in with the account you have. Requests count toward your plan.":
     "기존 계정으로 로그인하세요. 요청은 요금제 사용량에 포함됩니다.",
   "Best for most people": "대부분의 사용자에게 추천",
-  "Keep it on {computer}": "{computer}에서만 사용",
   "Use an API key": "API 키 사용",
-  "Connect your own server": "내 서버 연결",
-  "On your network or online, if it’s OpenAI compatible.":
-    "OpenAI 호환 서버라면 내부 네트워크와 온라인 모두 가능합니다.",
   "Keep {service}": "{service} 유지",
   "Decide later": "나중에 결정",
   "Only when it matters": "중요할 때만",
@@ -771,6 +701,28 @@ const korean = {
     "로컬 Whisper가 {seconds}초 안에 응답하지 않았습니다. 더 짧은 명령이나 더 작은 Whisper 모델을 사용하세요.",
   "The local model took more than {seconds} seconds to reply. Try a smaller model or a shorter request.":
     "로컬 모델이 {seconds}초 안에 응답하지 않았습니다. 더 작은 모델을 사용하거나 요청을 줄여 보세요.",
+  "API key or any service": "API 키 또는 다른 서비스",
+  "Claude, OpenAI, Google, xAI Grok, OpenRouter, your own server":
+    "Claude, OpenAI, Google, xAI Grok, OpenRouter, 직접 운영하는 서버",
+  "Claude, OpenAI, Google, xAI Grok, OpenRouter and more.":
+    "Claude, OpenAI, Google, xAI Grok, OpenRouter 등.",
+  "Any other service": "다른 서비스",
+  "Its address, a key and a model. Anything OpenAI compatible.":
+    "주소, 키, 모델만 있으면 됩니다. OpenAI와 호환되면 무엇이든 됩니다.",
+  Address: "주소",
+  Service: "서비스",
+  Other: "기타",
+  "Get a key from {service}": "{service}에서 키 받기",
+  "The key is kept in the macOS Keychain and only sent to {service}.":
+    "키는 macOS 키체인에 보관되며 {service}에만 전송됩니다.",
+  "this address": "이 주소",
+  "Search models, or type a model name": "모델 검색 또는 모델 이름 입력",
+  "The name you typed": "입력한 이름",
+  "Nothing found. Type the model’s exact name.":
+    "찾을 수 없습니다. 모델의 정확한 이름을 입력하세요.",
+  "Connect your AI": "AI 연결하기",
+  "Choose a service, or Other for any service that speaks the OpenAI API, like Ollama or LM Studio.":
+    "서비스를 선택하거나, Ollama나 LM Studio처럼 OpenAI API를 지원하는 서비스라면 기타를 선택하세요.",
 };
 
 const simplifiedChinese = {
@@ -778,8 +730,6 @@ const simplifiedChinese = {
     "Opensky 已完成第一部分，但无法确定是否已全部完成。请查看屏幕，然后提出下一步。",
   "Your voice and screen go to {service} until you stop. This can cost money.":
     "在你停止之前，声音和屏幕会持续发送给 {service}。可能会产生费用。",
-  "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
-    "在{computer}上加密保存。只会发送给 Google。使用免费版时，Google 可能会用你发送的内容改进其产品。",
   "Stop what Opensky is doing, then check for updates again to restart.":
     "请先停止 Opensky 的操作，然后再次检查更新以重新启动。",
   "ChatGPT isn’t connected yet": "ChatGPT 尚未连接",
@@ -795,70 +745,19 @@ const simplifiedChinese = {
   "Connecting ChatGPT": "正在连接 ChatGPT",
   "Opensky handles each of these for you.": "Opensky 会替你完成每一步。",
   "{done} of {total} MB": "{done} / {total} MB",
-  "{done} of {total} GB": "{done} / {total} GB",
   Added: "已添加",
   "ChatGPT is connected": "ChatGPT 已连接",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky 选择了 {model}。你可以在设置中更改。",
-  "Enough memory": "内存充足",
-  "Enough storage": "存储空间充足",
-  "Good at questions and simple steps. ChatGPT does better at longer tasks.":
-    "擅长回答问题和简单操作。较长的任务更适合 ChatGPT。",
-  Download: "下载",
-  "Private on {computer}": "在{computer}上保持私密",
-  "Your screen and voice stay here. Works offline once downloaded.":
-    "你的屏幕和声音不会离开这里。下载后可离线使用。",
-  "Needs {size} GB": "需要 {size} GB",
-  "Needs {size} GB free": "需要 {size} GB 可用空间",
-  "Free {size} GB, then check again": "请腾出 {size} GB，然后重新检查",
-  "{size} GB free": "可用 {size} GB",
-  "Continue while it downloads": "下载时继续",
-  Checking: "正在检查",
-  "The download stopped. What’s here is kept. Check your internet connection, then carry on.":
-    "下载已停止。已下载的部分会保留。请检查网络连接，然后继续。",
-  "Check again": "重新检查",
-  Resume: "继续下载",
-  "This needs the Opensky app for macOS or Windows. Connect Ollama or another server instead.":
-    "这需要 macOS 或 Windows 版 Opensky 应用。你可以改为连接 Ollama 或其他服务器。",
-  "This model needs more memory than {computer} has. ChatGPT or an API key works well here.":
-    "这个模型需要的内存超过了{computer}。使用 ChatGPT 或 API 密钥效果会很好。",
-  "Paste a key": "粘贴密钥",
   "Checking…": "正在检查…",
   "Not accepted": "未被接受",
-  "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.":
-    "在{computer}上加密保存。只会发送给 {service}，绝不会发送给 Opensky。",
-  "Encrypted on {computer}. Only ever sent to the service it belongs to.":
-    "在{computer}上加密保存。只会发送给它所属的服务。",
-  "A few services use keys like this. Which one is yours from?":
-    "有几个服务使用这种密钥。你的来自哪一个？",
-  "Opensky doesn’t recognize this key. It works with keys from":
-    "Opensky 无法识别这个密钥。它支持以下服务的密钥",
-  "Works with keys from these. Choose one to get a key.":
-    "支持以下服务的密钥。选择一个即可获取密钥。",
-  "Paste your API key": "粘贴你的 API 密钥",
-  "Opensky works out who it’s from and suggests a model. You’ll find more in Settings.":
-    "Opensky 会识别它的来源并推荐模型。设置中还有更多选择。",
-  "Server address": "服务器地址",
-  "Key, only if your server needs one": "密钥（仅当服务器需要时）",
   Connect: "连接",
   "This address isn’t encrypted. Fine at home, but others on a shared network could see what’s sent.":
     "此地址未加密。在家使用没有问题，但在共享网络中，他人可能看到发送的内容。",
-  "Your screen and requests go only to this address. Voice stays on {computer}.":
-    "你的屏幕和请求只会发送到此地址。语音保留在{computer}上。",
   Testing: "正在测试",
   Connected: "已连接",
-  "Can see your screen. Passed a quick test.":
-    "能看到你的屏幕。已通过快速测试。",
-  "Can’t see pictures, so it can’t help on screen.":
-    "无法查看图片，因此不能协助屏幕操作。",
-  "Not tested yet.": "尚未测试。",
   "No answer from this address.": "此地址没有响应。",
-  "No answer": "没有响应",
   "Not connected": "未连接",
-  "Nothing answered there. Check that the server is on, allows connections from other computers, and is on the same network.":
-    "那里没有响应。请检查服务器是否已开启、是否允许其他电脑连接，以及是否在同一网络中。",
-  "Anything that speaks the OpenAI API works, like Ollama, LM Studio or vLLM.":
-    "任何支持 OpenAI API 的服务器都可以，例如 Ollama、LM Studio 或 vLLM。",
   "Off. Opensky can explain and point, but can’t click.":
     "已关闭。Opensky 可以讲解和指示，但无法点按。",
   "Off. Opensky can’t find things on your screen.":
@@ -936,8 +835,6 @@ const simplifiedChinese = {
     "Opensky 目前无法在这台电脑上将此语言转成文字。请改用打字，或选择其他语言。",
   "Your plan has no model that can see the screen yet.":
     "你的套餐中还没有能查看屏幕的模型。",
-  "None of its models can see pictures. Load one that can, or type its name.":
-    "它的模型都看不了图片。请加载一个能看图片的，或输入模型名称。",
   "Couldn’t reach {service}. Check your internet connection, then try again.":
     "无法连接到 {service}。请检查网络连接，然后重试。",
   "This key can’t use that model. Choose another one.":
@@ -946,13 +843,11 @@ const simplifiedChinese = {
     "此服务器需要密钥，或未接受你输入的密钥。",
   "This server didn’t list any models. Load one, or type its name.":
     "这台服务器没有列出任何模型。请加载一个，或输入模型名称。",
-  "Model name, if it isn’t listed": "没有列出时，输入模型名称",
   "The server didn’t accept “{name}”. Check the name.":
     "服务器不接受“{name}”。请检查名称。",
   "“{name}” didn’t give a usable answer. Check the name, or try another model.":
     "“{name}”没有给出可用的回答。请检查名称，或换一个模型。",
   "That model name can’t be used.": "这个模型名称不能使用。",
-  "It answers, but may not see pictures.": "它能回应，但可能看不了图片。",
   "Sees your screen well, and answers quickly.": "能很好地查看屏幕，回答迅速。",
   "Sees your screen well. Billed separately from ChatGPT.":
     "能很好地查看屏幕。与 ChatGPT 分开计费。",
@@ -1174,14 +1069,7 @@ const simplifiedChinese = {
   "Nothing found. Only models that can see are listed.":
     "未找到。仅列出能看图的模型。",
   "Uses the plan you already have": "使用你已有的套餐",
-  "Private and free. One 1.9 GB download.": "私密且免费。只需下载一次 1.9 GB。",
   "API key": "API 密钥",
-  "OpenAI, Google, OpenRouter, Vercel and more":
-    "OpenAI、Google、OpenRouter、Vercel 等",
-  "OpenAI, Google, OpenRouter, Vercel and more.":
-    "支持 OpenAI、Google、OpenRouter、Vercel 等。",
-  "Your own server": "你自己的服务器",
-  "On your network or online": "在你的网络中或在线",
   "Your current AI stays connected until the new one works.":
     "新 AI 可用之前，当前的 AI 会保持连接。",
   "Say it instead of typing": "用说话代替打字",
@@ -1303,11 +1191,7 @@ const simplifiedChinese = {
   "Sign in with the account you have. Requests count toward your plan.":
     "使用你现有的账户登录。请求会计入你的套餐。",
   "Best for most people": "适合大多数人",
-  "Keep it on {computer}": "保留在{computer}上",
   "Use an API key": "使用 API 密钥",
-  "Connect your own server": "连接你自己的服务器",
-  "On your network or online, if it’s OpenAI compatible.":
-    "只要兼容 OpenAI，本地网络或在线均可。",
   "Keep {service}": "继续使用 {service}",
   "Decide later": "稍后决定",
   "Only when it matters": "仅在重要时",
@@ -1551,6 +1435,28 @@ const simplifiedChinese = {
     "本地 Whisper 超过 {seconds} 秒未完成识别。请缩短指令或换用更小的 Whisper 模型。",
   "The local model took more than {seconds} seconds to reply. Try a smaller model or a shorter request.":
     "本地模型超过 {seconds} 秒未回复。请换用更小的模型或缩短请求。",
+  "API key or any service": "API 密钥或任意服务",
+  "Claude, OpenAI, Google, xAI Grok, OpenRouter, your own server":
+    "Claude、OpenAI、Google、xAI Grok、OpenRouter 或你自己的服务器",
+  "Claude, OpenAI, Google, xAI Grok, OpenRouter and more.":
+    "Claude、OpenAI、Google、xAI Grok、OpenRouter 等。",
+  "Any other service": "其他任意服务",
+  "Its address, a key and a model. Anything OpenAI compatible.":
+    "只需地址、密钥和模型。兼容 OpenAI 的都可以。",
+  Address: "地址",
+  Service: "服务",
+  Other: "其他",
+  "Get a key from {service}": "从 {service} 获取密钥",
+  "The key is kept in the macOS Keychain and only sent to {service}.":
+    "密钥保存在 macOS 钥匙串中，只会发送给 {service}。",
+  "this address": "此地址",
+  "Search models, or type a model name": "搜索模型，或输入模型名称",
+  "The name you typed": "你输入的名称",
+  "Nothing found. Type the model’s exact name.":
+    "没有找到。请输入模型的确切名称。",
+  "Connect your AI": "连接你的 AI",
+  "Choose a service, or Other for any service that speaks the OpenAI API, like Ollama or LM Studio.":
+    "选择一个服务；如果是 Ollama、LM Studio 等支持 OpenAI API 的服务，请选“其他”。",
 };
 
 const traditionalChinese = {
@@ -1558,8 +1464,6 @@ const traditionalChinese = {
     "Opensky 已完成第一部分，但無法確定是否已全部完成。請查看螢幕，然後提出下一步。",
   "Your voice and screen go to {service} until you stop. This can cost money.":
     "在你停止之前，聲音和螢幕會持續傳送給 {service}。可能會產生費用。",
-  "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
-    "在{computer}上加密儲存。只會傳送給 Google。使用免費版時，Google 可能會用你傳送的內容改進其產品。",
   "Stop what Opensky is doing, then check for updates again to restart.":
     "請先停止 Opensky 的操作，然後再次檢查更新以重新啟動。",
   "ChatGPT isn’t connected yet": "ChatGPT 尚未連接",
@@ -1575,70 +1479,19 @@ const traditionalChinese = {
   "Connecting ChatGPT": "正在連接 ChatGPT",
   "Opensky handles each of these for you.": "Opensky 會替你完成每一步。",
   "{done} of {total} MB": "{done} / {total} MB",
-  "{done} of {total} GB": "{done} / {total} GB",
   Added: "已加入",
   "ChatGPT is connected": "ChatGPT 已連接",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky 選擇了 {model}。你可以在設定中更改。",
-  "Enough memory": "記憶體充足",
-  "Enough storage": "儲存空間充足",
-  "Good at questions and simple steps. ChatGPT does better at longer tasks.":
-    "擅長回答問題和簡單操作。較長的任務更適合 ChatGPT。",
-  Download: "下載",
-  "Private on {computer}": "在{computer}上保持私密",
-  "Your screen and voice stay here. Works offline once downloaded.":
-    "你的螢幕和聲音不會離開這裡。下載後可離線使用。",
-  "Needs {size} GB": "需要 {size} GB",
-  "Needs {size} GB free": "需要 {size} GB 可用空間",
-  "Free {size} GB, then check again": "請騰出 {size} GB，然後重新檢查",
-  "{size} GB free": "可用 {size} GB",
-  "Continue while it downloads": "下載時繼續",
-  Checking: "正在檢查",
-  "The download stopped. What’s here is kept. Check your internet connection, then carry on.":
-    "下載已停止。已下載的部分會保留。請檢查網路連線，然後繼續。",
-  "Check again": "重新檢查",
-  Resume: "繼續下載",
-  "This needs the Opensky app for macOS or Windows. Connect Ollama or another server instead.":
-    "這需要 macOS 或 Windows 版 Opensky 應用程式。你可以改為連接 Ollama 或其他伺服器。",
-  "This model needs more memory than {computer} has. ChatGPT or an API key works well here.":
-    "這個模型需要的記憶體超過了{computer}。使用 ChatGPT 或 API 金鑰效果會很好。",
-  "Paste a key": "貼上金鑰",
   "Checking…": "正在檢查…",
   "Not accepted": "未被接受",
-  "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.":
-    "在{computer}上加密儲存。只會傳送給 {service}，絕不會傳送給 Opensky。",
-  "Encrypted on {computer}. Only ever sent to the service it belongs to.":
-    "在{computer}上加密儲存。只會傳送給它所屬的服務。",
-  "A few services use keys like this. Which one is yours from?":
-    "有幾個服務使用這種金鑰。你的來自哪一個？",
-  "Opensky doesn’t recognize this key. It works with keys from":
-    "Opensky 無法辨識這個金鑰。它支援以下服務的金鑰",
-  "Works with keys from these. Choose one to get a key.":
-    "支援以下服務的金鑰。選擇一個即可取得金鑰。",
-  "Paste your API key": "貼上你的 API 金鑰",
-  "Opensky works out who it’s from and suggests a model. You’ll find more in Settings.":
-    "Opensky 會辨識它的來源並建議模型。設定中還有更多選擇。",
-  "Server address": "伺服器位址",
-  "Key, only if your server needs one": "金鑰（僅當伺服器需要時）",
   Connect: "連接",
   "This address isn’t encrypted. Fine at home, but others on a shared network could see what’s sent.":
     "此位址未加密。在家使用沒有問題，但在共用網路中，他人可能看到傳送的內容。",
-  "Your screen and requests go only to this address. Voice stays on {computer}.":
-    "你的螢幕和請求只會傳送到此位址。語音保留在{computer}上。",
   Testing: "正在測試",
   Connected: "已連接",
-  "Can see your screen. Passed a quick test.":
-    "能看到你的螢幕。已通過快速測試。",
-  "Can’t see pictures, so it can’t help on screen.":
-    "無法查看圖片，因此不能協助螢幕操作。",
-  "Not tested yet.": "尚未測試。",
   "No answer from this address.": "此位址沒有回應。",
-  "No answer": "沒有回應",
   "Not connected": "未連接",
-  "Nothing answered there. Check that the server is on, allows connections from other computers, and is on the same network.":
-    "那裡沒有回應。請檢查伺服器是否已開啟、是否允許其他電腦連線，以及是否在同一網路中。",
-  "Anything that speaks the OpenAI API works, like Ollama, LM Studio or vLLM.":
-    "任何支援 OpenAI API 的伺服器都可以，例如 Ollama、LM Studio 或 vLLM。",
   "Off. Opensky can explain and point, but can’t click.":
     "已關閉。Opensky 可以說明和指示，但無法點按。",
   "Off. Opensky can’t find things on your screen.":
@@ -1716,8 +1569,6 @@ const traditionalChinese = {
     "Opensky 目前無法在這台電腦上將此語言轉成文字。請改用打字，或選擇其他語言。",
   "Your plan has no model that can see the screen yet.":
     "你的方案中還沒有能查看螢幕的模型。",
-  "None of its models can see pictures. Load one that can, or type its name.":
-    "它的模型都看不了圖片。請載入一個能看圖片的，或輸入模型名稱。",
   "Couldn’t reach {service}. Check your internet connection, then try again.":
     "無法連接到 {service}。請檢查網路連線，然後重試。",
   "This key can’t use that model. Choose another one.":
@@ -1726,13 +1577,11 @@ const traditionalChinese = {
     "此伺服器需要金鑰，或未接受你輸入的金鑰。",
   "This server didn’t list any models. Load one, or type its name.":
     "這台伺服器沒有列出任何模型。請載入一個，或輸入模型名稱。",
-  "Model name, if it isn’t listed": "沒有列出時，輸入模型名稱",
   "The server didn’t accept “{name}”. Check the name.":
     "伺服器不接受「{name}」。請檢查名稱。",
   "“{name}” didn’t give a usable answer. Check the name, or try another model.":
     "「{name}」沒有給出可用的回答。請檢查名稱，或換一個模型。",
   "That model name can’t be used.": "這個模型名稱不能使用。",
-  "It answers, but may not see pictures.": "它會回應，但可能看不了圖片。",
   "Sees your screen well, and answers quickly.": "能很好地查看螢幕，回答迅速。",
   "Sees your screen well. Billed separately from ChatGPT.":
     "能很好地查看螢幕。與 ChatGPT 分開計費。",
@@ -1954,14 +1803,7 @@ const traditionalChinese = {
   "Nothing found. Only models that can see are listed.":
     "找不到。僅列出能看圖的模型。",
   "Uses the plan you already have": "使用你現有的方案",
-  "Private and free. One 1.9 GB download.": "私密且免費。只需下載一次 1.9 GB。",
   "API key": "API 金鑰",
-  "OpenAI, Google, OpenRouter, Vercel and more":
-    "OpenAI、Google、OpenRouter、Vercel 等",
-  "OpenAI, Google, OpenRouter, Vercel and more.":
-    "支援 OpenAI、Google、OpenRouter、Vercel 等。",
-  "Your own server": "你自己的伺服器",
-  "On your network or online": "在你的網路中或線上",
   "Your current AI stays connected until the new one works.":
     "新 AI 可用之前，目前的 AI 會保持連接。",
   "Say it instead of typing": "用說話代替打字",
@@ -2084,11 +1926,7 @@ const traditionalChinese = {
   "Sign in with the account you have. Requests count toward your plan.":
     "使用你現有的帳號登入。請求會計入你的方案。",
   "Best for most people": "適合大多數人",
-  "Keep it on {computer}": "保留在{computer}上",
   "Use an API key": "使用 API 金鑰",
-  "Connect your own server": "連接你自己的伺服器",
-  "On your network or online, if it’s OpenAI compatible.":
-    "只要相容 OpenAI，區域網路或線上皆可。",
   "Keep {service}": "繼續使用 {service}",
   "Decide later": "稍後決定",
   "Only when it matters": "只在重要時",
@@ -2332,6 +2170,28 @@ const traditionalChinese = {
     "本機 Whisper 超過 {seconds} 秒仍未完成辨識。請縮短指令或改用較小的 Whisper 模型。",
   "The local model took more than {seconds} seconds to reply. Try a smaller model or a shorter request.":
     "本機模型超過 {seconds} 秒仍未回覆。請改用較小的模型或縮短請求。",
+  "API key or any service": "API 金鑰或任意服務",
+  "Claude, OpenAI, Google, xAI Grok, OpenRouter, your own server":
+    "Claude、OpenAI、Google、xAI Grok、OpenRouter 或你自己的伺服器",
+  "Claude, OpenAI, Google, xAI Grok, OpenRouter and more.":
+    "Claude、OpenAI、Google、xAI Grok、OpenRouter 等。",
+  "Any other service": "其他任意服務",
+  "Its address, a key and a model. Anything OpenAI compatible.":
+    "只需位址、金鑰和模型。相容 OpenAI 的都可以。",
+  Address: "位址",
+  Service: "服務",
+  Other: "其他",
+  "Get a key from {service}": "從 {service} 取得金鑰",
+  "The key is kept in the macOS Keychain and only sent to {service}.":
+    "金鑰保存在 macOS 鑰匙圈中，只會傳送給 {service}。",
+  "this address": "此位址",
+  "Search models, or type a model name": "搜尋模型，或輸入模型名稱",
+  "The name you typed": "你輸入的名稱",
+  "Nothing found. Type the model’s exact name.":
+    "找不到。請輸入模型的確切名稱。",
+  "Connect your AI": "連接你的 AI",
+  "Choose a service, or Other for any service that speaks the OpenAI API, like Ollama or LM Studio.":
+    "選擇一個服務；如果是 Ollama、LM Studio 等支援 OpenAI API 的服務，請選「其他」。",
 };
 
 const translations = {

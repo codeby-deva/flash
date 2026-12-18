@@ -7,5 +7,6 @@ pub mod commands;
 pub mod connection;
 pub mod cost;
 pub mod options;
+pub mod presets;
 pub mod providers;
 pub mod review;

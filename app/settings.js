@@ -219,7 +219,9 @@ const pages = {
       });
     const pair = livePair(prefs.provider);
     const live = isLive(prefs.provider);
-    const name = tr(serviceName(prefs.provider));
+    const name =
+      (prefs.provider === "custom" && prefs.customService) ||
+      tr(serviceName(prefs.provider));
     return [
       section(
         "switch",
@@ -319,19 +321,9 @@ const pages = {
     return [
       opens("ChatGPT", tr("Uses the plan you already have"), setup("chatgpt")),
       opens(
-        tr("On {computer}", { computer: here() }),
-        tr("Private and free. One 1.9 GB download."),
-        setup("local"),
-      ),
-      opens(
-        tr("API key"),
-        tr("OpenAI, Google, OpenRouter, Vercel and more"),
-        setup("key"),
-      ),
-      opens(
-        tr("Your own server"),
-        tr("On your network or online"),
-        setup("server"),
+        tr("API key or any service"),
+        tr("Claude, OpenAI, Google, xAI Grok, OpenRouter, your own server"),
+        setup("any"),
       ),
       tip(tr("Your current AI stays connected until the new one works.")),
     ];
