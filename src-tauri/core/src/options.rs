@@ -14,9 +14,8 @@ fn allowed(name: &str, value: &Value) -> bool {
     let flag = value.is_boolean();
     let text = value.as_str();
     match name {
-        "voice" | "autoListen" | "localVoice" | "slow" | "shareControls" | "automaticUpdates" => {
-            flag
-        }
+        "voice" | "autoListen" | "voiceOnline" | "localVoice" | "slow" | "shareControls"
+        | "automaticUpdates" => flag,
         "reviewMode" => matches!(text, Some("matters" | "all" | "never")),
         "speed" => matches!(text, Some("" | "priority" | "ultrafast")),
         "pointerMode" => matches!(text, Some("sensitive" | "standard" | "controller")),

@@ -252,31 +252,52 @@ pub(crate) fn work_area_height(app: &AppHandle) -> (f64, f64) {
     (y, h)
 }
 
-/// Where Flash last put the bar, and the top center it hangs from.
+/// The top center the bar hangs from, and when Flash last moved it.
 #[derive(Default)]
 struct BarPlace {
-    last: Mutex<Option<(f64, f64, f64)>>,
     anchor: Mutex<Option<(f64, f64)>>,
+    placed: Mutex<Option<Instant>>,
 }
 
 /// The bar's top center. It starts at the top of the screen; once the bar
 /// has been dragged, it stays where it was put.
 fn bar_anchor(app: &AppHandle) -> (f64, f64) {
-    let place = app.state::<BarPlace>();
-    let last = *place.last.lock().unwrap();
-    if let (Some(bar), Some((x, y, width))) = (app.get_webview_window("bar"), last) {
-        if let (Ok(at), Ok(scale)) = (bar.outer_position(), bar.scale_factor()) {
-            let (now_x, now_y) = (at.x as f64 / scale, at.y as f64 / scale);
-            if (now_x - x).abs() > 1.0 || (now_y - y).abs() > 1.0 {
-                *place.anchor.lock().unwrap() = Some((now_x + width / 2.0, now_y));
-            }
-        }
-    }
-    let anchor = *place.anchor.lock().unwrap();
+    let anchor = *app.state::<BarPlace>().anchor.lock().unwrap();
     anchor.unwrap_or_else(|| {
         let (x, y, w, _) = work_area(app);
         (x + w / 2.0, y + 7.0)
     })
+}
+
+/// The bar moved. When Flash didn't just move it, the person dragged it.
+/// macOS resizes and moves a window in two steps, and reports both, so
+/// anything soon after Flash placed the bar is Flash's own doing.
+fn bar_moved(app: &AppHandle) {
+    let place = app.state::<BarPlace>();
+    if place
+        .placed
+        .lock()
+        .unwrap()
+        .is_some_and(|t| t.elapsed() < Duration::from_millis(400))
+    {
+        return;
+    }
+    let Some(bar) = app.get_webview_window("bar") else {
+        return;
+    };
+    if !bar.is_visible().unwrap_or(false) {
+        return;
+    }
+    if let (Ok(at), Ok(size), Ok(scale)) =
+        (bar.outer_position(), bar.outer_size(), bar.scale_factor())
+    {
+        let (x, y, width) = (
+            at.x as f64 / scale,
+            at.y as f64 / scale,
+            size.width as f64 / scale,
+        );
+        *place.anchor.lock().unwrap() = Some((x + width / 2.0, y));
+    }
 }
 
 /// Where a question drops down from the bar, so it looks like part of it.
@@ -300,9 +321,9 @@ fn place_bar(app: &AppHandle, width: f64, height: f64) {
     // Grow from the top center, but stay on the screen.
     let left = (center - width / 2.0).clamp(x, x + w - width).round();
     let top = top.clamp(y, y + h - height).round();
+    *app.state::<BarPlace>().placed.lock().unwrap() = Some(Instant::now());
     let _ = bar.set_size(tauri::LogicalSize::new(width, height));
     let _ = bar.set_position(tauri::LogicalPosition::new(left, top));
-    *app.state::<BarPlace>().last.lock().unwrap() = Some((left, top, width));
 }
 
 fn build_windows(app: &AppHandle) -> tauri::Result<()> {
@@ -312,6 +333,7 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .decorations(false)
         .transparent(true)
         .resizable(false)
+        .maximizable(false)
         .shadow(false)
         .always_on_top(true)
         .visible_on_all_workspaces(true)
@@ -451,6 +473,10 @@ fn show(app: &AppHandle) {
         *engine(app).previous.lock().unwrap() = platform::front_app();
     }
     let _ = bar.show();
+    // Back where the person left it, whatever the window manager thinks.
+    if let (Ok(size), Ok(scale)) = (bar.outer_size(), bar.scale_factor()) {
+        place_bar(app, size.width as f64 / scale, size.height as f64 / scale);
+    }
     let _ = bar.set_focus();
     ui(app, "focus", Value::Null);
     if opened && !engine(app).busy.load(Ordering::SeqCst) {
@@ -677,6 +703,7 @@ fn settings(app: &AppHandle) -> Value {
             "startedAtLogin": std::env::args().any(|a| a == LOGIN_FLAG),
             "voice": s.flag("voice") != Some(false),
             "autoListen": s.flag("autoListen").unwrap_or(false),
+            "voiceOnline": s.flag("voiceOnline").unwrap_or(false),
             // The Mac turns speech into text itself; nothing to install.
             "packagedVoice": cfg!(target_os = "macos"),
             "onboarded": s.flag("onboarded").unwrap_or(false),
@@ -698,6 +725,7 @@ fn register_shortcut(app: &AppHandle, shortcut: &str) -> Result<(), String> {
     app.global_shortcut()
         .on_shortcut(shortcut, |app, _, event| {
             if event.state == ShortcutState::Pressed {
+                eprintln!("flash: shortcut pressed");
                 toggle(app);
             }
         })
@@ -727,6 +755,15 @@ pub(crate) fn tapped_while_recording(app: &AppHandle, keys: u8) {
 
 /// The shortcut opens Flash, and hides it again when it's already in front.
 pub(crate) fn toggle(app: &AppHandle) {
+    // A key that bounces, or two ways of noticing one press, is one press.
+    static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+    {
+        let mut last = LAST.lock().unwrap();
+        if last.is_some_and(|t| t.elapsed() < Duration::from_millis(350)) {
+            return;
+        }
+        *last = Some(Instant::now());
+    }
     let shown = app
         .get_webview_window("bar")
         .is_some_and(|bar| bar.is_visible().unwrap_or(false));
@@ -1147,6 +1184,23 @@ async fn setup_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Val
                 voice::trial(app);
                 Ok(Value::Null)
             }
+            "check" => Ok(voice::check(app).await),
+            "askSpeech" => {
+                voice::ask_speech().await;
+                Ok(voice::check(app).await)
+            }
+            // The System Settings page with the fix. Only these few open.
+            "pane" => {
+                let address = match arg(args, 1).as_str().unwrap_or("") {
+                    "mic" => "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
+                    "speech" => "x-apple.systempreferences:com.apple.preference.security?Privacy_SpeechRecognition",
+                    "keyboard" => "x-apple.systempreferences:com.apple.Keyboard-Settings.extension",
+                    "sound" => "x-apple.systempreferences:com.apple.Sound-Settings.extension",
+                    _ => return Ok(Value::Null),
+                };
+                let _ = app.opener().open_url(address, None::<&str>);
+                Ok(Value::Null)
+            }
             "quiet" => {
                 voice::end_trial(app);
                 Ok(Value::Null)
@@ -1317,6 +1371,11 @@ pub fn run() {
     let env = store::take_provider_environment();
     tauri::Builder::default()
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .on_window_event(|window, event| {
+            if window.label() == "bar" && matches!(event, tauri::WindowEvent::Moved(_)) {
+                bar_moved(window.app_handle());
+            }
+        })
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             Some(vec![LOGIN_FLAG]),

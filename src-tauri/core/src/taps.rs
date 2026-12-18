@@ -22,6 +22,10 @@ const NAMES: [(u8, &str); 5] = [
 /// Longer than this is holding a key, not tapping it.
 const LONGEST: Duration = Duration::from_millis(800);
 
+/// A modifier pressed this soon after another key is part of typing, such as
+/// Shift for a capital letter, never a shortcut.
+const TYPING: Duration = Duration::from_millis(400);
+
 /// The keys of a modifier-only shortcut, such as "Fn" or "Control+Alt".
 /// None when it has any other key, or only Shift, which would steal typing.
 pub fn parse(shortcut: &str) -> Option<u8> {
@@ -61,12 +65,15 @@ pub struct Taps {
     peak: u8,
     /// No other key was pressed meanwhile.
     clean: bool,
+    /// When another key last went down.
+    typed: Option<Instant>,
 }
 
 impl Taps {
     /// Another key was pressed.
-    pub fn key(&mut self) {
+    pub fn key(&mut self, now: Instant) {
         self.clean = false;
+        self.typed = Some(now);
     }
 
     /// The modifiers held now. Returns the keys of a completed tap.
@@ -75,7 +82,9 @@ impl Taps {
             if self.since.is_none() {
                 self.since = Some(now);
                 self.peak = 0;
-                self.clean = true;
+                self.clean = self
+                    .typed
+                    .is_none_or(|t| now.saturating_duration_since(t) >= TYPING);
             }
             self.peak |= held;
             return None;
@@ -142,7 +151,7 @@ mod tests {
         let mut t = Taps::default();
         let start = Instant::now();
         t.flags(COMMAND, start);
-        t.key(); // ⌘C
+        t.key(start + Duration::from_millis(50)); // ⌘C
         assert_eq!(t.flags(0, start + Duration::from_millis(100)), None);
         t.flags(COMMAND, start + Duration::from_secs(1));
         assert_eq!(t.flags(0, start + Duration::from_secs(3)), None);
@@ -155,11 +164,28 @@ mod tests {
     }
 
     #[test]
-    fn a_key_before_the_modifiers_doesnt_count() {
+    fn a_key_long_before_the_modifiers_doesnt_count() {
         let mut t = Taps::default();
         let start = Instant::now();
-        t.key();
-        t.flags(FN, start);
-        assert_eq!(t.flags(0, start + Duration::from_millis(100)), Some(FN));
+        t.key(start);
+        t.flags(FN, start + Duration::from_secs(1));
+        assert_eq!(t.flags(0, start + Duration::from_millis(1100)), Some(FN));
+    }
+
+    #[test]
+    fn modifiers_while_typing_never_fire() {
+        let mut t = Taps::default();
+        let start = Instant::now();
+        // "aB": Shift goes down right after a letter, and up again before
+        // the next one.
+        t.key(start);
+        t.flags(SHIFT | FN, start + Duration::from_millis(90));
+        assert_eq!(t.flags(0, start + Duration::from_millis(160)), None);
+        t.key(start + Duration::from_millis(200));
+        t.flags(FN, start + Duration::from_millis(300));
+        assert_eq!(t.flags(0, start + Duration::from_millis(350)), None);
+        // A pause, then a real tap.
+        t.flags(FN, start + Duration::from_millis(1000));
+        assert_eq!(t.flags(0, start + Duration::from_millis(1100)), Some(FN));
     }
 }

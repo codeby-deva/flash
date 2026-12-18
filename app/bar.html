@@ -12,14 +12,9 @@
     <link rel="stylesheet" href="bar.css" />
   </head>
   <body>
-    <main id="bar" class="surface">
+    <main id="bar" class="surface" data-tauri-drag-region="deep">
       <form id="command">
-        <img
-          src="assets/icon.svg"
-          alt=""
-          title="Drag to move Flash"
-          data-tauri-drag-region
-        />
+        <img src="assets/icon.svg" alt="" />
         <canvas id="wave" hidden></canvas>
         <i id="rec" hidden></i>
         <input
@@ -58,7 +53,7 @@
         ></button>
       </form>
       <section id="sheet" hidden></section>
-      <section id="settings" hidden></section>
+      <section id="settings" data-tauri-drag-region="false" hidden></section>
     </main>
     <div id="live" class="sr" role="status"></div>
     <script src="i18n.js"></script>

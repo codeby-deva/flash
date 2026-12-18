@@ -1,5 +1,9 @@
-//! The Mac's own speech recognition. Audio is only ever recognized on this
-//! Mac: a language without an on-device model is refused, never sent to Apple.
+//! The Mac's own speech recognition. Audio is recognized on this Mac. Only
+//! when the person chose Apple's online recognition, and the Mac has no
+//! model for the language, does the sound go to Apple.
+//!
+//! Problems are reported as short codes that the pages explain: no-language,
+//! no-model, unavailable, no-input and engine.
 
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -111,6 +115,7 @@ impl Utterance {
 /// while the bar is hidden.
 pub fn listen(
     locale: Option<String>,
+    online: bool,
     hints: Vec<String>,
     heard: Arc<dyn Fn(Heard) + Send + Sync>,
 ) -> Result<Sender<Command>, String> {
@@ -119,16 +124,14 @@ pub fn listen(
     let tap = tx.clone();
     std::thread::Builder::new()
         .name("voice".into())
-        .spawn(move || work(rx, tap, ready_tx, locale, hints, heard))
-        .map_err(|_| "Voice couldn’t start.".to_string())?;
-    ready_rx
-        .recv()
-        .map_err(|_| "Voice couldn’t start.".to_string())??;
+        .spawn(move || work(rx, tap, ready_tx, locale, online, hints, heard))
+        .map_err(|_| "engine".to_string())?;
+    ready_rx.recv().map_err(|_| "engine".to_string())??;
     Ok(tx)
 }
 
-fn recognizer(locale: Option<&str>) -> Result<Retained<SFSpeechRecognizer>, String> {
-    let recognizer = unsafe {
+fn new_recognizer(locale: Option<&str>) -> Option<Retained<SFSpeechRecognizer>> {
+    unsafe {
         match locale {
             Some(id) => {
                 let locale =
@@ -138,16 +141,67 @@ fn recognizer(locale: Option<&str>) -> Result<Retained<SFSpeechRecognizer>, Stri
             None => SFSpeechRecognizer::init(SFSpeechRecognizer::alloc()),
         }
     }
-    .ok_or("This Mac can’t turn this language into text. Choose another language in Settings, or type instead.")?;
-    if !unsafe { recognizer.supportsOnDeviceRecognition() } {
-        return Err("This Mac has no on-device speech model for this language yet. Turn on Dictation in System Settings › Keyboard, wait for it to download, then try again.".into());
+}
+
+/// What the Mac can do with a language.
+pub struct Model {
+    /// Such as "es-ES".
+    pub id: String,
+    /// The language's name, in the Mac's own language.
+    pub name: String,
+    /// The model is on this Mac, so nothing is sent anywhere.
+    pub on_device: bool,
+    /// Recognition works right now; online recognition also needs a network.
+    pub available: bool,
+}
+
+/// None when the Mac can't recognize the language at all.
+pub fn model(locale: Option<&str>) -> Option<Model> {
+    let recognizer = new_recognizer(locale)?;
+    let id = unsafe { recognizer.locale() }
+        .localeIdentifier()
+        .to_string();
+    let name = NSLocale::currentLocale()
+        .localizedStringForLocaleIdentifier(&NSString::from_str(&id))
+        .to_string();
+    Some(Model {
+        id,
+        name,
+        on_device: unsafe { recognizer.supportsOnDeviceRecognition() },
+        available: unsafe { recognizer.isAvailable() },
+    })
+}
+
+/// A microphone is connected.
+pub fn has_input() -> bool {
+    let Some(audio) = (unsafe { AVMediaTypeAudio }) else {
+        return false;
+    };
+    unsafe { AVCaptureDevice::defaultDeviceWithMediaType(audio) }.is_some()
+}
+
+/// The recognizer, and whether it works on this Mac only.
+fn recognizer(
+    locale: Option<&str>,
+    online: bool,
+) -> Result<(Retained<SFSpeechRecognizer>, bool), String> {
+    let recognizer = new_recognizer(locale).ok_or("no-language")?;
+    let on_device = unsafe { recognizer.supportsOnDeviceRecognition() };
+    if !on_device && !online {
+        return Err("no-model".into());
     }
-    Ok(recognizer)
+    if !on_device && !unsafe { recognizer.isAvailable() } {
+        return Err("unavailable".into());
+    }
+    Ok((recognizer, on_device))
 }
 
 /// The microphone, sending what it hears to `tap` as samples.
 fn microphone(tap: Sender<Command>) -> Result<(Retained<AVAudioEngine>, Resampler), String> {
-    const FAILED: &str = "The microphone couldn’t start. Check that one is connected and chosen in System Settings › Sound.";
+    const FAILED: &str = "engine";
+    if !has_input() {
+        return Err("no-input".into());
+    }
     let engine = unsafe { AVAudioEngine::new() };
     let input = unsafe { engine.inputNode() };
     let format = unsafe { input.outputFormatForBus(0) };
@@ -181,10 +235,11 @@ fn work(
     tap: Sender<Command>,
     ready: Sender<Result<(), String>>,
     locale: Option<String>,
+    online: bool,
     hints: Vec<String>,
     heard: Arc<dyn Fn(Heard) + Send + Sync>,
 ) {
-    let setup = recognizer(locale.as_deref()).and_then(|recognizer| {
+    let setup = recognizer(locale.as_deref(), online).and_then(|(recognizer, on_device)| {
         // Results arrive on this queue, not the main thread.
         let queue = NSOperationQueue::new();
         unsafe { recognizer.setQueue(&queue) };
@@ -195,11 +250,11 @@ fn work(
                 1,
             )
         }
-        .ok_or("Voice couldn’t start.")?;
+        .ok_or("engine")?;
         let (engine, resampler) = microphone(tap)?;
-        Ok((recognizer, queue, format, engine, resampler))
+        Ok((recognizer, on_device, queue, format, engine, resampler))
     });
-    let (recognizer, _queue, format, engine, mut resampler) = match setup {
+    let (recognizer, on_device, _queue, format, engine, mut resampler) = match setup {
         Ok(parts) => {
             let _ = ready.send(Ok(()));
             parts
@@ -229,7 +284,7 @@ fn work(
                     if let Some(u) = current.take() {
                         u.cancel();
                     }
-                    let u = begin(&recognizer, &hints, heard.clone());
+                    let u = begin(&recognizer, on_device, &hints, heard.clone());
                     for b in &blocks {
                         append(&u, &format, b);
                     }
@@ -263,13 +318,15 @@ fn work(
 
 fn begin(
     recognizer: &SFSpeechRecognizer,
+    on_device: bool,
     hints: &NSArray<NSString>,
     heard: Arc<dyn Fn(Heard) + Send + Sync>,
 ) -> Utterance {
     let request = unsafe { SFSpeechAudioBufferRecognitionRequest::new() };
     unsafe {
         request.setShouldReportPartialResults(true);
-        request.setRequiresOnDeviceRecognition(true);
+        // Never online when the Mac can do it itself.
+        request.setRequiresOnDeviceRecognition(on_device);
         request.setContextualStrings(hints);
     }
     let done = Arc::new(AtomicBool::new(false));

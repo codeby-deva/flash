@@ -250,47 +250,17 @@ const screens = {
     if (off) watchMicrophone();
   },
   voice() {
-    const roll = h(
-      "div",
-      null,
-      ...examples.map(([title, text, picture]) => {
-        const drawing = document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "svg",
-        );
-        drawing.setAttribute("viewBox", "0 0 118 72");
-        drawing.setAttribute("aria-hidden", "true");
-        drawing.innerHTML = picture;
-        return h(
-          ".say",
-          null,
-          drawing,
-          h("div", null, h("b", null, tr(title)), h("p", null, tr(text))),
-        );
-      }),
-    );
-    roll.id = "roll";
-    show(
-      h(
-        ".stage.paper.in",
-        null,
-        h("h2", null, tr("Things you can say")),
-        h(".roll", null, roll),
-      ),
-      copy(
-        tr("Say {phrase}", { phrase: say(scrollPhrase()) }),
-        tr("Go ahead. It’s listening."),
-      ),
-      foot(link(tr("Skip"), after)),
-    );
     const mine = token;
-    sky.invoke("setup", "listen").catch((error) => voiceTrouble(error, mine));
-    setTimeout(() => {
-      if (mine === token && !$("next"))
-        $("sub").textContent = tr(
-          "Nothing yet. Check that the right microphone is selected, or skip this.",
-        );
-    }, 8000);
+    show(copy(tr("Checking your microphone…"), tr("This takes a moment.")));
+    sky
+      .invoke("setup", "check")
+      .catch(() => ({}))
+      .then((found) => {
+        if (mine !== token) return;
+        if (found?.problem && found.problem !== "no-voice")
+          return voiceHelp(found);
+        listenNow();
+      });
   },
   ai() {
     const way = (kind, icon, title, text, next, badge) =>
@@ -801,6 +771,49 @@ const screens = {
     );
   },
 };
+function listenNow() {
+  const roll = h(
+    "div",
+    null,
+    ...examples.map(([title, text, picture]) => {
+      const drawing = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg",
+      );
+      drawing.setAttribute("viewBox", "0 0 118 72");
+      drawing.setAttribute("aria-hidden", "true");
+      drawing.innerHTML = picture;
+      return h(
+        ".say",
+        null,
+        drawing,
+        h("div", null, h("b", null, tr(title)), h("p", null, tr(text))),
+      );
+    }),
+  );
+  roll.id = "roll";
+  show(
+    h(
+      ".stage.paper.in",
+      null,
+      h("h2", null, tr("Things you can say")),
+      h(".roll", null, roll),
+    ),
+    copy(
+      tr("Say {phrase}", { phrase: say(scrollPhrase()) }),
+      tr("Go ahead. It’s listening."),
+    ),
+    foot(link(tr("Skip"), after)),
+  );
+  const mine = token;
+  sky.invoke("setup", "listen").catch(() => voiceTrouble("", mine));
+  setTimeout(() => {
+    if (mine === token && !$("next"))
+      $("sub").textContent = tr(
+        "Nothing yet. Check that the right microphone is selected, or skip this.",
+      );
+  }, 8000);
+}
 
 /* The three requests on the first screen. They stop when it is left. */
 async function demo(text, canvas, mark, stop) {
@@ -872,16 +885,200 @@ async function watchMicrophone() {
       return go("voice");
   }
 }
-function voiceTrouble(error, mine) {
+// Everything voice needs, one row each. The first thing that's missing gets
+// a button that fixes it, and Flash checks again by itself as you go.
+function voiceHelp(found) {
+  const mine = token;
+  const { problem } = found;
+  const language = found.language?.name || tr("your language");
+  const pane = (name) => () => sky.invoke("setup", "pane", name);
+  const fix = (text, onclick) => btn("sec.sm", text, onclick);
+  const row = (state, title, detail, right) =>
+    line(state, title, detail, right || (state === "ok" ? tr("On") : ""));
+  const permission = (state, title, ask, settings) => {
+    if (state === "ready") return row("ok", title, tr("Allowed"));
+    if (state === "restricted")
+      return row(
+        "no",
+        title,
+        tr(
+          "This Mac doesn’t allow it. Ask whoever manages it, or type instead.",
+        ),
+      );
+    if (state === "allow")
+      return row(
+        "",
+        title,
+        tr("Your Mac asks once. Choose Allow."),
+        fix(tr("Allow"), ask),
+      );
+    return row(
+      "no",
+      title,
+      tr("It’s off. Turn on Flash in the list that opens."),
+      fix(tr("Open Settings"), pane(settings)),
+    );
+  };
+  const rows =
+    found.mic === "ready" && found.speech === "ready" && found.input
+      ? [row("ok", tr("Microphone and permissions"), "")]
+      : [
+          permission(
+            found.mic,
+            tr("Microphone"),
+            async () => {
+              prefs.permissions = await sky.invoke("permissions", "askMic");
+              recheck();
+            },
+            "mic",
+          ),
+          permission(
+            found.speech,
+            tr("Speech recognition"),
+            async () => voiceHelpAgain(await sky.invoke("setup", "askSpeech")),
+            "speech",
+          ),
+          found.input
+            ? row("ok", tr("A microphone is connected"), "")
+            : row(
+                "no",
+                tr("No microphone found"),
+                tr("Plug one in, or choose one under Input in Sound settings."),
+                fix(tr("Sound settings"), pane("sound")),
+              ),
+        ];
+  if (problem === "engine")
+    rows.push(
+      row(
+        "no",
+        tr("The microphone couldn’t start"),
+        tr(
+          "Another app may be using it. Close that app, or choose another input.",
+        ),
+        fix(tr("Sound settings"), pane("sound")),
+      ),
+    );
+  else if (!found.language)
+    rows.push(
+      row(
+        "no",
+        tr("Speech to text"),
+        tr("Your Mac can’t turn this language into text."),
+      ),
+    );
+  else if (found.onDevice)
+    rows.push(
+      row(
+        "ok",
+        tr("Speech model for {language}", { language }),
+        tr("On this Mac"),
+      ),
+    );
+  else if (found.online && problem !== "unavailable")
+    rows.push(
+      row(
+        "ok",
+        tr("Speech model for {language}", { language }),
+        tr("Online, through Apple"),
+      ),
+    );
+  else
+    rows.push(
+      row(
+        "no",
+        tr("Speech model for {language}", { language }),
+        problem === "unavailable"
+          ? tr(
+              "Apple’s online recognition can’t be reached. Check the internet, or download the model.",
+            )
+          : tr(
+              "Not on this Mac yet. Turn on Dictation, choose {language}, and wait for the download.",
+              { language },
+            ),
+        fix(tr("Open Keyboard"), pane("keyboard")),
+      ),
+    );
+  // Other ways to get going while the model downloads.
+  if (["no-model", "no-language", "unavailable"].includes(problem)) {
+    for (const id of found.others || []) {
+      const other = prefs.languages.find((l) => l.id === id);
+      if (!other) continue;
+      rows.push(
+        row(
+          "",
+          tr("Speak {language} instead", {
+            language: other.native || other.label,
+          }),
+          tr("Your Mac already has this one."),
+          fix(tr("Use"), async () => {
+            prefs = await sky.invoke("set", "language", id);
+            recheck();
+          }),
+        ),
+      );
+    }
+    if (!found.online && found.language)
+      rows.push(
+        row(
+          "",
+          tr("Use Apple’s online recognition"),
+          tr(
+            "Works right away. Your voice goes to Apple to become text, only while Flash listens.",
+          ),
+          fix(tr("Use"), async () => {
+            prefs = await sky.invoke("set", "voiceOnline", true);
+            recheck();
+          }),
+        ),
+      );
+  }
+  show(
+    copy(
+      tr("Let’s get voice working"),
+      tr("Fix what’s marked. Flash checks again by itself."),
+      true,
+    ),
+    h(".card.in.d2", null, ...rows),
+    foot(
+      link(tr("Type instead"), withoutVoice),
+      primary(tr("Check again"), recheck),
+    ),
+  );
+  // macOS doesn't say when a switch changes or a download ends, so look.
+  setTimeout(async () => {
+    while (mine === token) {
+      await pause(1500);
+      if (mine !== token) return;
+      const next = await sky.invoke("setup", "check").catch(() => null);
+      if (mine !== token || !next) return;
+      if (!next.problem) return go("voice");
+      if (JSON.stringify(next) !== JSON.stringify(found))
+        return voiceHelpAgain(next);
+    }
+  });
+}
+function voiceHelpAgain(found) {
+  token++;
+  if (!found.problem) return go("voice");
+  voiceHelp(found);
+}
+async function recheck() {
+  const mine = ++token;
+  const found = await sky.invoke("setup", "check").catch(() => null);
   if (mine !== token) return;
-  if (/microphone/i.test(reason(error))) return go("mic", "mic");
+  if (!found?.problem || found.problem === "no-voice") return go("voice");
+  voiceHelp(found);
+}
+function voiceTrouble(problem, mine) {
+  if (mine !== token) return;
+  if (problem) return recheck();
   $("sub").textContent = tr(
     "Voice couldn’t start. You can skip this and type, then try again later.",
   );
 }
-function heard({ text, scroll, failed, reason }) {
+function heard({ text, scroll, failed, problem }) {
   if (step !== "voice") return;
-  if (failed) return voiceTrouble(Error(reason || ""), token);
+  if (failed) return voiceTrouble(problem, token);
   if (!text) return;
   if (!scroll) {
     if (!$("next"))

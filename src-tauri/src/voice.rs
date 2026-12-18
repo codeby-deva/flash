@@ -1,7 +1,11 @@
 //! Voice: Flash records the microphone itself, not in a web page, so it
 //! keeps listening while the bar is hidden. On a Mac the sound is turned into
-//! text by the Mac itself, on this Mac only. Nothing is recorded to disk, and
-//! no sound is sent anywhere.
+//! text by the Mac itself, on this Mac only, unless the person chose Apple's
+//! online recognition for a language the Mac has no model for. Nothing is
+//! recorded to disk.
+//!
+//! Problems travel as short codes (mic-off, no-model, ...) that the pages
+//! explain with a way to fix each one.
 
 #[cfg(target_os = "macos")]
 mod apple;
@@ -78,9 +82,6 @@ fn voice(app: &AppHandle) -> &Voice {
     app.state::<Voice>().inner()
 }
 
-const MIC_OFF: &str = "Flash can’t use the microphone. Turn it on for Flash in System Settings › Privacy & Security › Microphone.";
-const SPEECH_OFF: &str = "Flash can’t turn speech into text. Turn on Speech Recognition for Flash in System Settings › Privacy & Security, then try again.";
-
 #[cfg(target_os = "macos")]
 pub fn mic_state() -> &'static str {
     apple::mic().name()
@@ -102,6 +103,27 @@ pub async fn ask_mic() {
 #[cfg(not(target_os = "macos"))]
 pub async fn ask_mic() {}
 
+/// Asks macOS about speech recognition if it hasn't asked before.
+#[cfg(target_os = "macos")]
+pub async fn ask_speech() {
+    if apple::speech() == Permission::Ask {
+        apple::ask_speech().await;
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+pub async fn ask_speech() {}
+
+/// The problem with a permission, such as "mic-off".
+fn refused(kind: &str, p: Permission) -> String {
+    let how = match p {
+        Permission::Ask => "ask",
+        Permission::Restricted => "restricted",
+        _ => "off",
+    };
+    format!("{kind}-{how}")
+}
+
 /// Both permissions voice needs: the microphone, then speech recognition.
 #[cfg(target_os = "macos")]
 async fn allowed(ask: bool) -> Result<(), String> {
@@ -109,10 +131,10 @@ async fn allowed(ask: bool) -> Result<(), String> {
         Permission::Ready => {}
         Permission::Ask if ask => {
             if !apple::ask_mic().await {
-                return Err(MIC_OFF.into());
+                return Err("mic-off".into());
             }
         }
-        _ => return Err(MIC_OFF.into()),
+        p => return Err(refused("mic", p)),
     }
     match apple::speech() {
         Permission::Ready => Ok(()),
@@ -120,34 +142,98 @@ async fn allowed(ask: bool) -> Result<(), String> {
             if apple::ask_speech().await {
                 Ok(())
             } else {
-                Err(SPEECH_OFF.into())
+                Err("speech-off".into())
             }
         }
-        _ => Err(SPEECH_OFF.into()),
+        p => Err(refused("speech", p)),
     }
 }
 
 #[cfg(not(target_os = "macos"))]
 async fn allowed(_ask: bool) -> Result<(), String> {
-    Err("Voice works on a Mac for now. Type your request instead.".into())
+    Err("no-voice".into())
 }
 
 #[cfg(target_os = "macos")]
 fn listen(
     locale: Option<String>,
+    online: bool,
     hints: Vec<String>,
     heard: Arc<dyn Fn(Heard) + Send + Sync>,
 ) -> Result<Sender<Command>, String> {
-    apple::listen(locale, hints, heard)
+    apple::listen(locale, online, hints, heard)
 }
 
 #[cfg(not(target_os = "macos"))]
 fn listen(
     _locale: Option<String>,
+    _online: bool,
     _hints: Vec<String>,
     _heard: Arc<dyn Fn(Heard) + Send + Sync>,
 ) -> Result<Sender<Command>, String> {
-    Err("Voice works on a Mac for now. Type your request instead.".into())
+    Err("no-voice".into())
+}
+
+/// The languages Flash can listen for, as the Mac names them.
+const LANGUAGES: [(&str, &str); 2] = [("en", "en-US"), ("es", "es-ES")];
+
+/// Everything voice needs, checked one by one, and the first problem.
+#[cfg(target_os = "macos")]
+pub async fn check(app: &AppHandle) -> Value {
+    let (language, online) = crate::with_store(app, |s| {
+        (
+            s.str("language").unwrap_or("auto").to_string(),
+            s.flag("voiceOnline").unwrap_or(false),
+        )
+    });
+    let (mic, speech) = (apple::mic(), apple::speech());
+    let wanted = locale(&language);
+    let found = tauri::async_runtime::spawn_blocking(move || {
+        let model = apple::model(wanted.as_deref());
+        let base = |id: &str| id.split(['-', '_']).next().unwrap_or("").to_string();
+        let current = model.as_ref().map(|m| base(&m.id)).unwrap_or_default();
+        // Other languages this Mac already has a model for.
+        let others: Vec<&str> = LANGUAGES
+            .iter()
+            .filter(|(id, _)| *id != current)
+            .filter(|(_, locale)| apple::model(Some(locale)).is_some_and(|m| m.on_device))
+            .map(|(id, _)| *id)
+            .collect();
+        (model, apple::has_input(), others)
+    })
+    .await;
+    let Ok((model, input, others)) = found else {
+        return json!({ "problem": "engine" });
+    };
+    let problem = if mic != Permission::Ready {
+        Some(refused("mic", mic))
+    } else if speech != Permission::Ready {
+        Some(refused("speech", speech))
+    } else if !input {
+        Some("no-input".into())
+    } else {
+        match &model {
+            None => Some("no-language".to_string()),
+            Some(m) if !m.on_device && !online => Some("no-model".into()),
+            Some(m) if !m.on_device && !m.available => Some("unavailable".into()),
+            Some(_) => None,
+        }
+    };
+    json!({
+        "problem": problem,
+        "mic": mic.name(),
+        "speech": speech.name(),
+        "input": input,
+        "language": model.as_ref().map(|m| json!({ "id": m.id, "name": m.name })),
+        "onDevice": model.as_ref().is_some_and(|m| m.on_device),
+        "online": online,
+        "others": others,
+    })
+}
+
+#[cfg(not(target_os = "macos"))]
+pub async fn check(_app: &AppHandle) -> Value {
+    json!({ "problem": "no-voice" })
 }
 
 /// The language to listen for. Automatic follows the Mac's own settings.
@@ -192,20 +278,14 @@ pub async fn start(app: &AppHandle, automatic: bool) -> Result<Value, String> {
         }
     }
     // Opening at login never greets anyone with a question or a problem.
-    if let Err(message) = allowed(!automatic).await {
-        if trial {
-            crate::setup_send(app, "heard", json!({ "failed": true, "reason": message }));
-        }
-        return if automatic {
-            Ok(Value::Null)
-        } else {
-            Err(message)
-        };
+    if let Err(problem) = allowed(!automatic).await {
+        return Ok(trouble(app, trial, automatic, problem));
     }
     stop(app);
-    let (language, name) = crate::with_store(app, |s| {
+    let (language, online, name) = crate::with_store(app, |s| {
         (
             s.str("language").unwrap_or("auto").to_string(),
+            s.flag("voiceOnline").unwrap_or(false),
             crate::call_name(s),
         )
     });
@@ -215,18 +295,14 @@ pub async fn start(app: &AppHandle, automatic: bool) -> Result<Value, String> {
     let heard: Arc<dyn Fn(Heard) + Send + Sync> =
         Arc::new(move |words| on_heard(&handle, id, trial, words));
     let locale = locale(&language);
-    let started = tauri::async_runtime::spawn_blocking(move || listen(locale, hints, heard))
-        .await
-        .map_err(|_| "Voice couldn’t start.".to_string())
-        .and_then(|r| r);
+    let started =
+        tauri::async_runtime::spawn_blocking(move || listen(locale, online, hints, heard))
+            .await
+            .map_err(|_| "engine".to_string())
+            .and_then(|r| r);
     let commands = match started {
         Ok(commands) => commands,
-        Err(message) => {
-            if trial {
-                crate::setup_send(app, "heard", json!({ "failed": true, "reason": message }));
-            }
-            return Err(message);
-        }
+        Err(problem) => return Ok(trouble(app, trial, automatic, problem)),
     };
     *v.session.lock().unwrap() = Some(Session {
         id,
@@ -235,6 +311,19 @@ pub async fn start(app: &AppHandle, automatic: bool) -> Result<Value, String> {
     });
     // The page doesn't record: Flash already is.
     Ok(json!({ "capture": false, "native": true }))
+}
+
+/// Voice can't start. Setup's try-out shows how to fix it; the bar offers to
+/// open that. Opening at login stays quiet.
+fn trouble(app: &AppHandle, trial: bool, automatic: bool, problem: String) -> Value {
+    if trial {
+        crate::setup_send(app, "heard", json!({ "failed": true, "problem": problem }));
+        return Value::Null;
+    }
+    if automatic {
+        return Value::Null;
+    }
+    json!({ "problem": problem })
 }
 
 /// Stop listening. Words still on their way are dropped.

@@ -41,11 +41,11 @@ A Claude or SuperGrok subscription can't be used here, because their terms don't
 
 ### Shortcut and moving the bar
 
-Settings → Shortcut and name → Change, then press the keys. A shortcut can be a modifier key with another key (⌃Space, ⌥⌘K), or modifier keys tapped on their own: fn, ⌃, ⌥, ⌘, or several together such as ⌃⌥. A tap means pressing and letting go within a second with no other key in between, so ⌘C never opens Flash. Taps in other apps are only seen once Accessibility is allowed.
+Settings → Shortcut and name → Change, then press the keys. A shortcut can be a modifier key with another key (⌃Space, ⌥⌘K), or modifier keys tapped on their own: fn, ⌃, ⌥, ⌘, or several together such as ⌃⌥. A tap means pressing and letting go within a second with no other key in between, so ⌘C never opens Flash. A modifier pressed while you are typing (less than 0.4 seconds after another key, such as Shift for a capital letter) never counts, and Caps Lock never does. Taps in other apps are only seen once Accessibility is allowed. When the shortcut fires, `cargo tauri dev` prints `flash: … tapped` or `flash: shortcut pressed`, which helps find what opened or hid the bar.
 
 If you choose fn, set System Settings → Keyboard → "Press 🌐 key to" to "Do Nothing", or macOS will also open its own emoji or dictation panel.
 
-Drag the bar by its icon to move it. It stays there until Flash quits.
+Drag the bar from anywhere to move it: its icon, its edges, or the text field (the field moves the bar once the pointer travels a few points while held, so a click still places the cursor). Buttons and Settings stay clickable. The bar stays where you put it until Flash quits, also when it grows, hides or opens again.
 
 ### Name
 
@@ -53,9 +53,13 @@ Settings → Shortcut and name lets you give Flash a name, such as "Jarvis". Sta
 
 ### Voice
 
-Press the microphone in the bar, or turn on "Start listening when Flash opens". Flash records the microphone itself (AVAudioEngine), not in a web page, so it keeps listening while the bar is hidden. Your Mac turns speech into text by itself (Apple's on-device speech recognition). Flash refuses a language that has no on-device model, so the sound is never sent to Apple or anyone else, and it's never saved.
+Press the microphone in the bar, or turn on "Start listening when Flash opens". Flash records the microphone itself (AVAudioEngine), not in a web page, so it keeps listening while the bar is hidden. Your Mac turns speech into text by itself (Apple's on-device speech recognition), and the sound is never saved.
 
-macOS asks twice: once for the microphone, then once for speech recognition. If a language is missing, turn on Dictation in System Settings → Keyboard and let it download. In Settings → Voice → Language, "Automatic" follows your Mac's language; English and Spanish can also be chosen.
+By default Flash refuses a language that has no on-device model, so the sound is never sent anywhere. Settings → Voice → "Use Apple's online recognition" (off by default) lets Apple's servers do it for such a language: the sound then goes to Apple while Flash listens. When the Mac has the model, Flash always uses it, even with this on.
+
+macOS asks twice: once for the microphone, then once for speech recognition.
+
+When voice can't start, the bar says what's missing and offers "Fix it". That opens a check in setup (also at Settings → Voice → "Fix voice problems") that goes through the microphone permission, speech recognition, a connected microphone and the speech model for your language. Each problem has a button that fixes it: allow, open the right System Settings page (Microphone, Speech Recognition, Sound or Keyboard), switch to a language the Mac already has, or use Apple's online recognition. Flash checks again every 1.5 seconds, so it carries on by itself once Dictation's download ends or a switch is turned on. When Flash opens by itself and voice can't start, it stays quiet. In Settings → Voice → Language, "Automatic" follows your Mac's language; English and Spanish can also be chosen.
 
 Tests for the logic that doesn't need a screen (commands, costs, review rules, providers, settings) run on any system:
 
@@ -101,6 +105,7 @@ cd src-tauri/core && cargo test
   - A key for your own server only works with the address it was saved for.
 - **No shell.** Apps and folders open through `/usr/bin/open` with fixed names. Screen text and model replies never reach a command line.
 - **No page can use the microphone or camera.** Voice records in Rust; every window refuses a page's request.
+- **Sound goes to Apple only if you turn on "Use Apple's online recognition"**, and only for a language the Mac has no speech model for. System Settings pages that setup can open are a fixed list in Rust.
 
 ## Not ported yet
 
@@ -122,9 +127,9 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 53 passed.
+- `cargo test` in `core`: 54 passed.
 - Prettier on the changed pages and bridges: clean.
-- The Linux build, run in a virtual display: the setup screen, the bar and its icon, and dragging the bar. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
+- The Linux build, run in a virtual display: the setup screen, the bar and its icon, typing in the bar, dragging the bar by its text field (the text is kept and the bar stays put while typing, hiding and opening again), and the voice check screen with a simulated missing speech model. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
 
 Not run yet: real input, screen capture, the Keychain, ChatGPT sign-in, voice and a live AI request. These need a Mac.
 

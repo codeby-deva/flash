@@ -5,7 +5,7 @@
   <key>NSMicrophoneUsageDescription</key>
   <string>Flash listens while voice control is active.</string>
   <key>NSSpeechRecognitionUsageDescription</key>
-  <string>Flash turns what you say into text, on this Mac only.</string>
+  <string>Flash turns what you say into text with your Mac’s own speech model, and with Apple’s online recognition only if you turn it on.</string>
   <key>LSUIElement</key>
   <true/>
 </dict>

@@ -612,7 +612,6 @@ const korean = {
   "X11 input via xdotool.": "xdotool을 통해 X11 입력을 제어합니다.",
   "Install grim to capture your display.":
     "화면을 캡처하려면 grim을 설치하세요.",
-  "Drag to move Flash": "드래그하여 Flash 이동",
   "Ask Flash…": "Flash에 요청하세요…",
   Command: "명령",
   Settings: "설정",
@@ -731,6 +730,70 @@ const korean = {
   Service: "서비스",
   Other: "기타",
   "Shortcut and name": "단축키와 이름",
+  "Flash needs your OK to use the microphone.":
+    "Flash가 마이크를 사용하려면 허용이 필요합니다.",
+  "The microphone is off for Flash.": "Flash의 마이크가 꺼져 있습니다.",
+  "This Mac doesn’t allow apps to use the microphone.":
+    "이 Mac은 앱의 마이크 사용을 허용하지 않습니다.",
+  "Flash needs your OK to turn speech into text.":
+    "Flash가 음성을 텍스트로 바꾸려면 허용이 필요합니다.",
+  "Speech recognition is off for Flash.": "Flash의 음성 인식이 꺼져 있습니다.",
+  "This Mac doesn’t allow apps to turn speech into text.":
+    "이 Mac은 앱이 음성을 텍스트로 바꾸는 것을 허용하지 않습니다.",
+  "Your Mac doesn’t have the speech model for this language yet.":
+    "이 Mac에 아직 이 언어의 음성 모델이 없습니다.",
+  "Your Mac can’t turn this language into text.":
+    "이 Mac은 이 언어를 텍스트로 바꿀 수 없습니다.",
+  "Apple’s online recognition can’t be reached right now.":
+    "지금은 Apple 온라인 인식에 연결할 수 없습니다.",
+  "No microphone is connected.": "연결된 마이크가 없습니다.",
+  "The microphone couldn’t start.": "마이크를 시작할 수 없습니다.",
+  "Fix it": "해결하기",
+  "Use Apple’s online recognition": "Apple 온라인 인식 사용",
+  "Only for a language your Mac has no speech model for. Your voice then goes to Apple to become text.":
+    "Mac에 음성 모델이 없는 언어에만 사용됩니다. 이때 음성은 텍스트로 바뀌도록 Apple로 전송됩니다.",
+  "Fix voice problems": "음성 문제 해결",
+  "Checks each step and shows how to fix it":
+    "단계별로 확인하고 해결 방법을 보여 줍니다",
+  "Checking your microphone…": "마이크 확인 중…",
+  "This takes a moment.": "잠시만 기다리세요.",
+  "your language": "사용 언어",
+  Allowed: "허용됨",
+  "This Mac doesn’t allow it. Ask whoever manages it, or type instead.":
+    "이 Mac에서 허용하지 않습니다. 관리자에게 문의하거나 입력하세요.",
+  "Your Mac asks once. Choose Allow.":
+    "Mac이 한 번 묻습니다. 허용을 선택하세요.",
+  "It’s off. Turn on Flash in the list that opens.":
+    "꺼져 있습니다. 열리는 목록에서 Flash를 켜세요.",
+  "Open Settings": "설정 열기",
+  "Speech recognition": "음성 인식",
+  "A microphone is connected": "마이크가 연결되어 있습니다",
+  "No microphone found": "마이크를 찾을 수 없음",
+  "Plug one in, or choose one under Input in Sound settings.":
+    "마이크를 연결하거나 사운드 설정의 입력에서 선택하세요.",
+  "Sound settings": "사운드 설정",
+  "The microphone couldn’t start": "마이크를 시작할 수 없음",
+  "Another app may be using it. Close that app, or choose another input.":
+    "다른 앱이 사용 중일 수 있습니다. 그 앱을 닫거나 다른 입력을 선택하세요.",
+  "Speech to text": "음성을 텍스트로",
+  "Speech model for {language}": "{language} 음성 모델",
+  "On this Mac": "이 Mac에서",
+  "Online, through Apple": "온라인, Apple을 통해",
+  "Apple’s online recognition can’t be reached. Check the internet, or download the model.":
+    "Apple 온라인 인식에 연결할 수 없습니다. 인터넷을 확인하거나 모델을 다운로드하세요.",
+  "Not on this Mac yet. Turn on Dictation, choose {language}, and wait for the download.":
+    "아직 이 Mac에 없습니다. 받아쓰기를 켜고 {language}을(를) 선택한 다음 다운로드를 기다리세요.",
+  "Open Keyboard": "키보드 열기",
+  "Speak {language} instead": "대신 {language}로 말하기",
+  "Your Mac already has this one.": "이 Mac에 이미 있습니다.",
+  Use: "사용",
+  "Works right away. Your voice goes to Apple to become text, only while Flash listens.":
+    "바로 작동합니다. Flash가 듣는 동안에만 음성이 텍스트로 바뀌도록 Apple로 전송됩니다.",
+  "Let’s get voice working": "음성을 사용할 수 있게 해 봅시다",
+  "Fix what’s marked. Flash checks again by itself.":
+    "표시된 항목을 해결하세요. Flash가 자동으로 다시 확인합니다.",
+  "Check again": "다시 확인",
+  "Microphone and permissions": "마이크 및 권한",
 };
 
 const simplifiedChinese = {
@@ -1290,7 +1353,6 @@ const simplifiedChinese = {
     "已找到 Hyprland 工具。请仅使用一台显示器。",
   "X11 input via xdotool.": "通过 xdotool 在 X11 中输入。",
   "Install grim to capture your display.": "请安装 grim 以截取屏幕画面。",
-  "Drag to move Flash": "拖动以移动 Flash",
   "Ask Flash…": "问问 Flash…",
   Command: "指令",
   Settings: "设置",
@@ -1473,6 +1535,67 @@ const simplifiedChinese = {
   Service: "服务",
   Other: "其他",
   "Shortcut and name": "快捷键和名字",
+  "Flash needs your OK to use the microphone.": "Flash 需要你允许使用麦克风。",
+  "The microphone is off for Flash.": "Flash 的麦克风已关闭。",
+  "This Mac doesn’t allow apps to use the microphone.":
+    "这台 Mac 不允许应用使用麦克风。",
+  "Flash needs your OK to turn speech into text.":
+    "Flash 需要你允许将语音转为文字。",
+  "Speech recognition is off for Flash.": "Flash 的语音识别已关闭。",
+  "This Mac doesn’t allow apps to turn speech into text.":
+    "这台 Mac 不允许应用将语音转为文字。",
+  "Your Mac doesn’t have the speech model for this language yet.":
+    "你的 Mac 还没有这种语言的语音模型。",
+  "Your Mac can’t turn this language into text.":
+    "你的 Mac 无法将这种语言转为文字。",
+  "Apple’s online recognition can’t be reached right now.":
+    "暂时无法连接 Apple 的在线识别。",
+  "No microphone is connected.": "没有连接麦克风。",
+  "The microphone couldn’t start.": "麦克风无法启动。",
+  "Fix it": "修复",
+  "Use Apple’s online recognition": "使用 Apple 的在线识别",
+  "Only for a language your Mac has no speech model for. Your voice then goes to Apple to become text.":
+    "仅用于你的 Mac 没有语音模型的语言。此时你的声音会发送给 Apple 转为文字。",
+  "Fix voice problems": "修复语音问题",
+  "Checks each step and shows how to fix it": "逐项检查并告诉你如何修复",
+  "Checking your microphone…": "正在检查麦克风…",
+  "This takes a moment.": "请稍候。",
+  "your language": "你的语言",
+  Allowed: "已允许",
+  "This Mac doesn’t allow it. Ask whoever manages it, or type instead.":
+    "这台 Mac 不允许。请联系管理者，或改用打字。",
+  "Your Mac asks once. Choose Allow.": "Mac 只会询问一次。请选择“允许”。",
+  "It’s off. Turn on Flash in the list that opens.":
+    "已关闭。请在打开的列表中开启 Flash。",
+  "Open Settings": "打开设置",
+  "Speech recognition": "语音识别",
+  "A microphone is connected": "已连接麦克风",
+  "No microphone found": "未找到麦克风",
+  "Plug one in, or choose one under Input in Sound settings.":
+    "请插入麦克风，或在声音设置的“输入”中选择一个。",
+  "Sound settings": "声音设置",
+  "The microphone couldn’t start": "麦克风无法启动",
+  "Another app may be using it. Close that app, or choose another input.":
+    "可能有其他应用正在使用它。请关闭该应用，或选择其他输入。",
+  "Speech to text": "语音转文字",
+  "Speech model for {language}": "{language} 语音模型",
+  "On this Mac": "在这台 Mac 上",
+  "Online, through Apple": "在线，通过 Apple",
+  "Apple’s online recognition can’t be reached. Check the internet, or download the model.":
+    "无法连接 Apple 的在线识别。请检查网络，或下载模型。",
+  "Not on this Mac yet. Turn on Dictation, choose {language}, and wait for the download.":
+    "这台 Mac 上还没有。请打开听写，选择{language}，然后等待下载完成。",
+  "Open Keyboard": "打开键盘设置",
+  "Speak {language} instead": "改说{language}",
+  "Your Mac already has this one.": "你的 Mac 已经有这个。",
+  Use: "使用",
+  "Works right away. Your voice goes to Apple to become text, only while Flash listens.":
+    "立即可用。仅在 Flash 聆听时，你的声音会发送给 Apple 转为文字。",
+  "Let’s get voice working": "让语音正常工作",
+  "Fix what’s marked. Flash checks again by itself.":
+    "修复标出的项目。Flash 会自动重新检查。",
+  "Check again": "重新检查",
+  "Microphone and permissions": "麦克风和权限",
 };
 
 const traditionalChinese = {
@@ -2033,7 +2156,6 @@ const traditionalChinese = {
     "已找到 Hyprland 工具。請只使用一台顯示器。",
   "X11 input via xdotool.": "透過 xdotool 在 X11 中輸入。",
   "Install grim to capture your display.": "請安裝 grim 以擷取螢幕畫面。",
-  "Drag to move Flash": "拖曳以移動 Flash",
   "Ask Flash…": "問問 Flash…",
   Command: "指令",
   Settings: "設定",
@@ -2216,6 +2338,67 @@ const traditionalChinese = {
   Service: "服務",
   Other: "其他",
   "Shortcut and name": "快速鍵和名字",
+  "Flash needs your OK to use the microphone.": "Flash 需要你允許使用麥克風。",
+  "The microphone is off for Flash.": "Flash 的麥克風已關閉。",
+  "This Mac doesn’t allow apps to use the microphone.":
+    "這台 Mac 不允許 App 使用麥克風。",
+  "Flash needs your OK to turn speech into text.":
+    "Flash 需要你允許將語音轉為文字。",
+  "Speech recognition is off for Flash.": "Flash 的語音辨識已關閉。",
+  "This Mac doesn’t allow apps to turn speech into text.":
+    "這台 Mac 不允許 App 將語音轉為文字。",
+  "Your Mac doesn’t have the speech model for this language yet.":
+    "你的 Mac 還沒有這種語言的語音模型。",
+  "Your Mac can’t turn this language into text.":
+    "你的 Mac 無法將這種語言轉為文字。",
+  "Apple’s online recognition can’t be reached right now.":
+    "暫時無法連線 Apple 的線上辨識。",
+  "No microphone is connected.": "沒有連接麥克風。",
+  "The microphone couldn’t start.": "麥克風無法啟動。",
+  "Fix it": "修正",
+  "Use Apple’s online recognition": "使用 Apple 的線上辨識",
+  "Only for a language your Mac has no speech model for. Your voice then goes to Apple to become text.":
+    "僅用於你的 Mac 沒有語音模型的語言。此時你的聲音會傳送給 Apple 轉為文字。",
+  "Fix voice problems": "修正語音問題",
+  "Checks each step and shows how to fix it": "逐項檢查並告訴你如何修正",
+  "Checking your microphone…": "正在檢查麥克風⋯",
+  "This takes a moment.": "請稍候。",
+  "your language": "你的語言",
+  Allowed: "已允許",
+  "This Mac doesn’t allow it. Ask whoever manages it, or type instead.":
+    "這台 Mac 不允許。請聯絡管理者，或改用打字。",
+  "Your Mac asks once. Choose Allow.": "Mac 只會詢問一次。請選擇「允許」。",
+  "It’s off. Turn on Flash in the list that opens.":
+    "已關閉。請在打開的列表中開啟 Flash。",
+  "Open Settings": "打開設定",
+  "Speech recognition": "語音辨識",
+  "A microphone is connected": "已連接麥克風",
+  "No microphone found": "找不到麥克風",
+  "Plug one in, or choose one under Input in Sound settings.":
+    "請插入麥克風，或在聲音設定的「輸入」中選擇一個。",
+  "Sound settings": "聲音設定",
+  "The microphone couldn’t start": "麥克風無法啟動",
+  "Another app may be using it. Close that app, or choose another input.":
+    "可能有其他 App 正在使用。請關閉該 App，或選擇其他輸入。",
+  "Speech to text": "語音轉文字",
+  "Speech model for {language}": "{language} 語音模型",
+  "On this Mac": "在這台 Mac 上",
+  "Online, through Apple": "線上，透過 Apple",
+  "Apple’s online recognition can’t be reached. Check the internet, or download the model.":
+    "無法連線 Apple 的線上辨識。請檢查網路，或下載模型。",
+  "Not on this Mac yet. Turn on Dictation, choose {language}, and wait for the download.":
+    "這台 Mac 上還沒有。請打開聽寫，選擇{language}，然後等待下載完成。",
+  "Open Keyboard": "打開鍵盤設定",
+  "Speak {language} instead": "改說{language}",
+  "Your Mac already has this one.": "你的 Mac 已經有這個。",
+  Use: "使用",
+  "Works right away. Your voice goes to Apple to become text, only while Flash listens.":
+    "立即可用。僅在 Flash 聆聽時，你的聲音會傳送給 Apple 轉為文字。",
+  "Let’s get voice working": "讓語音正常運作",
+  "Fix what’s marked. Flash checks again by itself.":
+    "修正標出的項目。Flash 會自動重新檢查。",
+  "Check again": "重新檢查",
+  "Microphone and permissions": "麥克風和權限",
 };
 
 const translations = {

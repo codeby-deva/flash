@@ -243,6 +243,37 @@ function offer(data = offered) {
   closing = data.close;
   if (data.seen) sky.send("next", data.seen);
 }
+// Voice can't start. Say what's missing, and open the step that fixes it.
+function voiceProblem(problem) {
+  waiting = false;
+  const why = {
+    "mic-ask": tr("Flash needs your OK to use the microphone."),
+    "mic-off": tr("The microphone is off for Flash."),
+    "mic-restricted": tr("This Mac doesn’t allow apps to use the microphone."),
+    "speech-ask": tr("Flash needs your OK to turn speech into text."),
+    "speech-off": tr("Speech recognition is off for Flash."),
+    "speech-restricted": tr(
+      "This Mac doesn’t allow apps to turn speech into text.",
+    ),
+    "no-model": tr(
+      "Your Mac doesn’t have the speech model for this language yet.",
+    ),
+    "no-language": tr("Your Mac can’t turn this language into text."),
+    unavailable: tr("Apple’s online recognition can’t be reached right now."),
+    "no-input": tr("No microphone is connected."),
+    engine: tr("The microphone couldn’t start."),
+  }[problem];
+  if (!why)
+    return fail(
+      Error("Voice works on a Mac for now. Type your request instead."),
+    );
+  notice({
+    title: tr("Voice needs one more step"),
+    text: why,
+    left: { label: tr("Not now"), act: "dismiss" },
+    right: { label: tr("Fix it"), act: "setup:voice" },
+  });
+}
 function fail(e) {
   notice({
     title: tr("That didn’t work"),
@@ -281,6 +312,30 @@ panel.onmouseenter = () => {
 panel.onmouseleave = () => {
   over = false;
   refresh();
+};
+// The whole bar moves when dragged. The text field still takes a click, so
+// it only moves the bar once the pointer travels a few points while held.
+input.onmousedown = (down) => {
+  if (down.button !== 0 || down.detail !== 1 || !window.__TAURI_INTERNALS__)
+    return;
+  const caret = input.value.length;
+  const move = (e) => {
+    if (Math.hypot(e.screenX - down.screenX, e.screenY - down.screenY) < 6)
+      return;
+    done();
+    // Moving the bar never selects, or later replaces, what's written.
+    const keep = () => input.setSelectionRange(caret, caret);
+    keep();
+    window.__TAURI_INTERNALS__
+      .invoke("plugin:window|start_dragging")
+      .finally(() => setTimeout(keep));
+  };
+  const done = () => {
+    removeEventListener("mousemove", move, true);
+    removeEventListener("mouseup", done, true);
+  };
+  addEventListener("mousemove", move, true);
+  addEventListener("mouseup", done, true);
 };
 input.oninput = () => {
   refresh();
@@ -322,6 +377,7 @@ async function startVoice(automatic) {
   const v = version;
   const session = await sky.invoke("voice", automatic);
   if (v !== version || !session) return;
+  if (session.problem) return voiceProblem(session.problem);
   voice = true;
   show("listening");
   // The Rust build records the microphone itself and sends only the level.

@@ -348,6 +348,23 @@ const pages = {
           prefs.autoListen,
           attempt((on) => set("autoListen", on)),
         ),
+      prefs.voice &&
+        prefs.platform === "darwin" &&
+        toggles(
+          tr("Use Apple’s online recognition"),
+          tr(
+            "Only for a language your Mac has no speech model for. Your voice then goes to Apple to become text.",
+          ),
+          prefs.voiceOnline,
+          attempt((on) => set("voiceOnline", on)),
+        ),
+      prefs.voice &&
+        prefs.platform === "darwin" &&
+        opens(
+          tr("Fix voice problems"),
+          tr("Checks each step and shows how to fix it"),
+          () => sky.invoke("openSetup", "voice").catch(fail),
+        ),
       hearing(),
     ];
   },

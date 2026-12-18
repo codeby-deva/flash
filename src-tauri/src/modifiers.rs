@@ -36,7 +36,7 @@ pub fn recording(app: &AppHandle, on: bool) {
 
 /// Another key went down.
 fn key(app: &AppHandle) {
-    state(app).taps.lock().unwrap().key();
+    state(app).taps.lock().unwrap().key(Instant::now());
 }
 
 /// The modifiers changed. `own` is true when one of Flash's windows has the
@@ -56,6 +56,7 @@ fn flags(app: &AppHandle, held: u8, own: bool) {
     // Without Accessibility macOS hides other apps' keys, so ⌘C would look
     // like a tap of ⌘. Only Flash's own windows count then.
     if tapped == s.target.load(Ordering::SeqCst) && (own || crate::platform::trusted()) {
+        eprintln!("flash: {} tapped", flash_core::taps::name(tapped));
         tauri::async_runtime::spawn(async move { crate::toggle(&app) });
     }
 }
@@ -81,10 +82,19 @@ pub fn watch(app: &AppHandle) {
         .fold(0, |mask, (_, bit)| mask | bit)
     }
 
+    /// The keys that are modifiers: ⌘, ⇧, ⌥, ⌃ on either side, and fn
+    /// (the 🌐 key on newer keyboards). Caps Lock and anything else that
+    /// changes the flags counts as typing.
+    fn modifier_key(code: u16) -> bool {
+        matches!(code, 54..=56 | 58..=63 | 179)
+    }
+
     fn handle(app: &AppHandle, event: &NSEvent, own: bool) {
         match event.r#type() {
-            NSEventType::FlagsChanged => flags(app, held(event), own),
-            NSEventType::KeyDown => key(app),
+            NSEventType::FlagsChanged if modifier_key(event.keyCode()) => {
+                flags(app, held(event), own)
+            }
+            NSEventType::FlagsChanged | NSEventType::KeyDown => key(app),
             _ => {}
         }
     }
