@@ -1,20 +1,20 @@
 [← Harsuna](README.md) · Hausa · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Flash"></a>
 </p>
 
-# Opensky — Mafi kyawun madadin OpenAI Skydive mai buɗaɗɗen lambar tushe
+# Flash — Mafi kyawun madadin OpenAI Skydive mai buɗaɗɗen lambar tushe
 
-**Opensky mataimaki ne na AI kyauta don macOS, Windows da Linux.** Ka faɗa ko ka rubuta masa ya buɗe manhajoji, ya danna maɓallai ko ya rubuta a tagogi daban-daban. Yi amfani da [ChatGPT](#connections) ta hanyar Codex ko ka zaɓi [Gemini Live](#connections). Idan babu intanet, yi amfani da [Ollama](#local) da [Whisper](#local).
+**Flash mataimaki ne na AI kyauta don macOS, Windows da Linux.** Ka faɗa ko ka rubuta masa ya buɗe manhajoji, ya danna maɓallai ko ya rubuta a tagogi daban-daban. Yi amfani da [ChatGPT](#connections) ta hanyar Codex ko ka zaɓi [Gemini Live](#connections). Idan babu intanet, yi amfani da [Ollama](#local) da [Whisper](#local).
 
-**[Sauke manhajar](#download)** · [Sayayya da murya · 33 s](https://saadkamal.github.io/opensky/#demo) · [Fara amfani](#quick-start) · [Kwatanta Opensky da OpenAI Skydive](#compare)
+**[Sauke manhajar](#download)** · [Sayayya da murya · 33 s](https://saadkamal.github.io/opensky/#demo) · [Fara amfani](#quick-start) · [Kwatanta Flash da OpenAI Skydive](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Sayayya da murya · 33 s"></a>
 </p>
 
-**“Za ka iya nuna mini ra’ayoyin masu saye?”** Opensky ya lura cewa ra’ayi ɗaya tak da ke shafin kyamarar ruwan hoda ya shafi farar kyamara.
+**“Za ka iya nuna mini ra’ayoyin masu saye?”** Flash ya lura cewa ra’ayi ɗaya tak da ke shafin kyamarar ruwan hoda ya shafi farar kyamara.
 
 [Umarnin cikin kwamfuta](#commands) · [Zaɓi haɗi](#connections) · [Samfuran cikin kwamfuta](#local) · [Saurin amsawa](#latency) · [Kuɗi](#costs) · [Gina daga lambar tushe](#build-from-source)
 
@@ -22,29 +22,29 @@
 
 ## Sauke manhajar
 
-[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Flash 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Tsari | Sauke manhajar | Shigarwa |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.1 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Buɗe DMG ka ja Opensky zuwa **Applications**. |
-| Windows · x64 · 0.9.1 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | Gudanar da `Setup.exe`. Idan ZIP ne, cire dukan babban fayil ɗin ka buɗe `Opensky.exe`. |
-| Linux · x64 · 0.9.1 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | Shigar da [kayan aikin tebur](../linux.md), cire fayilolin sannan ka gudanar da `./opensky`. Don gudanar da AppImage (`chmod +x Opensky-0.9.1-linux-x64.AppImage && ./Opensky-0.9.1-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.1 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Buɗe DMG ka ja Flash zuwa **Applications**. |
+| Windows · x64 · 0.9.1 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | Gudanar da `Setup.exe`. Idan ZIP ne, cire dukan babban fayil ɗin ka buɗe `Flash.exe`. |
+| Linux · x64 · 0.9.1 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | Shigar da [kayan aikin tebur](../linux.md), cire fayilolin sannan ka gudanar da `./opensky`. Don gudanar da AppImage (`chmod +x Flash-0.9.1-linux-x64.AppImage && ./Flash-0.9.1-linux-x64.AppImage`). |
 
 An sa hannu na dijital a fakitin Mac da Windows. Apple ta tabbatar da manhajar Mac da hoton faifai. X11 yana amfani da `xdotool`. A Omarchy, jagorar Hyprland tana nuna maɓallan gajeriyar hanya da sandar da ke shawagi. A Hyprland, ka bar allo ɗaya kawai yana aiki.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-Nemi sabuntawa a tray ko a **Settings → More → Updates**. Opensky na ɗauko sababbin sigogi daga GitHub sau ɗaya a rana, kuma yana shigar da su idan ka rufe shi. Sabunta `tar.gz` da kanka.
+Nemi sabuntawa a tray ko a **Settings → More → Updates**. Flash na ɗauko sababbin sigogi daga GitHub sau ɗaya a rana, kuma yana shigar da su idan ka rufe shi. Sabunta `tar.gz` da kanka.
 
 <a id="quick-start"></a>
 
 ## Fara amfani
 
-1. Buɗe Opensky ka bi matakan saitawa. Zai gwada makirufo, ya taimaka maka zaɓar AI, ya kuma nemi izinin da yake buƙata.
+1. Buɗe Flash ka bi matakan saitawa. Zai gwada makirufo, ya taimaka maka zaɓar AI, ya kuma nemi izinin da yake buƙata.
 2. Ba ka da asusu? Zaɓi **Decide later** ka kammala saitawa. Sannan rubuta `label Sannu` a sandar ka danna <kbd>Enter</kbd>. Wata alama za ta bayyana na ɗan lokaci. [`open downloads`](../commands.md) yana buɗe babban fayil ɗin Downloads.
-3. Opensky yana tambaya kafin ya aika, saya, goge, matsar ko ya naɗi wani abu. Danna ko ka ce **Allow**. Don biya ko gogewa, sai ka danna da linzami ko ka danna maɓallai.
+3. Flash yana tambaya kafin ya aika, saya, goge, matsar ko ya naɗi wani abu. Danna ko ka ce **Allow**. Don biya ko gogewa, sai ka danna da linzami ko ka danna maɓallai.
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Flash**
 
 Murya tana ciki a Mac da Windows. A can, yawanci ana mayar da maganarka rubutu a kwamfutarka. A hirar kai tsaye, muryarka tana zuwa wurin wannan AI. ChatGPT ma yana jin ka kai tsaye idan **Turn speech into text on this computer** a kashe yake, kamar yadda yake da farko a Linux. Duba **Settings → Voice** kafin ka yi magana. Idan makirufo a kashe yake, buɗe **Settings → Access**.
 
@@ -75,7 +75,7 @@ Danna **Stop** a sanda ko tire don yanke watsa kafin ka rubuta umarni. Idan gaje
 
 ## Sayayya da murya
 
-A bidiyon Opensky ya samo kyamarar Instax Mini 13 mai ruwan hoda a JB Hi-Fi, ya buɗe sharhi, ya saka ta cikin kwando bisa umarni. Gwajin Linux da GPT-6.3 Astra a **Fast** ya ɗauki daƙiƙa 73. An rage tazara kuma an ƙara murya da kiɗa.
+A bidiyon Flash ya samo kyamarar Instax Mini 13 mai ruwan hoda a JB Hi-Fi, ya buɗe sharhi, ya saka ta cikin kwando bisa umarni. Gwajin Linux da GPT-6.3 Astra a **Fast** ya ɗauki daƙiƙa 73. An rage tazara kuma an ƙara murya da kiɗa.
 
 [![Sayayya da murya · 33 s](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -85,11 +85,11 @@ A bidiyon Opensky ya samo kyamarar Instax Mini 13 mai ruwan hoda a JB Hi-Fi, ya 
 
 [**3:40 · 2048 → LibreOffice → Excalidraw → sabon bangon tebur**](https://saadkamal.github.io/opensky/#stargazing)
 
-### Tagogin Opensky
+### Tagogin Flash
 
-| **Ask Opensky** | **Settings** |
+| **Ask Flash** | **Settings** |
 | --- | --- |
-| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| ![Ask Flash](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
 | **Your AI** | **Access** |
 | ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
@@ -97,9 +97,9 @@ A bidiyon Opensky ya samo kyamarar Instax Mini 13 mai ruwan hoda a JB Hi-Fi, ya 
 
 <a id="compare"></a>
 
-## Kwatanta Opensky da OpenAI Skydive
+## Kwatanta Flash da OpenAI Skydive
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Flash | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Sauke manhajar | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Zaɓi haɗi | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -109,9 +109,9 @@ A bidiyon Opensky ya samo kyamarar Instax Mini 13 mai ruwan hoda a JB Hi-Fi, ya 
 
 **Zan iya ba da umarni da murya ba tare da intanet ba?** I. **Keep it on this Mac** / **this PC** — Na sirri kuma kyauta bayan saukewa ɗaya ta 1.9 GB. [Samfuran cikin kwamfuta](#local)
 
-**Me zan iya tambayar Opensky?** “Nuna mini maɓallin kashe makirufo.”
+**Me zan iya tambayar Flash?** “Nuna mini maɓallin kashe makirufo.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Flash vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -155,7 +155,7 @@ npm run opensky -- whisper
 
 ## Sirri
 
-Gemini Live da MiniCPM Live suna raba makirufo da babban allo ko da ka yi shiru. MiniCPM yana aiki a kwamfutar, kuma fayilolin wucin gadi na iya ragewa idan sabar ta faɗi. **Start listening when Opensky opens** yana fara rabawa lokacin buɗe manhajar. Rufe tagogi masu sirri, ka lura da kowane mataki. Samfuri na iya zaɓar inda bai dace ba ko ɗaukar rubutun shafi a matsayin umarni. Aikin cikin kwamfuta ba ya komawa gajimare da kansa.
+Gemini Live da MiniCPM Live suna raba makirufo da babban allo ko da ka yi shiru. MiniCPM yana aiki a kwamfutar, kuma fayilolin wucin gadi na iya ragewa idan sabar ta faɗi. **Start listening when Flash opens** yana fara rabawa lokacin buɗe manhajar. Rufe tagogi masu sirri, ka lura da kowane mataki. Samfuri na iya zaɓar inda bai dace ba ko ɗaukar rubutun shafi a matsayin umarni. Aikin cikin kwamfuta ba ya komawa gajimare da kansa.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -175,13 +175,13 @@ A M3 Max mai 48 GB, Whisper da ya riga ya shirya ya aika umarnin gungurawa 369 m
 | Qwen3-VL 4B · Ollama | 2.33 s | 7/7 |
 | Qwen3-VL 8B · Ollama | 4.94 s | 7/7 |
 
-[Opensky](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
+[Flash](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
 
 <a id="costs"></a>
 
 ## Kuɗi
 
-Opensky kyauta ne. Umarnin cikin kwamfuta da samfuran gida ba su da kuɗin API. ChatGPT yana cin kaso na Codex. Ƙiyasin USD ya ɗauki umarni 30 na daƙiƙa shida a awa, aiki ɗaya da bibiya a kowane umarni da sabon zama bayan umarni uku. Lokacin raba allo ya bambanta a layukan Gemini Live biyu.
+Flash kyauta ne. Umarnin cikin kwamfuta da samfuran gida ba su da kuɗin API. ChatGPT yana cin kaso na Codex. Ƙiyasin USD ya ɗauki umarni 30 na daƙiƙa shida a awa, aiki ɗaya da bibiya a kowane umarni da sabon zama bayan umarni uku. Lokacin raba allo ya bambanta a layukan Gemini Live biyu.
 
 | Haɗi | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -219,4 +219,4 @@ Yi `npm run check` don duba tsari da gwajin ba intanet, `npm run smoke` don gwaj
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/commands.js`](../../app/commands.js) · [`app/main.js`](../../app/main.js) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) · [MIT](../../LICENSE) · [Demo](../../demo/README.md#credits)
 
-Opensky aikin zaman kansa ne ƙarƙashin lasisin MIT. Za ka iya amfani da shi, gyara shi ko yin naka kwafin. Babu buƙatar asusun Opensky ko sabar sirri. Sauran ayyuka da samfura suna da sharuddan kansu. Haƙƙin mallaka 2026 Saad Kamal da masu ba Opensky gudummawa.
+Flash aikin zaman kansa ne ƙarƙashin lasisin MIT. Za ka iya amfani da shi, gyara shi ko yin naka kwafin. Babu buƙatar asusun Flash ko sabar sirri. Sauran ayyuka da samfura suna da sharuddan kansu. Haƙƙin mallaka 2026 Saad Kamal da masu ba Flash gudummawa.

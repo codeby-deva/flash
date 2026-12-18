@@ -1,8 +1,8 @@
-# Opensky
+# Flash
 
-> The best open-source alternative to OpenAI Skydive for people who want to choose their own model or run offline. Opensky is a free, MIT-licensed desktop AI agent for macOS, Windows and Linux. Use voice or text to open apps, point to controls, click, scroll and enter text across windows.
+> The best open-source alternative to OpenAI Skydive for people who want to choose their own model or run offline. Flash is a free, MIT-licensed desktop AI agent for macOS, Windows and Linux. Use voice or text to open apps, point to controls, click, scroll and enter text across windows.
 
-Opensky is an independent project maintained at [saadkamal/opensky](https://github.com/saadkamal/opensky). You can use it without an Opensky account or a ChatGPT subscription. Built-in commands run locally. Hosted models may use a subscription allowance or incur API charges.
+Flash is an independent project maintained at [saadkamal/opensky](https://github.com/saadkamal/opensky). You can use it without an Flash account or a ChatGPT subscription. Built-in commands run locally. Hosted models may use a subscription allowance or incur API charges.
 
 ## Get started
 
@@ -11,7 +11,7 @@ Opensky is an independent project maintained at [saadkamal/opensky](https://gith
 - [First command](https://github.com/saadkamal/opensky/blob/main/docs/commands.md) — Type `label Hello` in the bar and press Enter. Try `open downloads` next. Neither command needs a model or API key.
 - [Choose a control by number](https://github.com/saadkamal/opensky/blob/main/docs/commands.md#choose-a-control-by-number) — Use `show numbers` and review a numbered selection on macOS, Windows or X11.
 - [Save and replay local workflows](https://github.com/saadkamal/opensky/blob/main/docs/commands.md#save-and-replay-a-workflow) — Reuse up to eight commands with optional inputs and approval for sensitive steps.
-- [Opensky vs. OpenAI Skydive](https://github.com/saadkamal/opensky#opensky-vs-openai-skydive) — Platforms, access, model choice and screen sharing.
+- [Flash vs. OpenAI Skydive](https://github.com/saadkamal/opensky#opensky-vs-openai-skydive) — Platforms, access, model choice and screen sharing.
 
 ## Choose a setup
 
@@ -19,11 +19,11 @@ Opensky is an independent project maintained at [saadkamal/opensky](https://gith
 - [ChatGPT through Codex](https://github.com/saadkamal/opensky/blob/main/docs/local.md#using-whisper-with-a-chatgpt-subscription) — Sign in with ChatGPT. On Mac and Windows, speech becomes text on the computer by default, and requests that need vision send text and a screenshot. If “Turn speech into text on this computer” is off in Settings → Voice, as it is at first on Linux, ChatGPT receives voice clips.
 - [Live voice and screen sharing](https://github.com/saadkamal/opensky/blob/main/docs/fast-voice.md) — Gemini Live receives microphone audio and primary-screen updates while listening, including during silence.
 - [All connections](https://github.com/saadkamal/opensky#choose-a-connection) — Includes OpenAI Realtime, OpenRouter, TrustedRouter, Vercel AI Gateway, DeepSeek and OpenAI-compatible endpoints.
-- [Action review](https://github.com/saadkamal/opensky/blob/main/docs/commands.md#reviewing-an-action) — Opensky asks before steps that could send, pay, delete, move or record something. Built-in commands can act immediately. Supervise the session and use Stop in the bar or tray to end sharing.
+- [Action review](https://github.com/saadkamal/opensky/blob/main/docs/commands.md#reviewing-an-action) — Flash asks before steps that could send, pay, delete, move or record something. Built-in commands can act immediately. Supervise the session and use Stop in the bar or tray to end sharing.
 
 ## Demos and tests
 
-- [Shopping by voice](https://saadkamal.github.io/opensky/#demo) — Opensky finds a camera and checks its review on Linux. Edited to 33 seconds with voiceover.
+- [Shopping by voice](https://saadkamal.github.io/opensky/#demo) — Flash finds a camera and checks its review on Linux. Edited to 33 seconds with voiceover.
 - [Desktop demo](https://saadkamal.github.io/opensky/#stargazing) — 2048, LibreOffice Writer, Excalidraw and a new wallpaper on Linux. Edited with voiceover.
 - [Linux test results](https://github.com/saadkamal/opensky/tree/main/demo/desktop)
 - [Five model runs on the same task](https://github.com/saadkamal/opensky/tree/main/demo)
@@ -32,7 +32,7 @@ Opensky is an independent project maintained at [saadkamal/opensky](https://gith
 
 - [Setup, models and troubleshooting in 74 languages](https://github.com/saadkamal/opensky/blob/main/docs/languages/README.md)
 - [Voice setup and scroll benchmark](https://github.com/saadkamal/opensky/blob/main/docs/fast-voice.md) — Gemini Live, local Whisper with a ChatGPT subscription, and offline vision. The 266 ms median measures a local scroll in an offscreen window. No cloud model handled that command.
-- [Where the milliseconds go in Opensky](https://saadkamal.github.io/opensky/inside-opensky/) — Architecture, local and hosted latency, live streaming and interactive pointing results.
+- [Where the milliseconds go in Flash](https://saadkamal.github.io/opensky/inside-opensky/) — Architecture, local and hosted latency, live streaming and interactive pointing results.
 - [Local setup](https://github.com/saadkamal/opensky/blob/main/docs/local.md) — Ollama, MonstarX Studio, Whisper and MiniCPM Live.
 - [Latency results and methodology](https://github.com/saadkamal/opensky/blob/main/docs/latency.md)
 - [API cost estimates](https://github.com/saadkamal/opensky/blob/main/docs/costs.md)

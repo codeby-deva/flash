@@ -38,7 +38,7 @@ jobs:
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           cd "$RUNNER_TEMP"
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
-          prefix="Opensky-${TAG#v}-mac-arm64"
+          prefix="Flash-${TAG#v}-mac-arm64"
           for asset in SHA256SUMS "$prefix.zip" "$prefix.dmg"; do
             curl --fail --silent --show-error --location --retry 3 "$base/$asset" -o "$asset"
           done
@@ -70,7 +70,7 @@ jobs:
           gh api "$api/$DRAFT_ID" > draft.json
           jq -e --arg tag "$TAG" '.draft and .tag_name == $tag' draft.json
           mkdir staged
-          prefix="Opensky-${TAG#v}"
+          prefix="Flash-${TAG#v}"
           case "$PLATFORM" in
             windows) files=("$prefix-win-x64-Setup.exe" "$prefix-win-x64.zip") ;;
             linux) files=("$prefix-linux-x64.AppImage" "$prefix-linux-x64.tar.gz") ;;
@@ -123,7 +123,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           if ($env:TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw "Expected vMAJOR.MINOR.PATCH" }
           $base = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG"
-          $prefix = "Opensky-$($env:TAG.Substring(1))-win-x64"
+          $prefix = "Flash-$($env:TAG.Substring(1))-win-x64"
           Set-Location $env:RUNNER_TEMP
           if (!$env:DRAFT_ID) {
             foreach ($name in @("SHA256SUMS", "$prefix-Setup.exe", "$prefix.zip")) {
@@ -142,7 +142,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $dest = $env:RUNNER_TEMP
-          $prefix = "Opensky-$($env:TAG.Substring(1))-win-x64"
+          $prefix = "Flash-$($env:TAG.Substring(1))-win-x64"
           function Invoke-Installer([string]$path) {
             & .\scripts\verify-windows.ps1 -Path $path
             $proc = Start-Process -FilePath $path -ArgumentList "/S" -Wait -PassThru
@@ -155,7 +155,7 @@ jobs:
           & .\scripts\verify-windows.ps1 -Path $portable
           & .\scripts\test-windows-launch.ps1 -Root $portable
           Invoke-Installer $setup
-          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Opensky.exe -File
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Flash.exe -File
           if (@($exe).Count -ne 1) { throw "Expected one per-user installation" }
           $root = $exe.DirectoryName
           & .\scripts\verify-windows.ps1 -Path $root
@@ -166,8 +166,8 @@ jobs:
             }
           }
           & .\scripts\test-windows-launch.ps1 -Root $root
-          Invoke-Installer "$root\Uninstall Opensky.exe"
-          if (Test-Path $exe.FullName) { throw "Uninstall left Opensky.exe behind" }
+          Invoke-Installer "$root\Uninstall Flash.exe"
+          if (Test-Path $exe.FullName) { throw "Uninstall left Flash.exe behind" }
 
   linux:
     needs: staged
@@ -195,7 +195,7 @@ jobs:
           set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
-          prefix="Opensky-${TAG#v}-linux-x64"
+          prefix="Flash-${TAG#v}-linux-x64"
           if [[ -z "$DRAFT_ID" ]]; then
             for name in SHA256SUMS "$prefix.AppImage" "$prefix.tar.gz"; do
               curl -fsSL --retry 3 "$base/$name" -o "$name"
@@ -218,14 +218,14 @@ jobs:
               for attempt in {1..20}; do
                 sleep 1
                 kill -0 "$pid"
-                if xdotool search --all --onlyvisible --pid "$pid" --name '^Opensky$'; then
+                if xdotool search --all --onlyvisible --pid "$pid" --name '^Flash$'; then
                   sleep 2
                   kill -0 "$pid"
-                  echo "Opensky window opened from $1"
+                  echo "Flash window opened from $1"
                   exit 0
                 fi
               done
-              echo "No Opensky window found" >&2
+              echo "No Flash window found" >&2
               exit 1
           LAUNCH
           done

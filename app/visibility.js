@@ -42,7 +42,7 @@ class Visibility {
 }
 
 // On every desktop and over full-screen apps. By default this also turns a Mac
-// app into one without a Dock icon, each time. Opensky's windows are panels,
+// app into one without a Dock icon, each time. Flash's windows are panels,
 // which macOS shows over full-screen apps either way.
 function everywhere(win) {
   win.setVisibleOnAllWorkspaces(true, {
@@ -64,7 +64,7 @@ function watchActiveWindow(win, onActive, intervalMs = 200) {
 }
 
 // Give the keyboard back to the window people came from. Windows can leave the
-// bar focused after both steps, and Opensky would take that for a takeover.
+// bar focused after both steps, and Flash would take that for a takeover.
 function letGo(win, target, focus, platform = process.platform) {
   win.blur();
   if (target) focus?.(target);

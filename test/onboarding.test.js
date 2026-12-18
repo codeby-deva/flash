@@ -72,7 +72,7 @@ test("ChatGPT local voice is opt-in and survives switching providers", () => {
     false,
   );
 });
-test("Opensky listens when it opens, unless sound would leave the computer", () => {
+test("Flash listens when it opens, unless sound would leave the computer", () => {
   const here = { voiceHere: true, direct: false };
   assert.equal(listensOnOpen({}, here), true);
   // A live conversation also sends the screen, so that stays a choice.

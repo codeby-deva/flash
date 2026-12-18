@@ -16,7 +16,7 @@ const off = [
   "LLAMA_BUILD_UI",
   "LLAMA_USE_PREBUILT_UI",
   "LLAMA_TOOLS_INSTALL",
-  // It only ever talks to Opensky, and never downloads or starts anything.
+  // It only ever talks to Flash, and never downloads or starts anything.
   "LLAMA_OPENSSL",
   "LLAMA_SUBPROCESS",
 ];

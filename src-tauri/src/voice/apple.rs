@@ -1,17 +1,18 @@
 //! The Mac's own speech recognition. Audio is only ever recognized on this
 //! Mac: a language without an on-device model is refused, never sent to Apple.
 
+use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 
 use block2::RcBlock;
-use flash_core::speech::{samples, Detector, Event, RATE};
+use flash_core::speech::{level, samples, Detector, Event, Resampler, RATE};
 use objc2::rc::Retained;
 use objc2::runtime::Bool;
 use objc2::AllocAnyThread;
 use objc2_av_foundation::{AVAuthorizationStatus, AVCaptureDevice, AVMediaTypeAudio};
-use objc2_avf_audio::{AVAudioFormat, AVAudioPCMBuffer};
+use objc2_avf_audio::{AVAudioEngine, AVAudioFormat, AVAudioPCMBuffer, AVAudioTime};
 use objc2_foundation::{NSArray, NSError, NSLocale, NSOperationQueue, NSString};
 use objc2_speech::{
     SFSpeechAudioBufferRecognitionRequest, SFSpeechRecognitionResult, SFSpeechRecognitionTask,
@@ -103,9 +104,11 @@ impl Utterance {
     }
 }
 
-/// Starts recognizing in its own thread. `locale` is a language such as
-/// "en-US"; None follows the Mac's own language settings. `hints` are words
-/// that are likely to be said, such as the name Flash answers to.
+/// Starts listening to the microphone in its own thread. `locale` is a
+/// language such as "en-US"; None follows the Mac's own language settings.
+/// `hints` are words that are likely to be said, such as the name Flash
+/// answers to. Recording happens here, not in a web page, so it keeps going
+/// while the bar is hidden.
 pub fn listen(
     locale: Option<String>,
     hints: Vec<String>,
@@ -113,9 +116,10 @@ pub fn listen(
 ) -> Result<Sender<Command>, String> {
     let (tx, rx) = channel();
     let (ready_tx, ready_rx) = channel();
+    let tap = tx.clone();
     std::thread::Builder::new()
         .name("voice".into())
-        .spawn(move || work(rx, ready_tx, locale, hints, heard))
+        .spawn(move || work(rx, tap, ready_tx, locale, hints, heard))
         .map_err(|_| "Voice couldn’t start.".to_string())?;
     ready_rx
         .recv()
@@ -127,7 +131,8 @@ fn recognizer(locale: Option<&str>) -> Result<Retained<SFSpeechRecognizer>, Stri
     let recognizer = unsafe {
         match locale {
             Some(id) => {
-                let locale = NSLocale::initWithLocaleIdentifier(NSLocale::alloc(), &NSString::from_str(id));
+                let locale =
+                    NSLocale::initWithLocaleIdentifier(NSLocale::alloc(), &NSString::from_str(id));
                 SFSpeechRecognizer::initWithLocale(SFSpeechRecognizer::alloc(), &locale)
             }
             None => SFSpeechRecognizer::init(SFSpeechRecognizer::alloc()),
@@ -140,8 +145,40 @@ fn recognizer(locale: Option<&str>) -> Result<Retained<SFSpeechRecognizer>, Stri
     Ok(recognizer)
 }
 
+/// The microphone, sending what it hears to `tap` as samples.
+fn microphone(tap: Sender<Command>) -> Result<(Retained<AVAudioEngine>, Resampler), String> {
+    const FAILED: &str = "The microphone couldn’t start. Check that one is connected and chosen in System Settings › Sound.";
+    let engine = unsafe { AVAudioEngine::new() };
+    let input = unsafe { engine.inputNode() };
+    let format = unsafe { input.outputFormatForBus(0) };
+    let resampler = Resampler::new(unsafe { format.sampleRate() }).ok_or(FAILED)?;
+    let block = RcBlock::new(
+        move |buffer: NonNull<AVAudioPCMBuffer>, _: NonNull<AVAudioTime>| {
+            let buffer = unsafe { buffer.as_ref() };
+            let channels = unsafe { buffer.floatChannelData() };
+            if channels.is_null() {
+                return;
+            }
+            let frames = unsafe { buffer.frameLength() } as usize;
+            // The first channel is enough for speech.
+            let first = unsafe { std::slice::from_raw_parts((*channels).as_ptr(), frames) };
+            let _ = tap.send(Command::Samples(first.to_vec()));
+        },
+    );
+    unsafe {
+        input.installTapOnBus_bufferSize_format_block(0, 1024, None, RcBlock::as_ptr(&block));
+        engine.prepare();
+    }
+    if unsafe { engine.startAndReturnError() }.is_err() {
+        unsafe { input.removeTapOnBus(0) };
+        return Err(FAILED.into());
+    }
+    Ok((engine, resampler))
+}
+
 fn work(
     rx: Receiver<Command>,
+    tap: Sender<Command>,
     ready: Sender<Result<(), String>>,
     locale: Option<String>,
     hints: Vec<String>,
@@ -159,9 +196,10 @@ fn work(
             )
         }
         .ok_or("Voice couldn’t start.")?;
-        Ok((recognizer, queue, format))
+        let (engine, resampler) = microphone(tap)?;
+        Ok((recognizer, queue, format, engine, resampler))
     });
-    let (recognizer, _queue, format) = match setup {
+    let (recognizer, _queue, format, engine, mut resampler) = match setup {
         Ok(parts) => {
             let _ = ready.send(Ok(()));
             parts
@@ -177,16 +215,16 @@ fn work(
     let mut current: Option<Utterance> = None;
     // Requests that ended and are waiting for their final words.
     let mut finishing: Vec<Utterance> = Vec::new();
-    while let Ok(command) = rx.recv() {
+    let mut count: u32 = 0;
+    while let Ok(Command::Samples(samples)) = rx.recv() {
         finishing.retain(|u| !u.done.load(Ordering::SeqCst));
-        match command {
-            Command::Pause => {
-                detector.reset();
-                if let Some(u) = current.take() {
-                    u.cancel();
-                }
+        for block in resampler.push(&samples) {
+            count = count.wrapping_add(1);
+            // The wave in the bar moves 25 times a second.
+            if count % 2 == 0 {
+                heard(Heard::Level(level(&block)));
             }
-            Command::Audio(block) => match detector.push(&block) {
+            match detector.push(&block) {
                 Event::Start(blocks) => {
                     if let Some(u) = current.take() {
                         u.cancel();
@@ -210,10 +248,14 @@ fn work(
                     }
                 }
                 Event::Waiting | Event::Invalid => {}
-            },
+            }
         }
     }
-    // Stopped: nothing more is reported.
+    // Stopped: release the microphone, and nothing more is reported.
+    unsafe {
+        engine.stop();
+        engine.inputNode().removeTapOnBus(0);
+    }
     for u in current.iter().chain(finishing.iter()) {
         u.cancel();
     }

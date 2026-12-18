@@ -177,7 +177,7 @@ const shortcuts = new LocalCommands();
 const compositor = Boolean(driver.hypr || driver.gnome);
 if (compositor) app.commandLine.appendSwitch("ozone-platform", "x11");
 // Electron selects Wayland or X11 before running this file. Let the GNOME
-// relaunch pass the original environment to Opensky itself, once.
+// relaunch pass the original environment to Flash itself, once.
 const relaunch =
   driver.gnome &&
   !process.argv.includes("--stop") &&
@@ -471,7 +471,7 @@ function tellNews() {
   if (quietOpen) return void (quietOpen = false);
   if (config.asksLess === false)
     return ui("offer", {
-      title: tr("Opensky asks less now"),
+      title: tr("Flash asks less now"),
       text: tr(
         "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.",
       ),
@@ -483,13 +483,13 @@ function tellNews() {
     return ui("offer", {
       ...(updates.installs()
         ? {
-            title: tr("Opensky keeps itself up to date"),
+            title: tr("Flash keeps itself up to date"),
             text: tr(
               "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.",
             ),
           }
         : {
-            title: tr("Opensky checks for updates"),
+            title: tr("Flash checks for updates"),
             text: tr(
               "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.",
             ),
@@ -504,12 +504,12 @@ function tellNews() {
   ui("offer", {
     ...(updates.ready
       ? {
-          title: tr("Opensky {version} is ready", { version }),
+          title: tr("Flash {version} is ready", { version }),
           text: tr("It restarts in a few seconds and keeps your settings."),
           right: { label: tr("Restart"), act: "update:restart" },
         }
       : {
-          title: tr("Opensky {version} is available", { version }),
+          title: tr("Flash {version} is available", { version }),
           text: tr("This copy can’t update itself. Download the new one."),
           right: { label: tr("View release"), act: "update:page" },
         }),
@@ -613,7 +613,7 @@ function refreshSettings() {
   ui("prefs", data);
   setup?.send("prefs", data);
 }
-// Handlers answer only Opensky's own bar and setup window, never a frame
+// Handlers answer only Flash's own bar and setup window, never a frame
 // inside them.
 const ours = (event) =>
   setup?.owns(event) ||
@@ -639,11 +639,11 @@ handle("startAtLogin", (enabled) => {
 handle("openLink", (address) => {
   const url = URL.parse(address);
   if (url?.protocol !== "https:" || url.username || url.password)
-    throw Error("Opensky only opens secure web addresses.");
+    throw Error("Flash only opens secure web addresses.");
   return shell.openExternal(url.href);
 });
 handle("openSetup", (step) => setup.open(step));
-// Setup reports where it is. Once somebody reaches the practice, Opensky is
+// Setup reports where it is. Once somebody reaches the practice, Flash is
 // ready to use, so closing the window there doesn't start it over next time.
 const onboard = (next) => ({
   ...next,
@@ -699,7 +699,7 @@ handle("connector", async () => {
         {
           space: "There isn’t enough free space for the ChatGPT connector.",
           changed:
-            "The ChatGPT connector didn’t arrive intact, so Opensky threw it away. Try again.",
+            "The ChatGPT connector didn’t arrive intact, so Flash threw it away. Try again.",
         }[error.kind] ||
           "The ChatGPT connector couldn’t be downloaded. Check your internet connection.",
       );
@@ -751,7 +751,7 @@ handle("connect", async (choice) => {
     await checkKey(connection, model, secret).catch((error) => {
       throw error.text ? Error(tr(error.text, error.values)) : error;
     });
-  // Speech stays here whenever Opensky brings its own speech server.
+  // Speech stays here whenever Flash brings its own speech server.
   next.routerAudio =
     connection === "openrouter" &&
     !whisper &&
@@ -765,7 +765,7 @@ handle("connect", async (choice) => {
   // “Never ask” was a choice for the AI they had. Say that it ended.
   if (next.reviewMode !== before)
     end("notice", {
-      title: tr("Opensky asks again"),
+      title: tr("Flash asks again"),
       text: tr(
         "You switched AI, so it checks with you before anything that matters.",
       ),
@@ -872,7 +872,7 @@ handle("testAccess", async () => {
   if (driver.gnome) await testSharing();
   const frame = await media("frame");
   const image = nativeImage.createFromDataURL(frame);
-  if (image.isEmpty()) throw Error("Opensky couldn’t see the screen.");
+  if (image.isEmpty()) throw Error("Flash couldn’t see the screen.");
   if (!busy && !voice) ui("release");
   const state = permissionState();
   if (config.voice !== false && !hearsDirectly() && !linux)
@@ -991,7 +991,7 @@ async function testSharing() {
     }
   }
 }
-// While Opensky waits for the first words, the bar keeps the keyboard, so
+// While Flash waits for the first words, the bar keeps the keyboard, so
 // people can type instead. It hands it back as soon as they speak.
 let holding = false;
 function handBack() {
@@ -1085,15 +1085,15 @@ function stop(message = "") {
   closeLabelWorker();
   voice = busy = holding = false;
   visibility?.restore();
-  presence?.setToolTip("Opensky");
+  presence?.setToolTip("Flash");
   globalShortcut.unregister("Escape");
   ui("reset");
   if (message) problem(message);
 }
 function listeningTip() {
   return liveModels[provider()] || provider() === "minicpm"
-    ? tr("Opensky · Sharing screen and microphone")
-    : tr("Opensky · Listening");
+    ? tr("Flash · Sharing screen and microphone")
+    : tr("Flash · Listening");
 }
 function finish(message, kind = "done") {
   if (guard.unverified || guard.unverifiedClick) {
@@ -1103,7 +1103,7 @@ function finish(message, kind = "done") {
   guard.reset(numbers.active);
   restPointer();
   visibility?.restore();
-  presence?.setToolTip(voice ? listeningTip() : "Opensky");
+  presence?.setToolTip(voice ? listeningTip() : "Flash");
   disarm();
   busy = false;
   end(kind, message);
@@ -1121,7 +1121,7 @@ function finish(message, kind = "done") {
 // Only monitor physical input while a model is deciding what to do.
 const cursor = () =>
   compositor ? driver.cursor() : screen.getCursorScreenPoint();
-// On a Mac and on Windows, Opensky has its own pointer, so people can keep
+// On a Mac and on Windows, Flash has its own pointer, so people can keep
 // using their mouse. On Linux it still drives the only one there is, and
 // moving that takes over.
 const ownPointer = !linux;
@@ -1184,7 +1184,7 @@ async function capture() {
   if (img.isEmpty()) throw Error("No screen image from the desktop.");
   return img;
 }
-// Every picture of the screen, without Opensky's own pointer in it.
+// Every picture of the screen, without Flash's own pointer in it.
 const media = (kind, arg) =>
   unseen && kind !== "record"
     ? unseen.read(() => takeMedia(kind, arg))
@@ -1234,7 +1234,7 @@ function mark(s) {
   clearTimeout(pointerTimer);
   if (s.action !== "numbers") clearMarks = setTimeout(clearOverlay, 7000);
 }
-// Opensky's own pointer glides to where it's about to act. It's kept out of
+// Flash's own pointer glides to where it's about to act. It's kept out of
 // screenshots, or the check that nothing changed there would see it.
 let pointing = false,
   pointerTimer,
@@ -1458,7 +1458,7 @@ async function execute(steps, localOnly, resolveStep) {
       if (token !== epoch) return;
       const file = path.join(
         app.getPath("videos"),
-        "Opensky-" + Date.now() + ".webm",
+        "Flash-" + Date.now() + ".webm",
       );
       await fs.promises.writeFile(file, Buffer.from(data));
       result = localOnly
@@ -1646,7 +1646,7 @@ function connect() {
   function prepare() {
     handBack();
     if (!reviewing() && visibility.park()) {
-      presence?.setToolTip(voice ? listeningTip() : tr("Opensky · Working"));
+      presence?.setToolTip(voice ? listeningTip() : tr("Flash · Working"));
       settled = delay(55);
     }
   }
@@ -1797,7 +1797,7 @@ async function startListening(requested, automatic) {
   }
   if (!hearsDirectly() && !whisperLanguage(config.language))
     throw Error(
-      "Opensky can’t turn this language into text on this computer yet. Type instead, or choose another language.",
+      "Flash can’t turn this language into text on this computer yet. Type instead, or choose another language.",
     );
   if (mac)
     await requestMicrophone(systemPreferences, null).catch((error) => {
@@ -1926,7 +1926,7 @@ async function waylandCommand(event, input) {
       else mark(step);
     } else {
       if (previous?.error) throw previous.error;
-      if (!previous) throw Error("Focus a window before opening Opensky.");
+      if (!previous) throw Error("Focus a window before opening Flash.");
       await wayland.send(step, previous, guard.signal, () => {
         if (!bar.isFocused() || !previous)
           throw Error("Paused · The target changed. Ask again.");

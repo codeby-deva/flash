@@ -80,7 +80,7 @@ test("the menu opens next to its icon and stays on that screen", () => {
   );
   assert(above.y + size.height <= 852 - 10);
 });
-test("the hidden window behind the Windows taskbar button lets Opensky quit", () => {
+test("the hidden window behind the Windows taskbar button lets Flash quit", () => {
   const app = new EventEmitter();
   const windows = [];
   const electron = {
@@ -106,7 +106,7 @@ test("the hidden window behind the Windows taskbar button lets Opensky quit", ()
   )(
     (name) => (name === "electron" ? electron : load(name)),
     module,
-    { platform: "win32", execPath: "Opensky.exe" },
+    { platform: "win32", execPath: "Flash.exe" },
     path.dirname(file),
   );
   const chosen = [];

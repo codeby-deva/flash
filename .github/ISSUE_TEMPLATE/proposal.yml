@@ -1,5 +1,5 @@
 name: 💡 New feature or improvement
-description: Tell us what you’d like Opensky to do and why it’s hard today.
+description: Tell us what you’d like Flash to do and why it’s hard today.
 title: "[FEATURE] "
 body:
   - type: markdown
@@ -12,7 +12,7 @@ body:
     id: problem
     attributes:
       label: What task is hard today?
-      description: Give one example, the desktop you use and what you would like Opensky to do.
+      description: Give one example, the desktop you use and what you would like Flash to do.
     validations:
       required: true
   - type: dropdown
@@ -21,8 +21,8 @@ body:
       label: "Priority: how important is this to you?"
       description: Your own view, from 10 to 100. There’s no wrong answer. It helps me decide what to look at first.
       options:
-        - 100 · I can’t use Opensky without it
-        - 90 · I’d use Opensky every day if it had this
+        - 100 · I can’t use Flash without it
+        - 90 · I’d use Flash every day if it had this
         - 80 · It would save me a lot of time
         - 70 · I’d use it most days
         - 60 · I’d use it every week

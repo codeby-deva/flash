@@ -1,4 +1,4 @@
-[← Opensky](../README.md) · [Language guides](languages/README.md) · [Local voice setup](local.md#add-voice-with-whisper)
+[← Flash](../README.md) · [Language guides](languages/README.md) · [Local voice setup](local.md#add-voice-with-whisper)
 
 # Local desktop commands
 
@@ -13,15 +13,15 @@ reset zoom
 open downloads
 ```
 
-[Opensky 0.9.1](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
+[Flash 0.9.1](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
 
 ## What runs locally?
 
-- **Typed commands.** Opensky checks the whole phrase before asking a model. Matching commands run directly. For a strict offline test, choose **Decide later** when setup asks for an AI. With a provider connected, a phrase that doesn't match can go to the model. Use **Stop** to end any live sharing session first.
-- **Voice.** When speech becomes text on your computer, Opensky checks for a built-in command before asking your AI or taking a screenshot. Try “go to the next tab” or “zoom in”. Other requests send the text and a screenshot to the AI you chose. This is how Mac and Windows start. If **Settings → Voice** says an AI hears you directly, your voice goes there first. On Linux, [start Whisper](local.md#add-voice-with-whisper), and with ChatGPT also turn on **Turn speech into text on this computer**.
+- **Typed commands.** Flash checks the whole phrase before asking a model. Matching commands run directly. For a strict offline test, choose **Decide later** when setup asks for an AI. With a provider connected, a phrase that doesn't match can go to the model. Use **Stop** to end any live sharing session first.
+- **Voice.** When speech becomes text on your computer, Flash checks for a built-in command before asking your AI or taking a screenshot. Try “go to the next tab” or “zoom in”. Other requests send the text and a screenshot to the AI you chose. This is how Mac and Windows start. If **Settings → Voice** says an AI hears you directly, your voice goes there first. On Linux, [start Whisper](local.md#add-voice-with-whisper), and with ChatGPT also turn on **Turn speech into text on this computer**.
 - **Live conversation.** Google or OpenAI hears you directly and can see your screen until you stop. [Privacy details](../SECURITY.md)
 
-Spoken English can include “Hey Opensky”, “Can you”, “Could you” and “please”. For example, try “Hey Opensky, can you open Chrome?” The greeting is optional. It won't turn the microphone on. For other languages, see the [exact local phrases](../app/phrases.json) or choose a [translated README](languages/README.md).
+Spoken English can include “Hey Flash”, “Can you”, “Could you” and “please”. For example, try “Hey Flash, can you open Chrome?” The greeting is optional. It won't turn the microphone on. For other languages, see the [exact local phrases](../app/phrases.json) or choose a [translated README](languages/README.md).
 
 ## Save and replay a workflow
 
@@ -34,7 +34,7 @@ list workflows
 delete workflow find-text
 ```
 
-With local Whisper transcription you can also say “Hey Opensky, could you run workflow find text with ferry tickets?” or “List workflows”. Use the bar to save and delete workflows. Pick a name of up to 48 letters, numbers or hyphens, starting with a letter. Spaces become hyphens. Delete a workflow before reusing its name.
+With local Whisper transcription you can also say “Hey Flash, could you run workflow find text with ferry tickets?” or “List workflows”. Use the bar to save and delete workflows. Pick a name of up to 48 letters, numbers or hyphens, starting with a letter. Spaces become hyphens. Delete a workflow before reusing its name.
 
 The definition is a JSON array of up to eight local commands. For typing, use a named input like `type {{query}}`. Values stay literal, even if they sound like commands. Supply one value after `with` or pass a JSON object for multiple inputs.
 
@@ -48,7 +48,7 @@ run workflow select-view {"section":"Reports","heading":"Overview"}
 - Clicks, typing, most keyboard shortcuts, recording and copying screen regions require approval even if you’ve reduced prompts for model actions. Press Escape or Stop to interrupt. A failed check skips the remaining steps. Completed steps stay in effect.
 - The limited local mode for niri and Sway does not support workflows.
 
-Opensky stores names and step templates as plain text in `workflows.json` in its app data directory. Keep private text out of names and literal labels. The file excludes runtime inputs, audio and screen images. Opensky handles recognized typed and local Whisper workflow commands on your computer, including requests for missing workflows. Other voice connections may already be sharing audio and video, so stop live sharing before entering private information.
+Flash stores names and step templates as plain text in `workflows.json` in its app data directory. Keep private text out of names and literal labels. The file excludes runtime inputs, audio and screen images. Flash handles recognized typed and local Whisper workflow commands on your computer, including requests for missing workflows. Other voice connections may already be sharing audio and video, so stop live sharing before entering private information.
 
 ## Open an app or a folder
 
@@ -57,8 +57,8 @@ Opensky stores names and step templates as plain text in `workflows.json` in its
 | `open browser` · `open chrome` · `open files` | Launch the configured browser, Chrome or the file manager. Linux uses Chromium for `open chrome`. |
 | `open calculator` · `open calendar` · `open notes` | Open the corresponding app if installed. See the [Mac and Windows list](../app/commands.js) or [Linux list](../app/linux.js). |
 | `open safari` · `open finder` · `open up the calculator app` | Common names such as Safari, Finder, File Explorer, Google Chrome and System Settings map to the entries above. `open up` and a trailing `app` are optional. |
-| `open edge` · `open word` · `open excel` · `open vs code` | On Windows, Opensky looks in the standard install folders for Edge, Office 16 or Microsoft 365, and VS Code. |
-| `open whatsapp` · `open teams` | On Windows, Opensky opens the packaged version registered for your account. |
+| `open edge` · `open word` · `open excel` · `open vs code` | On Windows, Flash looks in the standard install folders for Edge, Office 16 or Microsoft 365, and VS Code. |
+| `open whatsapp` · `open teams` | On Windows, Flash opens the packaged version registered for your account. |
 | `open downloads` · `open my pictures folder` | Open a standard folder in the system file manager. Desktop, Documents and Videos also work. The command accepts only these five folder names. |
 
 ## Move around
@@ -99,20 +99,20 @@ Focus a scratch document before testing. Commands use the active application's k
 | `type Hello, world!` | Type the text after the first space. Start the command with `type` to preserve its content. |
 | `press primary+a` | Send Command+A on Mac or Ctrl+A on Windows and Linux. Other modifiers include `ctrl`, `alt`, `shift` and `meta`. |
 
-## Your mouse and Opensky
+## Your mouse and Flash
 
-On Mac and Windows, Opensky has its own blue pointer. It shows where Opensky is about to act. Keep using your mouse. Moving it doesn’t pause anything. On Windows 10, the blue pointer blinks when Opensky looks at the screen.
+On Mac and Windows, Flash has its own blue pointer. It shows where Flash is about to act. Keep using your mouse. Moving it doesn’t pause anything. On Windows 10, the blue pointer blinks when Flash looks at the screen.
 
 - **Buttons it can press directly** don’t involve your mouse at all.
-- **Other clicks and scrolling** borrow your mouse for a few hundredths of a second, then put it back. If you’re holding a mouse button, Opensky waits up to 5 seconds for you to let go, then pauses.
+- **Other clicks and scrolling** borrow your mouse for a few hundredths of a second, then put it back. If you’re holding a mouse button, Flash waits up to 5 seconds for you to let go, then pauses.
 - **A request to hover** moves your real pointer and leaves it there, because a menu closes when the pointer leaves.
-- **Typing pauses Opensky.** So does opening the bar. If you click another window before Opensky types, it stops instead of typing there.
+- **Typing pauses Flash.** So does opening the bar. If you click another window before Flash types, it stops instead of typing there.
 
 To stop, press or say **Stop**, or press <kbd>Esc</kbd>.
 
 ### Linux
 
-On Linux, Opensky drives your real pointer, so moving the mouse pauses it. If it says “Paused. You took over.” while your hands are off the mouse or stick, open **Settings → More → Pause when I move the mouse**. Changes apply right away.
+On Linux, Flash drives your real pointer, so moving the mouse pauses it. If it says “Paused. You took over.” while your hands are off the mouse or stick, open **Settings → More → Pause when I move the mouse**. Changes apply right away.
 
 | Setting | When to use it |
 | --- | --- |
@@ -136,7 +136,7 @@ If input goes to the wrong window, use **Stop**, refocus the app and try a singl
 
 Try this in a window with several buttons on your primary display. Type the commands or say them. Stop a live conversation first. Typed commands work without a model.
 
-1. Enter `show numbers`. Opensky numbers up to 48 named controls in the active window for 20 seconds. It skips ambiguous targets and badges that would overlap.
+1. Enter `show numbers`. Flash numbers up to 48 named controls in the active window for 20 seconds. It skips ambiguous targets and badges that would overlap.
 2. Enter `click 2` or say “click number two”. Check the number, name and picture in the question. Press or say **Allow**, or use the keys shown there. **Cancel** dismisses it.
 3. Use `hide numbers` to dismiss the badges without selecting anything. A selection uses up the list. If the window changes or a number expires, use `show numbers` again.
 
@@ -144,26 +144,26 @@ With **Language** set to Automatic or Chinese, try `显示编号`, then `点击�
 
 Numbering uses the [same desktop support as local pointing](#how-opensky-checks-a-target). On Linux it requires X11 at normal display scaling. GNOME Wayland and Hyprland do not support numbering. The review needs screen capture access. Recognized number commands stay local, including a selection that cannot be verified. Whisper can mishear a number, so always check the preview.
 
-## How Opensky checks a target
+## How Flash checks a target
 
-Open a window with a visible Search button and type **point to the Search button**. If Opensky finds a single matching control and can verify its location, it marks it locally. An exact match also works with local Whisper on supported connections. If the lookup fails, your configured model can still receive a screenshot to help locate it. Use **Stop** first to end any live stream.
+Open a window with a visible Search button and type **point to the Search button**. If Flash finds a single matching control and can verify its location, it marks it locally. An exact match also works with local Whisper on supported connections. If the lookup fails, your configured model can still receive a screenshot to help locate it. Use **Stop** first to end any live stream.
 
-With **Language** set to Automatic or Chinese, try **指出静音按钮** for a button named **静音**, or **指出靜音按鈕** for **靜音**. The name must match the button's accessibility label. If the local lookup fails, Ollama and Studio can return coordinates for a marker. Opensky rejects click instructions from these models for a pointing request.
+With **Language** set to Automatic or Chinese, try **指出静音按钮** for a button named **静音**, or **指出靜音按鈕** for **靜音**. The name must match the button's accessibility label. If the local lookup fails, Ollama and Studio can return coordinates for a marker. Flash rejects click instructions from these models for a pointing request.
 
-- **Mac** uses Accessibility. Make sure Opensky is enabled in **Privacy & Security → Accessibility**.
+- **Mac** uses Accessibility. Make sure Flash is enabled in **Privacy & Security → Accessibility**.
 - **Windows** uses the built-in Windows PowerShell and UI Automation. Restricted systems, elevated windows and slow applications can prevent a match.
 - **Linux** uses AT-SPI on X11 at normal display scaling. It needs system Python 3 with the D-Bus and Xlib modules. On Debian or Ubuntu the packages are `python3-dbus` and `python3-xlib`. Hyprland keeps the existing screenshot and pointer path.
 
-When the model targets the center of a supported button in the active window, Opensky can invoke the button directly. By default it asks for approval first. The pointer stays where you left it. Changing windows or moving a control can cancel the action. This does not let Opensky drive an unrelated app in the background.
+When the model targets the center of a supported button in the active window, Flash can invoke the button directly. By default it asks for approval first. The pointer stays where you left it. Changing windows or moving a control can cancel the action. This does not let Flash drive an unrelated app in the background.
 
 ### Reviewing an action
 
-When Opensky asks, check the app and exactly what it will click, type or send. **Allow** covers that one action. You can press it, say it or use the keys shown. Paying, deleting, running a command and clicking something Opensky can’t read need a click or the keys, not your voice. The other button, **Stop** or 24 seconds without an answer cancels. Where global shortcuts work, **Esc** cancels too. After a button press it isn’t sure about, Opensky stops rather than click twice.
+When Flash asks, check the app and exactly what it will click, type or send. **Allow** covers that one action. You can press it, say it or use the keys shown. Paying, deleting, running a command and clicking something Flash can’t read need a click or the keys, not your voice. The other button, **Stop** or 24 seconds without an answer cancels. Where global shortcuts work, **Esc** cancels too. After a button press it isn’t sure about, Flash stops rather than click twice.
 
-**Settings → Ask before** has three choices. **Only when it matters** is the default for new setups. It asks before a step that could pay, send, share, delete, move or record something, or when Opensky can’t tell. **Every click and keystroke** asks before nearly everything. **Never** doesn’t ask. If you had **Every click and keystroke** before 0.9.1, the update moves you to **Only when it matters** once and tells you. Choose it again and it stays. [What it can miss](../SECURITY.md#when-opensky-asks-first)
+**Settings → Ask before** has three choices. **Only when it matters** is the default for new setups. It asks before a step that could pay, send, share, delete, move or record something, or when Flash can’t tell. **Every click and keystroke** asks before nearly everything. **Never** doesn’t ask. If you had **Every click and keystroke** before 0.9.1, the update moves you to **Only when it matters** once and tells you. Choose it again and it stays. [What it can miss](../SECURITY.md#when-opensky-asks-first)
 
-Numbered selections always ask. Switching to another AI changes **Never** back to **Only when it matters**. Opensky still checks the target and pauses if you take control or an action has no visible effect.
+Numbered selections always ask. Switching to another AI changes **Never** back to **Only when it matters**. Flash still checks the target and pauses if you take control or an action has no visible effect.
 
-After an input that should affect the screen, Opensky checks for a visible response. For a click with coordinates it checks the area around the click, so an animation elsewhere doesn't count as feedback. If that area stays the same after a second sample, Opensky skips dependent steps and asks the model to inspect the new image. The click may have worked elsewhere on the screen. A changed image alone cannot prove that a payment, save or other operation succeeded. Check the result in the app.
+After an input that should affect the screen, Flash checks for a visible response. For a click with coordinates it checks the area around the click, so an animation elsewhere doesn't count as feedback. If that area stays the same after a second sample, Flash skips dependent steps and asks the model to inspect the new image. The click may have worked elsewhere on the screen. A changed image alone cannot prove that a payment, save or other operation succeeded. Check the result in the app.
 
 **Settings → More → Share button names** is optional. It can help distinguish similar targets. Check [what gets shared](../SECURITY.md#active-window-controls) before turning it on.

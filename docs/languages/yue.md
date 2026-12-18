@@ -1,20 +1,20 @@
 [← 語言一覽](README.md) · 粵語 · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Flash"></a>
 </p>
 
-# Opensky — OpenAI Skydive 嘅最佳開源替代方案
+# Flash — OpenAI Skydive 嘅最佳開源替代方案
 
-**Opensky 係免費嘅 AI 桌面助手，支援 macOS、Windows 同 Linux。** 你可以用把聲或者打字叫佢開程式、撳掣，仲可以喺唔同視窗入面打字。你可以經 Codex 用 [ChatGPT](#connections)，或者揀 [Gemini Live](#connections)。想離線用，就配搭 [Ollama](#local) 同 [Whisper](#local)。
+**Flash 係免費嘅 AI 桌面助手，支援 macOS、Windows 同 Linux。** 你可以用把聲或者打字叫佢開程式、撳掣，仲可以喺唔同視窗入面打字。你可以經 Codex 用 [ChatGPT](#connections)，或者揀 [Gemini Live](#connections)。想離線用，就配搭 [Ollama](#local) 同 [Whisper](#local)。
 
-**[下載](#download)** · [用把聲買嘢 · 33 秒](https://saadkamal.github.io/opensky/#demo) · [快速上手](#quick-start) · [Opensky 同 OpenAI Skydive 有咩分別？](#compare)
+**[下載](#download)** · [用把聲買嘢 · 33 秒](https://saadkamal.github.io/opensky/#demo) · [快速上手](#quick-start) · [Flash 同 OpenAI Skydive 有咩分別？](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="用把聲買嘢 · 33 秒"></a>
 </p>
 
-**「可唔可以開啲評價畀我睇？」** Opensky 搵到粉紅色相機頁面上唯一一則評價，仲留意到講嘅係白色嗰款。
+**「可唔可以開啲評價畀我睇？」** Flash 搵到粉紅色相機頁面上唯一一則評價，仲留意到講嘅係白色嗰款。
 
 [揀連線同模型](#connections) · [喺自己部機度行](#local) · [反應有幾快](#latency) · [費用](#costs) · [用原始碼建置](#build-from-source)
 
@@ -22,15 +22,15 @@
 
 ## 下載
 
-[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Flash 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-喺系統匣或者 **Settings → More → Updates** 搵更新。Opensky 每日會喺 GitHub 攞一次新版本，你關閉佢嗰陣就會安裝。`tar.gz` 要自己更新。
+喺系統匣或者 **Settings → More → Updates** 搵更新。Flash 每日會喺 GitHub 攞一次新版本，你關閉佢嗰陣就會安裝。`tar.gz` 要自己更新。
 
 | OS | 下載 | 安裝 |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.1 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | 打開 DMG，將 Opensky 拖入「應用程式」（**Applications**）。 |
-| Windows · x64 · 0.9.1 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | 執行安裝程式。用 ZIP 嘅話就解壓成個資料夾，再開 `Opensky.exe`。 |
-| Linux · x64 · 0.9.1 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | 用 AppImage 就行 `chmod +x Opensky-0.9.1-linux-x64.AppImage && ./Opensky-0.9.1-linux-x64.AppImage`. **tar.gz** · 裝好[桌面工具](../linux.md)，解壓後喺個資料夾入面執行 `./opensky`。 |
+| macOS · Apple Silicon · 0.9.1 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | 打開 DMG，將 Flash 拖入「應用程式」（**Applications**）。 |
+| Windows · x64 · 0.9.1 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | 執行安裝程式。用 ZIP 嘅話就解壓成個資料夾，再開 `Flash.exe`。 |
+| Linux · x64 · 0.9.1 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | 用 AppImage 就行 `chmod +x Flash-0.9.1-linux-x64.AppImage && ./Flash-0.9.1-linux-x64.AppImage`. **tar.gz** · 裝好[桌面工具](../linux.md)，解壓後喺個資料夾入面執行 `./opensky`。 |
 
 Mac 同 Windows 嘅下載檔都有簽署。Apple 已經公證 Mac 應用程式同磁碟映像檔。用 Omarchy / Hyprland 嗰陣，只可以開一個螢幕。X11 用 `xdotool`。
 
@@ -38,7 +38,7 @@ Mac 同 Windows 嘅下載檔都有簽署。Apple 已經公證 Mac 應用程式�
 
 ## 用把聲買嘢
 
-我叫 Opensky 喺 JB Hi-Fi 搵粉紅色 Instax Mini 13、打開評價，再將部相機放入購物車，去到落單前就停咗。有字幕嘅示範片長 33 秒。實際喺 Linux 用 ChatGPT 同 GPT-6.3 Astra **Fast** 做嗰次用咗 73 秒。我剪走咗等候，仲加咗合成旁白同音樂。[MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
+我叫 Flash 喺 JB Hi-Fi 搵粉紅色 Instax Mini 13、打開評價，再將部相機放入購物車，去到落單前就停咗。有字幕嘅示範片長 33 秒。實際喺 Linux 用 ChatGPT 同 GPT-6.3 Astra **Fast** 做嗰次用咗 73 秒。我剪走咗等候，仲加咗合成旁白同音樂。[MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
 [![用把聲買嘢](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -50,18 +50,18 @@ Mac 同 Windows 嘅下載檔都有簽署。Apple 已經公證 Mac 應用程式�
 
 ## 快速上手
 
-1. 打開 Opensky，跟住設定行。佢會試你個咪高峰、幫你揀 AI，再問你攞需要嘅權限。
+1. 打開 Flash，跟住設定行。佢會試你個咪高峰、幫你揀 AI，再問你攞需要嘅權限。
 2. 冇帳戶？揀 **Decide later**，完成埋設定。然後喺條列度輸入 `label 你好`，再撳 <kbd>Enter</kbd>，畫面會短暫出現一個標籤。[`open downloads`](../commands.md) 會打開你嘅下載資料夾。
-3. Opensky 喺傳送、購買、刪除、移動或者錄影之前都會問你。撳或者講 **Allow**。付款同刪除一定要用滑鼠撳或者撳鍵。
+3. Flash 喺傳送、購買、刪除、移動或者錄影之前都會問你。撳或者講 **Allow**。付款同刪除一定要用滑鼠撳或者撳鍵。
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Flash**
 
 Mac 同 Windows 已經包埋語音。喺嗰度，你講嘅嘢預設會喺自己部電腦度變成文字。用即時對話嘅話，你把聲會傳去嗰個 AI。如果 **Turn speech into text on this computer** 熄咗，ChatGPT 都會直接聽到你把聲，Linux 一開始就係咁。講嘢之前睇下 **Settings → Voice**。如果咪高峰熄咗，就打開 **Settings → Access**。
 
 > [!IMPORTANT]
-> 喺指令列或系統匣撳 **Stop** 完結連線。全域快捷鍵用到嘅話，撳 <kbd>Esc</kbd> 停低，1 秒內再撳一次收埋指令列。Hyprland 可以用 <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> 行 `opensky --stop`。**Gemini Live 同 MiniCPM Live 就算冇人講嘢，都會共享咪高峰同主畫面。** MiniCPM 喺本機處理。開咗 **Start listening when Opensky opens** 就會一開應用程式開始共享。關埋有私人資料嘅視窗，睇住佢做。已經撳咗嘅掣或者打咗嘅字唔會因為停止而還原。
+> 喺指令列或系統匣撳 **Stop** 完結連線。全域快捷鍵用到嘅話，撳 <kbd>Esc</kbd> 停低，1 秒內再撳一次收埋指令列。Hyprland 可以用 <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> 行 `opensky --stop`。**Gemini Live 同 MiniCPM Live 就算冇人講嘢，都會共享咪高峰同主畫面。** MiniCPM 喺本機處理。開咗 **Start listening when Flash opens** 就會一開應用程式開始共享。關埋有私人資料嘅視窗，睇住佢做。已經撳咗嘅掣或者打咗嘅字唔會因為停止而還原。
 
-[Opensky · Security](../../SECURITY.md)
+[Flash · Security](../../SECURITY.md)
 
 ### 用廣東話
 
@@ -71,9 +71,9 @@ Mac 同 Windows 已經包埋語音。喺嗰度，你講嘅嘢預設會喺自己�
 
 ## 介面睇真啲
 
-| **Ask Opensky** | **Settings** |
+| **Ask Flash** | **Settings** |
 | --- | --- |
-| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| ![Ask Flash](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
 | **Your AI** | **Access** |
 | ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
@@ -81,9 +81,9 @@ Mac 同 Windows 已經包埋語音。喺嗰度，你講嘅嘢預設會喺自己�
 
 <a id="compare"></a>
 
-## Opensky 同 OpenAI Skydive 有咩分別？
+## Flash 同 OpenAI Skydive 有咩分別？
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Flash | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | 下載 | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | 揀連線同模型 | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -93,9 +93,9 @@ Mac 同 Windows 已經包埋語音。喺嗰度，你講嘅嘢預設會喺自己�
 
 **冇上網都可以用把聲控制電腦嗎？** 得。 **Keep it on this Mac** / **this PC** — 下載一次 1.9 GB 之後，私隱又免費。 [喺自己部機度行](#local)
 
-**可以叫 Opensky 做啲咩？** 「指畀我睇邊個掣可以熄咪。」
+**可以叫 Flash 做啲咩？** 「指畀我睇邊個掣可以熄咪。」
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Flash vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -143,7 +143,7 @@ npm run opensky -- whisper
 
 我寫低咗個程式點決定幾時截圖、點解幾個模型都指錯同一個核取方塊，同埋我試直播聲畫學到啲乜。[技術文章](https://saadkamal.github.io/opensky/inside-opensky/)
 
-Skydive 做緊嘢都可以一邊聽同睇，我當時搵唔到 OpenAI 有畀成套桌面功能用嘅公開 API。Gemini Live 做緊都可以繼續串流，但影片每秒最多一格，新畫面可能差唔多一秒先到。Opensky 先比對內置指令，有需要先截圖。
+Skydive 做緊嘢都可以一邊聽同睇，我當時搵唔到 OpenAI 有畀成套桌面功能用嘅公開 API。Gemini Live 做緊都可以繼續串流，但影片每秒最多一格，新畫面可能差唔多一秒先到。Flash 先比對內置指令，有需要先截圖。
 
 將模擬畫面喺講緊嗰陣由藍轉紅，兩個模型各試四次，八次都答紅色。Gemini 4 Live（Google）嘅連線時間中位數係 0.83 秒，最後一個音到有動作請求係 1.31 秒；Gemini 3.8 Live（OpenRouter）係 3.47 秒同 1.16 秒。用合成聲同真 API，喺點擊前停錶，同 Skydive 計點擊嘅方法唔同。
 
@@ -165,7 +165,7 @@ MiniCPM Live 預先載好後六次都答中咗新顏色，出文字嘅中位數�
 
 ## 費用
 
-Opensky 免費。內置指令同本機模型冇 API 費，ChatGPT 會用 Codex 額度。下面係美元估算，每小時 30 條、每條 6 秒嘅語音指令，各有一個動作同一次後續答覆，每三條開過個連線。Gemini Live 兩行嘅指令數一樣，收費差別係共享咗幾耐。
+Flash 免費。內置指令同本機模型冇 API 費，ChatGPT 會用 Codex 額度。下面係美元估算，每小時 30 條、每條 6 秒嘅語音指令，各有一個動作同一次後續答覆，每三條開過個連線。Gemini Live 兩行嘅指令數一樣，收費差別係共享咗幾耐。
 
 | API | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -213,6 +213,6 @@ npm start
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/`](../../app/) · [MIT](../../LICENSE)
 
-Opensky 係獨立項目，可以跟 [MIT 授權條款](../../LICENSE)使用、修改或者開分支。唔需要 Opensky 帳戶或者私人後端。其他服務同模型有自己嘅條款。[基準測試致謝](../../demo/README.md#credits)。
+Flash 係獨立項目，可以跟 [MIT 授權條款](../../LICENSE)使用、修改或者開分支。唔需要 Flash 帳戶或者私人後端。其他服務同模型有自己嘅條款。[基準測試致謝](../../demo/README.md#credits)。
 
 © 2026 Saad Kamal

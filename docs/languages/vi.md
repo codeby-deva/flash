@@ -1,20 +1,20 @@
 [← Ngôn ngữ](README.md) · Tiếng Việt · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Flash"></a>
 </p>
 
-# Opensky — Lựa chọn mã nguồn mở tốt nhất thay thế OpenAI Skydive
+# Flash — Lựa chọn mã nguồn mở tốt nhất thay thế OpenAI Skydive
 
-**Opensky là trợ lý AI miễn phí cho macOS, Windows và Linux.** Hãy nói hoặc gõ yêu cầu để Opensky mở ứng dụng, nhấp nút và nhập văn bản trong nhiều cửa sổ. Dùng [ChatGPT](#connections) qua Codex hoặc chọn [Gemini Live](#connections). Bạn có thể làm việc ngoại tuyến với [Ollama](#local) và [Whisper](#local).
+**Flash là trợ lý AI miễn phí cho macOS, Windows và Linux.** Hãy nói hoặc gõ yêu cầu để Flash mở ứng dụng, nhấp nút và nhập văn bản trong nhiều cửa sổ. Dùng [ChatGPT](#connections) qua Codex hoặc chọn [Gemini Live](#connections). Bạn có thể làm việc ngoại tuyến với [Ollama](#local) và [Whisper](#local).
 
-**[Tải xuống](#download)** · [Mua sắm bằng giọng nói · 33 s](https://saadkamal.github.io/opensky/#demo) · [Bắt đầu nhanh](#quick-start) · [So sánh Opensky và OpenAI Skydive](#compare)
+**[Tải xuống](#download)** · [Mua sắm bằng giọng nói · 33 s](https://saadkamal.github.io/opensky/#demo) · [Bắt đầu nhanh](#quick-start) · [So sánh Flash và OpenAI Skydive](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Mua sắm bằng giọng nói · 33 s"></a>
 </p>
 
-**“Cho mình xem các bài đánh giá được không?”** Opensky tìm thấy một bài đánh giá duy nhất trên trang máy ảnh màu hồng và nhận ra bài đó nói về phiên bản màu trắng.
+**“Cho mình xem các bài đánh giá được không?”** Flash tìm thấy một bài đánh giá duy nhất trên trang máy ảnh màu hồng và nhận ra bài đó nói về phiên bản màu trắng.
 
 [Chọn kết nối và mô hình](#connections) · [Chạy trên máy cá nhân](#local) · [Tốc độ phản hồi](#latency) · [Chi phí](#costs) · [Biên dịch từ mã nguồn](#build-from-source)
 
@@ -22,15 +22,15 @@
 
 ## Tải xuống
 
-[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Flash 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-Tìm bản cập nhật từ khay hệ thống hoặc trong **Settings → More → Updates**. Opensky tải phiên bản mới từ GitHub mỗi ngày một lần và cài đặt khi bạn thoát. Bạn tự cập nhật tệp `tar.gz`.
+Tìm bản cập nhật từ khay hệ thống hoặc trong **Settings → More → Updates**. Flash tải phiên bản mới từ GitHub mỗi ngày một lần và cài đặt khi bạn thoát. Bạn tự cập nhật tệp `tar.gz`.
 
 | OS | Tải xuống | Cài đặt |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.1 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Mở DMG rồi kéo Opensky vào thư mục **Applications**. |
-| Windows · x64 · 0.9.1 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | Chạy trình cài đặt. Nếu dùng ZIP, giải nén toàn bộ thư mục rồi mở `Opensky.exe`. |
-| Linux · x64 · 0.9.1 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | Với AppImage, chạy `chmod +x Opensky-0.9.1-linux-x64.AppImage && ./Opensky-0.9.1-linux-x64.AppImage`. **tar.gz** · Cài [công cụ màn hình nền](../linux.md), giải nén rồi chạy `./opensky`. |
+| macOS · Apple Silicon · 0.9.1 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Mở DMG rồi kéo Flash vào thư mục **Applications**. |
+| Windows · x64 · 0.9.1 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | Chạy trình cài đặt. Nếu dùng ZIP, giải nén toàn bộ thư mục rồi mở `Flash.exe`. |
+| Linux · x64 · 0.9.1 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | Với AppImage, chạy `chmod +x Flash-0.9.1-linux-x64.AppImage && ./Flash-0.9.1-linux-x64.AppImage`. **tar.gz** · Cài [công cụ màn hình nền](../linux.md), giải nén rồi chạy `./opensky`. |
 
 Gói tải cho Mac và Windows đã được ký số. Apple đã công chứng ứng dụng và ảnh đĩa Mac. Khi dùng Omarchy / Hyprland, chỉ bật một màn hình. X11 dùng `xdotool`.
 
@@ -38,7 +38,7 @@ Gói tải cho Mac và Windows đã được ký số. Apple đã công chứng 
 
 ## Mua sắm bằng giọng nói
 
-Tôi nhờ Opensky tìm máy ảnh Instax Mini 13 màu hồng trên JB Hi-Fi, mở phần đánh giá rồi thêm vào giỏ hàng. Phiên làm việc dừng trước khi mua. Video có phụ đề dài 33 giây. Lần chạy trên Linux với ChatGPT và GPT-6.3 Astra **Fast** mất 73 giây. Tôi cắt bớt thời gian chờ và thêm giọng đọc tổng hợp cùng nhạc. [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
+Tôi nhờ Flash tìm máy ảnh Instax Mini 13 màu hồng trên JB Hi-Fi, mở phần đánh giá rồi thêm vào giỏ hàng. Phiên làm việc dừng trước khi mua. Video có phụ đề dài 33 giây. Lần chạy trên Linux với ChatGPT và GPT-6.3 Astra **Fast** mất 73 giây. Tôi cắt bớt thời gian chờ và thêm giọng đọc tổng hợp cùng nhạc. [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
 [![Mua sắm bằng giọng nói](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -50,18 +50,18 @@ Tôi nhờ Opensky tìm máy ảnh Instax Mini 13 màu hồng trên JB Hi-Fi, m�
 
 ## Bắt đầu nhanh
 
-1. Mở Opensky và làm theo phần thiết lập. Ứng dụng thử micrô, giúp bạn chọn AI và xin các quyền cần thiết.
+1. Mở Flash và làm theo phần thiết lập. Ứng dụng thử micrô, giúp bạn chọn AI và xin các quyền cần thiết.
 2. Không có tài khoản? Chọn **Decide later** và hoàn tất thiết lập. Sau đó gõ `label Xin chào` vào thanh rồi nhấn <kbd>Enter</kbd>. Một nhãn sẽ hiện ra trong chốc lát. [`open downloads`](../commands.md) mở thư mục Tải xuống.
-3. Opensky hỏi trước khi gửi, mua, xóa, di chuyển hoặc ghi lại điều gì. Nhấn hoặc nói **Allow**. Để thanh toán hoặc xóa, bạn phải nhấp chuột hoặc nhấn phím.
+3. Flash hỏi trước khi gửi, mua, xóa, di chuyển hoặc ghi lại điều gì. Nhấn hoặc nói **Allow**. Để thanh toán hoặc xóa, bạn phải nhấp chuột hoặc nhấn phím.
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Flash**
 
 Giọng nói có sẵn trên Mac và Windows. Ở đó, theo mặc định, lời nói được chuyển thành văn bản ngay trên máy tính của bạn. Trong cuộc trò chuyện trực tiếp, giọng nói của bạn được gửi tới AI đó. ChatGPT cũng nghe bạn trực tiếp nếu **Turn speech into text on this computer** đang tắt, như lúc đầu trên Linux. Hãy xem **Settings → Voice** trước khi nói. Nếu micrô đang tắt, hãy mở **Settings → Access**.
 
 > [!IMPORTANT]
-> Chọn **Stop** trên thanh lệnh hoặc khay để kết thúc phiên. Khi có phím tắt toàn cục, nhấn <kbd>Esc</kbd> để dừng, sau đó nhấn lại trong vòng một giây để ẩn thanh. Trên Hyprland, đặt `opensky --stop` cho <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>. **Gemini Live và MiniCPM Live tiếp tục chia sẻ mic và màn hình chính cả lúc im lặng.** MiniCPM xử lý trên máy. **Start listening when Opensky opens** bắt đầu chia sẻ ngay khi mở ứng dụng. Hãy đóng các cửa sổ riêng tư và theo dõi thao tác. **Stop** không hoàn tác những gì đã xảy ra.
+> Chọn **Stop** trên thanh lệnh hoặc khay để kết thúc phiên. Khi có phím tắt toàn cục, nhấn <kbd>Esc</kbd> để dừng, sau đó nhấn lại trong vòng một giây để ẩn thanh. Trên Hyprland, đặt `opensky --stop` cho <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>. **Gemini Live và MiniCPM Live tiếp tục chia sẻ mic và màn hình chính cả lúc im lặng.** MiniCPM xử lý trên máy. **Start listening when Flash opens** bắt đầu chia sẻ ngay khi mở ứng dụng. Hãy đóng các cửa sổ riêng tư và theo dõi thao tác. **Stop** không hoàn tác những gì đã xảy ra.
 
-[Opensky · Security](../../SECURITY.md)
+[Flash · Security](../../SECURITY.md)
 
 ### Dùng tiếng Việt
 
@@ -69,11 +69,11 @@ Mở **Settings → Voice → Language**. Giữ **Automatic** để đổi qua l
 
 [**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
-## Giao diện Opensky
+## Giao diện Flash
 
-| **Ask Opensky** | **Settings** |
+| **Ask Flash** | **Settings** |
 | --- | --- |
-| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| ![Ask Flash](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
 | **Your AI** | **Access** |
 | ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
@@ -81,9 +81,9 @@ Mở **Settings → Voice → Language**. Giữ **Automatic** để đổi qua l
 
 <a id="compare"></a>
 
-## So sánh Opensky và OpenAI Skydive
+## So sánh Flash và OpenAI Skydive
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Flash | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Tải xuống | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Chọn kết nối và mô hình | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -93,9 +93,9 @@ Mở **Settings → Voice → Language**. Giữ **Automatic** để đổi qua l
 
 **Tôi có thể điều khiển bằng giọng nói khi không có mạng không?** Có. **Keep it on this Mac** / **this PC** — Riêng tư và miễn phí sau một lần tải 1.9 GB. [Chạy trên máy cá nhân](#local)
 
-**Tôi có thể yêu cầu Opensky làm gì?** “Chỉ cho tôi nút tắt mic.”
+**Tôi có thể yêu cầu Flash làm gì?** “Chỉ cho tôi nút tắt mic.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Flash vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -143,7 +143,7 @@ npm run opensky -- whisper
 
 Tôi viết về cách ứng dụng quyết định lúc nào cần chụp màn hình, vì sao nhiều mô hình bỏ sót cùng một ô chọn, và những gì tôi học được khi thử âm thanh và video trực tiếp. [Bài viết kỹ thuật](https://saadkamal.github.io/opensky/inside-opensky/)
 
-Skydive vẫn nhìn và nghe trong lúc thao tác. Tôi chưa tìm được API công khai của OpenAI cho phiên điều khiển toàn bộ màn hình nền. Gemini Live vẫn gửi cập nhật nhưng bị giới hạn một khung hình mỗi giây. Opensky kiểm tra lệnh có sẵn trước và chỉ chụp màn hình khi cần.
+Skydive vẫn nhìn và nghe trong lúc thao tác. Tôi chưa tìm được API công khai của OpenAI cho phiên điều khiển toàn bộ màn hình nền. Gemini Live vẫn gửi cập nhật nhưng bị giới hạn một khung hình mỗi giây. Flash kiểm tra lệnh có sẵn trước và chỉ chụp màn hình khi cần.
 
 Trong thử nghiệm, màn hình mô phỏng chuyển từ xanh sang đỏ giữa câu nói. Cả tám lần đều nhận đúng màu đỏ. Trung vị để kết nối Gemini 4 Live và Gemini 3.8 Live lần lượt 0,83 và 3,47 giây. Từ cuối câu nói đến yêu cầu thao tác đầu tiên là 1,31 và 1,16 giây. Dùng giọng tổng hợp và API thật, dừng đồng hồ trước lúc nhấp hoặc gõ.
 
@@ -165,7 +165,7 @@ MiniCPM Live nhận ra màu mới cả sáu lần chạy khi mô hình đã sẵ
 
 ## Chi phí
 
-Opensky miễn phí. Lệnh sẵn có và mô hình cục bộ không mất phí API. ChatGPT dùng hạn mức Codex. Ước tính bằng USD, với 30 lệnh thoại 6 giây mỗi giờ, một thao tác và một phản hồi tiếp theo mỗi lệnh, mở phiên mới sau mỗi ba lệnh. Hai hàng Gemini Live có cùng số lệnh nhưng khác thời lượng chia sẻ.
+Flash miễn phí. Lệnh sẵn có và mô hình cục bộ không mất phí API. ChatGPT dùng hạn mức Codex. Ước tính bằng USD, với 30 lệnh thoại 6 giây mỗi giờ, một thao tác và một phản hồi tiếp theo mỗi lệnh, mở phiên mới sau mỗi ba lệnh. Hai hàng Gemini Live có cùng số lệnh nhưng khác thời lượng chia sẻ.
 
 | API | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -213,6 +213,6 @@ npm start
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/`](../../app/) · [MIT](../../LICENSE)
 
-Opensky là dự án độc lập theo [giấy phép MIT](../../LICENSE), cho phép sử dụng, sửa đổi và tạo bản fork. Không cần tài khoản Opensky hoặc máy chủ riêng. Mô hình và dịch vụ bên thứ ba có điều khoản riêng. [Ghi công kiểm thử](../../demo/README.md#credits).
+Flash là dự án độc lập theo [giấy phép MIT](../../LICENSE), cho phép sử dụng, sửa đổi và tạo bản fork. Không cần tài khoản Flash hoặc máy chủ riêng. Mô hình và dịch vụ bên thứ ba có điều khoản riêng. [Ghi công kiểm thử](../../demo/README.md#credits).
 
 © 2026 Saad Kamal

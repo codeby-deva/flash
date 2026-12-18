@@ -37,7 +37,7 @@ app
     );
     const run = (code) => bar.webContents.executeJavaScript(code);
     const models = await run('sky.invoke("models")');
-    assert(models.length, "Sign in to ChatGPT in Opensky or Codex first");
+    assert(models.length, "Sign in to ChatGPT in Flash or Codex first");
     const { id } = models.find((m) => m.id === "gpt-6.1-terra") || models[0];
     await run(
       `sky.invoke("connect", { connection: "chatgpt", model: ${JSON.stringify(id)} })`,

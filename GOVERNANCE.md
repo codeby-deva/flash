@@ -1,8 +1,8 @@
-# Maintaining Opensky together
+# Maintaining Flash together
 
-Hi, I’m [Saad Kamal](https://github.com/saadkamal). Thank you to everyone who’s helped build Opensky so far. When you narrow down a bug to a single keypress, translate a setup guide or come back after a release to confirm a fix, you make Opensky better for the next person who tries it.
+Hi, I’m [Saad Kamal](https://github.com/saadkamal). Thank you to everyone who’s helped build Flash so far. When you narrow down a bug to a single keypress, translate a setup guide or come back after a release to confirm a fix, you make Flash better for the next person who tries it.
 
-**Next year, I’d love to bring some of you into a core team.** I’ll set up a Discord server where we can get to know each other and work together. Until 31 December 2026, we’re [focusing on fixing bugs](ANNOUNCEMENT.md) so that Opensky is stable first.
+**Next year, I’d love to bring some of you into a core team.** I’ll set up a Discord server where we can get to know each other and work together. Until 31 December 2026, we’re [focusing on fixing bugs](ANNOUNCEMENT.md) so that Flash is stable first.
 
 ## Interested in becoming a maintainer?
 

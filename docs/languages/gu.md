@@ -1,20 +1,20 @@
 [← ભાષાઓ](README.md) · ગુજરાતી · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Flash"></a>
 </p>
 
-# Opensky — OpenAI Skydive નો શ્રેષ્ઠ ઓપન સોર્સ વિકલ્પ
+# Flash — OpenAI Skydive નો શ્રેષ્ઠ ઓપન સોર્સ વિકલ્પ
 
-**Opensky એ macOS, Windows અને Linux માટે મફત AI સહાયક છે.** એપ ખોલવા, અલગ અલગ વિન્ડોમાં ક્લિક કરવા કે લખાણ ટાઇપ કરવા માટે બોલીને અથવા લખીને સૂચના આપો. Codex મારફતે [ChatGPT](#connections) વાપરો અથવા [Gemini Live](#connections) પસંદ કરો. ઇન્ટરનેટ વિના કામ કરવા [Ollama](#local) અને [Whisper](#local) વાપરો.
+**Flash એ macOS, Windows અને Linux માટે મફત AI સહાયક છે.** એપ ખોલવા, અલગ અલગ વિન્ડોમાં ક્લિક કરવા કે લખાણ ટાઇપ કરવા માટે બોલીને અથવા લખીને સૂચના આપો. Codex મારફતે [ChatGPT](#connections) વાપરો અથવા [Gemini Live](#connections) પસંદ કરો. ઇન્ટરનેટ વિના કામ કરવા [Ollama](#local) અને [Whisper](#local) વાપરો.
 
-**[ડાઉનલોડ](#download)** · [બોલીને ખરીદી · 33 s](https://saadkamal.github.io/opensky/#demo) · [ઝડપી શરૂઆત](#quick-start) · [Opensky અને OpenAI Skydive ની સરખામણી](#compare)
+**[ડાઉનલોડ](#download)** · [બોલીને ખરીદી · 33 s](https://saadkamal.github.io/opensky/#demo) · [ઝડપી શરૂઆત](#quick-start) · [Flash અને OpenAI Skydive ની સરખામણી](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="બોલીને ખરીદી · 33 s"></a>
 </p>
 
-**“રિવ્યૂ બતાવશો?”** ગુલાબી કેમેરાના પેજ પર એક જ રિવ્યૂ છે. Opensky ધ્યાન દોરે છે કે આ રિવ્યૂ સફેદ મૉડલનો છે.
+**“રિવ્યૂ બતાવશો?”** ગુલાબી કેમેરાના પેજ પર એક જ રિવ્યૂ છે. Flash ધ્યાન દોરે છે કે આ રિવ્યૂ સફેદ મૉડલનો છે.
 
 [કનેક્શન અને મોડેલ](#connections) · [પોતાના કમ્પ્યુટર પર ચલાવો](#local) · [પ્રતિભાવની ઝડપ](#latency) · [ખર્ચ](#costs) · [સોર્સ કોડ પરથી બનાવો](#build-from-source)
 
@@ -22,15 +22,15 @@
 
 ## ડાઉનલોડ
 
-[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Flash 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-ટ્રેમાંથી અથવા **Settings → More → Updates** માં અપડેટ શોધો. Opensky દિવસમાં એક વાર GitHub પરથી નવી આવૃત્તિ મેળવે છે અને તમે તેને બંધ કરો ત્યારે ઇન્સ્ટોલ કરે છે. `tar.gz` તમે જાતે અપડેટ કરો.
+ટ્રેમાંથી અથવા **Settings → More → Updates** માં અપડેટ શોધો. Flash દિવસમાં એક વાર GitHub પરથી નવી આવૃત્તિ મેળવે છે અને તમે તેને બંધ કરો ત્યારે ઇન્સ્ટોલ કરે છે. `tar.gz` તમે જાતે અપડેટ કરો.
 
 | OS | ડાઉનલોડ | ઇન્સ્ટૉલેશન |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.1 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | DMG ખોલો અને Opensky ને **Applications** ફોલ્ડરમાં ખેંચો. |
-| Windows · x64 · 0.9.1 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | ઇન્સ્ટૉલર ચલાવો. ZIP હોય તો આખું ફોલ્ડર કાઢીને `Opensky.exe` ચલાવો. |
-| Linux · x64 · 0.9.1 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | AppImage ચલાવવા `chmod +x Opensky-0.9.1-linux-x64.AppImage && ./Opensky-0.9.1-linux-x64.AppImage`. **tar.gz** · [ડેસ્કટોપ ટૂલ્સ](../linux.md) ઇન્સ્ટૉલ કરો, આર્કાઇવ ખોલો અને `./opensky` ચલાવો. |
+| macOS · Apple Silicon · 0.9.1 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | DMG ખોલો અને Flash ને **Applications** ફોલ્ડરમાં ખેંચો. |
+| Windows · x64 · 0.9.1 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | ઇન્સ્ટૉલર ચલાવો. ZIP હોય તો આખું ફોલ્ડર કાઢીને `Flash.exe` ચલાવો. |
+| Linux · x64 · 0.9.1 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | AppImage ચલાવવા `chmod +x Flash-0.9.1-linux-x64.AppImage && ./Flash-0.9.1-linux-x64.AppImage`. **tar.gz** · [ડેસ્કટોપ ટૂલ્સ](../linux.md) ઇન્સ્ટૉલ કરો, આર્કાઇવ ખોલો અને `./opensky` ચલાવો. |
 
 Mac અને Windows ડાઉનલોડ ડિજિટલ રીતે સહી કરેલા છે. Apple એ Mac ઍપ અને ડિસ્ક ઇમેજ નોટરાઇઝ કર્યાં છે. Omarchy / Hyprland માં એક જ ડિસ્પ્લે સક્રિય રાખો. X11 માટે `xdotool` વપરાય છે.
 
@@ -50,18 +50,18 @@ Mac અને Windows ડાઉનલોડ ડિજિટલ રીતે સ�
 
 ## ઝડપી શરૂઆત
 
-1. Opensky ખોલો અને સેટઅપ અનુસરો. તે માઇક્રોફોન ચકાસે છે, AI પસંદ કરવામાં મદદ કરે છે અને જરૂરી પરવાનગી માગે છે.
+1. Flash ખોલો અને સેટઅપ અનુસરો. તે માઇક્રોફોન ચકાસે છે, AI પસંદ કરવામાં મદદ કરે છે અને જરૂરી પરવાનગી માગે છે.
 2. ખાતું નથી? **Decide later** પસંદ કરો અને સેટઅપ પૂરું કરો. પછી બારમાં `label નમસ્તે` લખો અને <kbd>Enter</kbd> દબાવો. થોડી વાર લેબલ દેખાશે. [`open downloads`](../commands.md) તમારું ડાઉનલોડ ફોલ્ડર ખોલે છે.
-3. કંઈ મોકલતાં, ખરીદતાં, ડિલીટ કરતાં, ખસેડતાં કે રેકોર્ડ કરતાં પહેલાં Opensky પૂછે છે. **Allow** દબાવો કે બોલો. ચૂકવવા કે ડિલીટ કરવા ક્લિક કરવું અથવા કી દબાવવી પડે.
+3. કંઈ મોકલતાં, ખરીદતાં, ડિલીટ કરતાં, ખસેડતાં કે રેકોર્ડ કરતાં પહેલાં Flash પૂછે છે. **Allow** દબાવો કે બોલો. ચૂકવવા કે ડિલીટ કરવા ક્લિક કરવું અથવા કી દબાવવી પડે.
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Flash**
 
 Mac અને Windows પર અવાજ સામેલ છે. ત્યાં તમારી વાત ડિફૉલ્ટ રૂપે તમારા કમ્પ્યુટર પર જ લખાણમાં ફેરવાય છે. લાઇવ વાતચીતમાં તમારો અવાજ તે AI પાસે જાય છે. **Turn speech into text on this computer** બંધ હોય ત્યારે ChatGPT પણ તમને સીધું સાંભળે છે, Linux પર શરૂઆતમાં તે બંધ હોય છે. બોલતાં પહેલાં **Settings → Voice** જુઓ. માઇક્રોફોન બંધ હોય તો **Settings → Access** ખોલો.
 
 > [!IMPORTANT]
-> બાર અથવા ટ્રેમાં **Stop** સત્ર પૂરું કરે છે. ગ્લોબલ શૉર્ટકટ ચાલે તો <kbd>Esc</kbd> થી કામ રોકો, એક સેકન્ડમાં ફરી દબાવી બાર છુપાવો. Hyprland માં <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> માટે `opensky --stop` ગોઠવી શકો. **Gemini Live અને MiniCPM Live મૌન દરમિયાન પણ માઇક અને મુખ્ય સ્ક્રીન શેર કરે છે.** MiniCPM તમારા કમ્પ્યુટર પર પ્રક્રિયા કરે છે. **Start listening when Opensky opens** સક્રિય હોય તો ખોલતાં જ શેરિંગ શરૂ થાય છે. ખાનગી વિન્ડો બંધ રાખો અને કામ જુઓ. થયેલા ક્લિકને **Stop** પાછું ફેરવતું નથી.
+> બાર અથવા ટ્રેમાં **Stop** સત્ર પૂરું કરે છે. ગ્લોબલ શૉર્ટકટ ચાલે તો <kbd>Esc</kbd> થી કામ રોકો, એક સેકન્ડમાં ફરી દબાવી બાર છુપાવો. Hyprland માં <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> માટે `opensky --stop` ગોઠવી શકો. **Gemini Live અને MiniCPM Live મૌન દરમિયાન પણ માઇક અને મુખ્ય સ્ક્રીન શેર કરે છે.** MiniCPM તમારા કમ્પ્યુટર પર પ્રક્રિયા કરે છે. **Start listening when Flash opens** સક્રિય હોય તો ખોલતાં જ શેરિંગ શરૂ થાય છે. ખાનગી વિન્ડો બંધ રાખો અને કામ જુઓ. થયેલા ક્લિકને **Stop** પાછું ફેરવતું નથી.
 
-[Opensky · Security](../../SECURITY.md)
+[Flash · Security](../../SECURITY.md)
 
 ### ગુજરાતીમાં વાપરો
 
@@ -71,9 +71,9 @@ Mac અને Windows પર અવાજ સામેલ છે. ત્યા�
 
 ## સ્ક્રીનશૉટ
 
-| **Ask Opensky** | **Settings** |
+| **Ask Flash** | **Settings** |
 | --- | --- |
-| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| ![Ask Flash](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
 | **Your AI** | **Access** |
 | ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
@@ -81,9 +81,9 @@ Mac અને Windows પર અવાજ સામેલ છે. ત્યા�
 
 <a id="compare"></a>
 
-## Opensky અને OpenAI Skydive ની સરખામણી
+## Flash અને OpenAI Skydive ની સરખામણી
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Flash | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | ડાઉનલોડ | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | કનેક્શન અને મોડેલ | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -93,9 +93,9 @@ Mac અને Windows પર અવાજ સામેલ છે. ત્યા�
 
 **શું ઇન્ટરનેટ વિના બોલીને કામ કરી શકું?** હા. **Keep it on this Mac** / **this PC** — એક વાર 1.9 GB ડાઉનલોડ પછી ખાનગી અને મફત. [પોતાના કમ્પ્યુટર પર ચલાવો](#local)
 
-**હું Opensky ને શું કહી શકું?** “માઇક બંધ કરવાનું બટન બતાવ.”
+**હું Flash ને શું કહી શકું?** “માઇક બંધ કરવાનું બટન બતાવ.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Flash vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -143,7 +143,7 @@ npm run opensky -- whisper
 
 ઍપ ક્યારે સ્ક્રીનશૉટ લે છે, કેટલાક મોડેલ એક જ ચેકબૉક્સ ચૂકી ગયા તેનું કારણ અને લાઇવ ઑડિયો-વીડિયોમાં શું જાણવા મળ્યું તે મેં લખ્યું છે. [ટેકનિકલ લેખ](https://saadkamal.github.io/opensky/inside-opensky/)
 
-Skydive કામ કરતી વખતે જુએ અને સાંભળે છે. પૂર્ણ ડેસ્કટોપ સત્ર માટે OpenAI ની જાહેર API મને મળી નથી. Gemini Live ક્રિયા દરમિયાન અપડેટ મોકલે છે, પરંતુ વીડિયો એક સેકન્ડે એક ફ્રેમ સુધી છે. Opensky પહેલાં બિલ્ટ-ઇન આદેશ ચકાસે છે અને જરૂર હોય ત્યારે જ સ્ક્રીન કૅપ્ચર કરે છે.
+Skydive કામ કરતી વખતે જુએ અને સાંભળે છે. પૂર્ણ ડેસ્કટોપ સત્ર માટે OpenAI ની જાહેર API મને મળી નથી. Gemini Live ક્રિયા દરમિયાન અપડેટ મોકલે છે, પરંતુ વીડિયો એક સેકન્ડે એક ફ્રેમ સુધી છે. Flash પહેલાં બિલ્ટ-ઇન આદેશ ચકાસે છે અને જરૂર હોય ત્યારે જ સ્ક્રીન કૅપ્ચર કરે છે.
 
 બોલતાં નકલી ડેસ્કટોપ વાદળીમાંથી લાલ કર્યો. આઠેય વખત લાલ જવાબ મળ્યો. Gemini 4 Live અને Gemini 3.8 Live ની કનેક્શન મધ્યક 0.83 અને 3.47 સેકન્ડ, બોલવાનું પૂરું થાય ત્યાંથી ક્રિયાની વિનંતી સુધી 1.31 અને 1.16 સેકન્ડ. કૃત્રિમ અવાજ અને સાચી API હતી, સમય ક્લિક કે ટાઇપ પહેલાં અટકાવેલો.
 
@@ -165,7 +165,7 @@ MiniCPM Live એ તૈયાર મોડેલ સાથે છ પ્રય�
 
 ## ખર્ચ
 
-Opensky મફત છે. બિલ્ટ-ઇન આદેશ અને સ્થાનિક મોડેલને API ફી નથી. ChatGPT Codex નો ક્વોટા વાપરે છે. USD અંદાજમાં દર કલાકે 6 સેકન્ડના 30 આદેશ, દરેકની એક ક્રિયા અને પછીનો જવાબ તથા દરેક ત્રણ પછી નવું સત્ર છે. Gemini Live માટે આદેશ સમાન છે, શેરિંગનો સમય જુદો છે.
+Flash મફત છે. બિલ્ટ-ઇન આદેશ અને સ્થાનિક મોડેલને API ફી નથી. ChatGPT Codex નો ક્વોટા વાપરે છે. USD અંદાજમાં દર કલાકે 6 સેકન્ડના 30 આદેશ, દરેકની એક ક્રિયા અને પછીનો જવાબ તથા દરેક ત્રણ પછી નવું સત્ર છે. Gemini Live માટે આદેશ સમાન છે, શેરિંગનો સમય જુદો છે.
 
 | API | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -213,6 +213,6 @@ npm start
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/`](../../app/) · [MIT](../../LICENSE)
 
-Opensky સ્વતંત્ર પ્રોજેક્ટ છે. [MIT લાઇસન્સ](../../LICENSE) હેઠળ વાપરો, બદલો કે ફોર્ક કરો. Opensky ખાતું કે ખાનગી સર્વર જરૂરી નથી. બહારની સેવા અને મોડેલને પોતાની શરતો છે. [પરીક્ષણના યોગદાનકર્તા](../../demo/README.md#credits).
+Flash સ્વતંત્ર પ્રોજેક્ટ છે. [MIT લાઇસન્સ](../../LICENSE) હેઠળ વાપરો, બદલો કે ફોર્ક કરો. Flash ખાતું કે ખાનગી સર્વર જરૂરી નથી. બહારની સેવા અને મોડેલને પોતાની શરતો છે. [પરીક્ષણના યોગદાનકર્તા](../../demo/README.md#credits).
 
 © 2026 Saad Kamal

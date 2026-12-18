@@ -39,13 +39,21 @@ Flash has no Dock icon. To quit it, click its icon in the menu bar and choose **
 
 A Claude or SuperGrok subscription can't be used here, because their terms don't allow third-party apps. Use an API key for those services instead.
 
+### Shortcut and moving the bar
+
+Settings → Shortcut and name → Change, then press the keys. A shortcut can be a modifier key with another key (⌃Space, ⌥⌘K), or modifier keys tapped on their own: fn, ⌃, ⌥, ⌘, or several together such as ⌃⌥. A tap means pressing and letting go within a second with no other key in between, so ⌘C never opens Flash. Taps in other apps are only seen once Accessibility is allowed.
+
+If you choose fn, set System Settings → Keyboard → "Press 🌐 key to" to "Do Nothing", or macOS will also open its own emoji or dictation panel.
+
+Drag the bar by its icon to move it. It stays there until Flash quits.
+
 ### Name
 
 Settings → Shortcut and name lets you give Flash a name, such as "Jarvis". Start a request with it ("Jarvis, open Safari") and the name is left out of the request. The AI is also told what you call it.
 
 ### Voice
 
-Press the microphone in the bar, or turn on "Start listening when Flash opens". Your Mac turns speech into text by itself (Apple's on-device speech recognition). Flash refuses a language that has no on-device model, so the sound is never sent to Apple or anyone else, and it's never saved.
+Press the microphone in the bar, or turn on "Start listening when Flash opens". Flash records the microphone itself (AVAudioEngine), not in a web page, so it keeps listening while the bar is hidden. Your Mac turns speech into text by itself (Apple's on-device speech recognition). Flash refuses a language that has no on-device model, so the sound is never sent to Apple or anyone else, and it's never saved.
 
 macOS asks twice: once for the microphone, then once for speech recognition. If a language is missing, turn on Dictation in System Settings → Keyboard and let it download. In Settings → Voice → Language, "Automatic" follows your Mac's language; English and Spanish can also be chosen.
 
@@ -67,12 +75,14 @@ cd src-tauri/core && cargo test
 | `core/src/options.rs` | Settings validation | `options.js` |
 | `core/src/presets.rs` | Services on the "API key" screen | `providers.js` |
 | `core/src/chatgpt.rs` | ChatGPT model list, sign-in check, unpacking Codex | `codex.js`, `connector.js` |
-| `core/src/speech.rs` | Where a spoken request starts and ends | `speech.js` |
+| `core/src/speech.rs` | Where a spoken request starts and ends, resampling to 16 kHz | `speech.js` |
+| `core/src/taps.rs` | Shortcuts made only of modifier keys | new |
 | `core/src/agent.rs` | Instructions, messages, replies, the `desktop` tool | `openai.js`, `chat-completions.js`, `conversation.js` |
 | `src/engine.rs` | The ask → check → act loop, stop and takeover | `main.js` (execute) |
 | `src/engine/chatgpt.rs` | Requests through ChatGPT | `codex.js` |
 | `src/codex.rs` | Installing and running Codex | `connector.js`, `codex.js` |
-| `src/voice.rs`, `src/voice/apple.rs` | Microphone permission, speech to text | `speech.js`, `whisper.js`, `permissions.js` |
+| `src/voice.rs`, `src/voice/apple.rs` | Microphone permission, recording, speech to text | `speech.js`, `whisper.js`, `permissions.js` |
+| `src/modifiers.rs` | Watching for modifier-key taps | new |
 | `src/review_window.rs` | The approval window | `controls/review-preload.js` |
 | `src/platform/mac.rs` | Mouse, keyboard, scroll, front app, permissions | `native.js` |
 | `src/capture.rs` | Screenshots | renderer capture in `main.js` |
@@ -90,7 +100,7 @@ cd src-tauri/core && cargo test
   - At start, Flash removes `*_API_KEY` variables from its own environment, so apps it opens don't inherit them.
   - A key for your own server only works with the address it was saved for.
 - **No shell.** Apps and folders open through `/usr/bin/open` with fixed names. Screen text and model replies never reach a command line.
-- **Only the bar can use the microphone.** Every other window is refused. The bar only gets it while voice is on.
+- **No page can use the microphone or camera.** Voice records in Rust; every window refuses a page's request.
 
 ## Not ported yet
 
@@ -104,7 +114,7 @@ These show a "not in the Rust build yet" message or are hidden:
 - Windows and Linux.
 - Your settings and keys from the Electron build aren't copied over. Set Flash up again once.
 
-Flash also answers to "Flash, …" as well as "Open Sky, …".
+Flash answers to "Flash, …" at the start of a request, and to the name you give it in Settings.
 
 ## Checks run
 
@@ -112,8 +122,9 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 44 passed.
+- `cargo test` in `core`: 53 passed.
 - Prettier on the changed pages and bridges: clean.
+- The Linux build, run in a virtual display: the setup screen, the bar and its icon, and dragging the bar. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
 
 Not run yet: real input, screen capture, the Keychain, ChatGPT sign-in, voice and a live AI request. These need a Mac.
 

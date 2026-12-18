@@ -10,6 +10,7 @@
 mod capture;
 mod codex;
 mod engine;
+mod modifiers;
 mod platform;
 mod review_window;
 mod store;
@@ -41,8 +42,8 @@ const SETUP_STEPS: [&str; 10] = [
 
 /// What each window may send and ask for. Mirrors the allowlists in Electron's
 /// `preload.js` and `setup-preload.js`; anything else is refused in Rust.
-const BAR_SEND: [&str; 8] = [
-    "resize", "stop", "hide", "result", "audio", "command", "next", "warm",
+const BAR_SEND: [&str; 7] = [
+    "resize", "stop", "hide", "result", "command", "next", "warm",
 ];
 const BAR_INVOKE: [&str; 12] = [
     "voice",
@@ -86,6 +87,14 @@ struct Escape {
 #[derive(Default)]
 struct SetupState {
     start: Mutex<Option<String>>,
+}
+
+/// No page records the microphone or camera: voice records in Rust.
+pub(crate) fn no_media<R: tauri::Runtime>(
+    _: tauri::Webview<R>,
+    _: tauri::webview::PermissionKind,
+) -> tauri::webview::PermissionResponse {
+    tauri::webview::PermissionResponse::Deny
 }
 
 fn bridge(role: &str) -> String {
@@ -217,21 +226,24 @@ pub(crate) fn bar_focused(app: &AppHandle) -> bool {
         .unwrap_or(false)
 }
 
-/// The primary display's work area in logical points: (x, y, width, height).
+/// A display's work area in logical points: (x, y, width, height).
+fn area_of(m: &tauri::Monitor) -> (f64, f64, f64, f64) {
+    let scale = m.scale_factor();
+    let area = m.work_area();
+    (
+        area.position.x as f64 / scale,
+        area.position.y as f64 / scale,
+        area.size.width as f64 / scale,
+        area.size.height as f64 / scale,
+    )
+}
+
+/// The work area of the display the bar is on, or else the main display.
 fn work_area(app: &AppHandle) -> (f64, f64, f64, f64) {
-    app.primary_monitor()
-        .ok()
-        .flatten()
-        .map(|m| {
-            let scale = m.scale_factor();
-            let area = m.work_area();
-            (
-                area.position.x as f64 / scale,
-                area.position.y as f64 / scale,
-                area.size.width as f64 / scale,
-                area.size.height as f64 / scale,
-            )
-        })
+    app.get_webview_window("bar")
+        .and_then(|bar| bar.current_monitor().ok().flatten())
+        .or_else(|| app.primary_monitor().ok().flatten())
+        .map(|m| area_of(&m))
         .unwrap_or((0.0, 25.0, 1440.0, 875.0))
 }
 
@@ -240,13 +252,40 @@ pub(crate) fn work_area_height(app: &AppHandle) -> (f64, f64) {
     (y, h)
 }
 
+/// Where Flash last put the bar, and the top center it hangs from.
+#[derive(Default)]
+struct BarPlace {
+    last: Mutex<Option<(f64, f64, f64)>>,
+    anchor: Mutex<Option<(f64, f64)>>,
+}
+
+/// The bar's top center. It starts at the top of the screen; once the bar
+/// has been dragged, it stays where it was put.
+fn bar_anchor(app: &AppHandle) -> (f64, f64) {
+    let place = app.state::<BarPlace>();
+    let last = *place.last.lock().unwrap();
+    if let (Some(bar), Some((x, y, width))) = (app.get_webview_window("bar"), last) {
+        if let (Ok(at), Ok(scale)) = (bar.outer_position(), bar.scale_factor()) {
+            let (now_x, now_y) = (at.x as f64 / scale, at.y as f64 / scale);
+            if (now_x - x).abs() > 1.0 || (now_y - y).abs() > 1.0 {
+                *place.anchor.lock().unwrap() = Some((now_x + width / 2.0, now_y));
+            }
+        }
+    }
+    let anchor = *place.anchor.lock().unwrap();
+    anchor.unwrap_or_else(|| {
+        let (x, y, w, _) = work_area(app);
+        (x + w / 2.0, y + 7.0)
+    })
+}
+
 /// Where a question drops down from the bar, so it looks like part of it.
 pub(crate) fn below_bar(app: &AppHandle, width: f64) -> (f64, f64) {
-    let (x, y, w, _) = work_area(app);
-    let center = x + w / 2.0;
+    let (x, y, w, h) = work_area(app);
+    let (center, top) = bar_anchor(app);
     (
         (center - width / 2.0).clamp(x, x + w - width).round(),
-        (y + 7.0).round(),
+        top.clamp(y, y + h).round(),
     )
 }
 
@@ -254,15 +293,16 @@ fn place_bar(app: &AppHandle, width: f64, height: f64) {
     let Some(bar) = app.get_webview_window("bar") else {
         return;
     };
+    let (center, top) = bar_anchor(app);
     let (x, y, w, h) = work_area(app);
-    // Keep the bar's top center as its anchor.
     let width = width.clamp(120.0, w);
     let height = height.clamp(30.0, h - 14.0);
+    // Grow from the top center, but stay on the screen.
+    let left = (center - width / 2.0).clamp(x, x + w - width).round();
+    let top = top.clamp(y, y + h - height).round();
     let _ = bar.set_size(tauri::LogicalSize::new(width, height));
-    let _ = bar.set_position(tauri::LogicalPosition::new(
-        (x + (w - width) / 2.0).round(),
-        y + 7.0,
-    ));
+    let _ = bar.set_position(tauri::LogicalPosition::new(left, top));
+    *app.state::<BarPlace>().last.lock().unwrap() = Some((left, top, width));
 }
 
 fn build_windows(app: &AppHandle) -> tauri::Result<()> {
@@ -278,15 +318,7 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .skip_taskbar(true)
         .visible(false)
         .initialization_script(bridge("bar"))
-        .on_permission_request(|webview, kind| {
-            use tauri::webview::{PermissionKind, PermissionResponse};
-            if matches!(kind, PermissionKind::Microphone) && voice::may_record(webview.app_handle())
-            {
-                PermissionResponse::Allow
-            } else {
-                PermissionResponse::Deny
-            }
-        })
+        .on_permission_request(no_media)
         .build()?;
     place_bar(app, BAR.0, BAR.1);
     let (x, y, w, h) = app
@@ -318,8 +350,13 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .content_protected(true)
         .visible(false)
         .initialization_script(bridge("overlay"))
+        .on_permission_request(no_media)
         .build()?;
+    // Linux can't do this before the window is first shown.
+    #[cfg(target_os = "macos")]
     overlay.set_ignore_cursor_events(true)?;
+    #[cfg(not(target_os = "macos"))]
+    let _ = overlay;
     Ok(())
 }
 
@@ -465,6 +502,7 @@ pub(crate) fn open_setup(app: &AppHandle, step: Option<&str>) {
         .maximizable(false)
         .shadow(true)
         .initialization_script(bridge("setup"))
+        .on_permission_request(no_media)
         .build();
     if let Ok(win) = built {
         let _ = win.set_zoom(scale);
@@ -579,6 +617,7 @@ fn shortcut_keys(shortcut: &str) -> Vec<String> {
             "Alt" | "Option" => "⌥".to_string(),
             "Shift" => "⇧".to_string(),
             "Command" | "CommandOrControl" | "Super" => "⌘".to_string(),
+            "Fn" => "fn".to_string(),
             other => other.to_string(),
         })
         .collect()
@@ -651,6 +690,11 @@ fn settings(app: &AppHandle) -> Value {
 }
 
 fn register_shortcut(app: &AppHandle, shortcut: &str) -> Result<(), String> {
+    if let Some(mask) = flash_core::taps::parse(shortcut) {
+        modifiers::set_target(app, mask);
+        return Ok(());
+    }
+    modifiers::set_target(app, 0);
     app.global_shortcut()
         .on_shortcut(shortcut, |app, _, event| {
             if event.state == ShortcutState::Pressed {
@@ -660,8 +704,29 @@ fn register_shortcut(app: &AppHandle, shortcut: &str) -> Result<(), String> {
         .map_err(|_| "taken".to_string())
 }
 
+fn unregister_shortcut(app: &AppHandle, shortcut: &str) {
+    if flash_core::taps::parse(shortcut).is_some() {
+        modifiers::set_target(app, 0);
+    } else {
+        let _ = app.global_shortcut().unregister(shortcut);
+    }
+}
+
+fn shortcut_registered(app: &AppHandle, shortcut: &str) -> bool {
+    match flash_core::taps::parse(shortcut) {
+        Some(mask) => modifiers::target(app) == mask,
+        None => app.global_shortcut().is_registered(shortcut),
+    }
+}
+
+/// Modifier keys were tapped while Settings waits for a new shortcut.
+pub(crate) fn tapped_while_recording(app: &AppHandle, keys: u8) {
+    shortcut_action(app, "change", Some(&flash_core::taps::name(keys)));
+    ui(app, "open", json!("shortcut"));
+}
+
 /// The shortcut opens Flash, and hides it again when it's already in front.
-fn toggle(app: &AppHandle) {
+pub(crate) fn toggle(app: &AppHandle) {
     let shown = app
         .get_webview_window("bar")
         .is_some_and(|bar| bar.is_visible().unwrap_or(false));
@@ -679,9 +744,13 @@ fn current_shortcut(app: &AppHandle) -> String {
     })
 }
 
-/// A shortcut needs Control, Option or Command, plus one other key. Shift
-/// alone would steal ordinary typing.
+/// A shortcut needs Control, Option or Command, plus one other key, or only
+/// modifier keys tapped on their own (fn counts). Shift alone would steal
+/// ordinary typing.
 fn suitable(value: &str) -> bool {
+    if flash_core::taps::parse(value).is_some() {
+        return true;
+    }
     let parts: Vec<&str> = value.split('+').collect();
     let Some((key, held)) = parts.split_last() else {
         return false;
@@ -699,16 +768,16 @@ fn suitable(value: &str) -> bool {
 /// Port of `hotkey.js`: pause while new keys are pressed, so the old ones
 /// don't hide the window, and keep the old keys if the new ones fail.
 fn shortcut_action(app: &AppHandle, action: &str, value: Option<&str>) -> Value {
-    let shortcuts = app.global_shortcut();
     let current = current_shortcut(app);
     let resume = || {
-        if !shortcuts.is_registered(current.as_str()) {
+        if !shortcut_registered(app, &current) {
             let _ = register_shortcut(app, &current);
         }
     };
+    modifiers::recording(app, action == "record");
     match action {
         "record" => {
-            let _ = shortcuts.unregister(current.as_str());
+            unregister_shortcut(app, &current);
             Value::Null
         }
         "cancel" => {
@@ -720,7 +789,7 @@ fn shortcut_action(app: &AppHandle, action: &str, value: Option<&str>) -> Value 
                 resume();
                 return json!({ "error": "unsuitable", "keys": shortcut_keys(value.unwrap_or("")) });
             };
-            let _ = shortcuts.unregister(current.as_str());
+            unregister_shortcut(app, &current);
             if register_shortcut(app, value).is_err() {
                 resume();
                 return json!({ "error": "taken", "keys": shortcut_keys(value) });
@@ -728,7 +797,7 @@ fn shortcut_action(app: &AppHandle, action: &str, value: Option<&str>) -> Value 
             let mut next = config(app);
             next.insert("shortcut".into(), json!(value));
             if write_store(app, next).is_err() {
-                let _ = shortcuts.unregister(value);
+                unregister_shortcut(app, value);
                 resume();
                 return json!({ "error": "taken", "keys": shortcut_keys(value) });
             }
@@ -1099,16 +1168,6 @@ fn bar_send(app: &AppHandle, name: &str, args: &[Value]) {
             }
         }
         "stop" => engine.stop(""),
-        "audio" => {
-            let block: Option<Vec<u8>> = arg(args, 0).as_array().and_then(|a| {
-                a.iter()
-                    .map(|b| b.as_u64().and_then(|b| u8::try_from(b).ok()))
-                    .collect()
-            });
-            if let Some(block) = block {
-                voice::audio(app, block);
-            }
-        }
         "hide" => {
             engine.stop("");
             hide_bar(app);
@@ -1272,6 +1331,8 @@ pub fn run() {
         })
         .manage(SetupState::default())
         .manage(voice::Voice::default())
+        .manage(modifiers::Modifiers::default())
+        .manage(BarPlace::default())
         .manage(review_window::Reviews::default())
         .setup(move |app| {
             #[cfg(target_os = "macos")]
@@ -1286,6 +1347,7 @@ pub fn run() {
             if register_shortcut(&handle, &shortcut).is_err() && shortcut != DEFAULT_SHORTCUT {
                 let _ = register_shortcut(&handle, DEFAULT_SHORTCUT);
             }
+            modifiers::watch(&handle);
             // A login launch waits in the menu bar.
             if !std::env::args().any(|a| a == LOGIN_FLAG) {
                 open(&handle);

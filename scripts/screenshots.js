@@ -1,4 +1,4 @@
-// Render only the isolated Opensky windows. Never capture the user's desktop.
+// Render only the isolated Flash windows. Never capture the user's desktop.
 const { app, BrowserWindow, shell, systemPreferences } = require("electron");
 const fs = require("node:fs");
 const os = require("node:os");

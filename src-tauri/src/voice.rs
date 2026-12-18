@@ -1,6 +1,7 @@
-//! Voice: the bar records the microphone in its web view and sends 20 ms
-//! blocks here. On a Mac they are turned into text by the Mac itself, on
-//! this Mac only. Nothing is recorded to disk, and no sound is sent anywhere.
+//! Voice: Flash records the microphone itself, not in a web page, so it
+//! keeps listening while the bar is hidden. On a Mac the sound is turned into
+//! text by the Mac itself, on this Mac only. Nothing is recorded to disk, and
+//! no sound is sent anywhere.
 
 #[cfg(target_os = "macos")]
 mod apple;
@@ -19,14 +20,15 @@ pub enum Heard {
     /// Everything that was said. Empty when it was only noise.
     Final(String),
     Failed(String),
+    /// How loud it is right now, from 0 to 1.
+    Level(f64),
 }
 
 pub enum Command {
-    Audio(Vec<u8>),
-    /// Forget what is being said, for example while a request runs.
-    Pause,
+    /// Sound from the microphone, at its own rate.
+    Samples(Vec<f32>),
+    Stop,
 }
-
 #[derive(Clone, Copy, PartialEq)]
 pub enum Permission {
     Ready,
@@ -63,6 +65,13 @@ struct Session {
     id: u64,
     trial: bool,
     commands: Sender<Command>,
+}
+
+impl Drop for Session {
+    /// Releases the microphone.
+    fn drop(&mut self) {
+        let _ = self.commands.send(Command::Stop);
+    }
 }
 
 fn voice(app: &AppHandle) -> &Voice {
@@ -224,23 +233,8 @@ pub async fn start(app: &AppHandle, automatic: bool) -> Result<Value, String> {
         trial,
         commands,
     });
-    Ok(json!({ "capture": false, "rate": flash_core::speech::RATE }))
-}
-
-/// One 20 ms block from the bar.
-pub fn audio(app: &AppHandle, block: Vec<u8>) {
-    let session = voice(app).session.lock().unwrap();
-    let Some(session) = session.as_ref() else {
-        return;
-    };
-    // Nothing said while a request runs is a new request.
-    let busy = !session.trial && crate::engine::engine(app).busy.load(Ordering::SeqCst);
-    let command = if busy {
-        Command::Pause
-    } else {
-        Command::Audio(block)
-    };
-    let _ = session.commands.send(command);
+    // The page doesn't record: Flash already is.
+    Ok(json!({ "capture": false, "native": true }))
 }
 
 /// Stop listening. Words still on their way are dropped.
@@ -275,16 +269,20 @@ fn on_heard(app: &AppHandle, id: u64, trial: bool, words: Heard) {
             Heard::Failed(reason) => {
                 crate::setup_send(app, "heard", json!({ "failed": true, "reason": reason }));
             }
-            Heard::Partial(_) => {}
+            Heard::Partial(_) | Heard::Level(_) => {}
         }
         return;
     }
     let engine = crate::engine::engine(app);
+    // While a request runs, nothing said is a new one.
+    let busy = engine.busy.load(Ordering::SeqCst);
     match words {
+        Heard::Level(level) => crate::ui(app, "level", json!(if busy { 0.0 } else { level })),
+        Heard::Partial(_) if busy => {}
         Heard::Partial(text) => crate::ui(app, "partial", json!(text)),
         Heard::Final(text) => {
             let text = flash_core::speech::tidy(&text);
-            if engine.busy.load(Ordering::SeqCst) {
+            if busy {
                 return;
             }
             if text.is_empty() {
@@ -303,10 +301,4 @@ fn on_heard(app: &AppHandle, id: u64, trial: bool, words: Heard) {
             engine.end("note", json!(format!("Voice: {reason}")));
         }
     }
-}
-
-/// Only the bar may use the microphone, and only while voice is on.
-pub fn may_record(app: &AppHandle) -> bool {
-    voice(app).trial.load(Ordering::SeqCst)
-        || crate::with_store(app, |s| s.flag("voice")) != Some(false)
 }

@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { Pointer, Unseen } = require("../app/pointer");
 
-// One real pointer, moved by Opensky and by a hand. No desktop.
+// One real pointer, moved by Flash and by a hand. No desktop.
 function desk({ hand = () => {}, pressing = () => false } = {}) {
   const state = { at: { x: 10, y: 20 }, log: [], waits: 0 };
   const driver = {

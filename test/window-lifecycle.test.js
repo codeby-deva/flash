@@ -18,7 +18,7 @@ test("showing a window over full-screen apps keeps the Dock icon", () => {
   assert.deepEqual(calls, [
     [true, { visibleOnFullScreen: true, skipTransformProcessType: true }],
   ]);
-  // Without that option, macOS turns Opensky into an app without a Dock icon
+  // Without that option, macOS turns Flash into an app without a Dock icon
   // each time a window is made. So nothing may call it directly.
   const folder = path.join(__dirname, "../app");
   const direct = fs
@@ -216,13 +216,13 @@ test("what the app says before the bar can listen arrives once it can", () => {
   page.send = (...args) => got.push(args);
   const send = mail(page);
   // The bar can be painted, and shown, before its scripts run.
-  send("ui", "offer", { title: "Opensky asks less now" });
+  send("ui", "offer", { title: "Flash asks less now" });
   send("ui", "opened");
   assert.deepEqual(got, []);
   page.emit("did-finish-load");
   send("ui", "busy", true);
   assert.deepEqual(got, [
-    ["ui", "offer", { title: "Opensky asks less now" }],
+    ["ui", "offer", { title: "Flash asks less now" }],
     ["ui", "opened"],
     ["ui", "busy", true],
   ]);

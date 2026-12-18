@@ -177,10 +177,10 @@ const pages = {
       ),
       prefs.platform !== "linux" &&
         row(
-          tr("Show Opensky in"),
+          tr("Show Flash in"),
           "",
           segments(
-            tr("Show Opensky in"),
+            tr("Show Flash in"),
             [
               ["bar", tr(places[0])],
               ["dock", tr(places[1])],
@@ -339,7 +339,7 @@ const pages = {
       section("language", tr("Language"), languageName(prefs.language)),
       prefs.voice &&
         toggles(
-          tr("Start listening when Opensky opens"),
+          tr("Start listening when Flash opens"),
           prefs.hears === "ai" &&
             tr(
               "Your voice and screen go to {service} until you stop. This can cost money.",
@@ -421,7 +421,7 @@ const pages = {
           {
             value: "never",
             title: tr("Never"),
-            detail: tr("Opensky acts without checking with you."),
+            detail: tr("Flash acts without checking with you."),
           },
         ],
         prefs.reviewMode,
@@ -461,13 +461,13 @@ const pages = {
       return [
         tip(
           tr(
-            "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Opensky.",
+            "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Flash.",
           ),
         ),
       ];
     return [
       caps(prefs.shortcutKeys),
-      tip(tr("Opens and hides Opensky from any app.")),
+      tip(tr("Opens and hides Flash from any app.")),
       two(btn("sec", tr("Change"), () => recordShortcut())),
       ...nameField(),
     ];
@@ -482,9 +482,9 @@ const pages = {
       section(
         "instructions",
         tr("Instructions"),
-        tr("How Opensky should work with you"),
+        tr("How Flash should work with you"),
       ),
-      // Elsewhere Opensky has its own pointer, so there is nothing to pause.
+      // Elsewhere Flash has its own pointer, so there is nothing to pause.
       prefs.platform === "linux" &&
         row(
           tr("Pause when I move the mouse"),
@@ -574,7 +574,7 @@ const pages = {
   },
   updates() {
     return [
-      row("Opensky " + prefs.version, prefs.updateProgress, ""),
+      row("Flash " + prefs.version, prefs.updateProgress, ""),
       prefs.packaged &&
         toggles(
           tr(prefs.updatesItself ? "Update automatically" : "Check every day"),
@@ -721,7 +721,7 @@ async function recordShortcut() {
     tip(
       tr(
         prefs.platform === "darwin"
-          ? "Use Control, Option or Command with another key."
+          ? "Tap fn, Control, Option or Command on its own, or hold one and press another key."
           : "Use Ctrl or Alt with another key.",
       ),
     ),

@@ -53,6 +53,78 @@ pub fn samples(block: &[u8]) -> Vec<f32> {
         .collect()
 }
 
+/// How loud a block is, from 0 to 1, for the wave in the bar. Speech sits
+/// between about -50 and -15 dB. Same scale as `loudness` in `app/wave.js`.
+pub fn level(block: &[u8]) -> f64 {
+    let samples = block.len() / 2;
+    if samples == 0 {
+        return 0.0;
+    }
+    let power: f64 = block
+        .chunks_exact(2)
+        .map(|s| f64::from(i16::from_le_bytes([s[0], s[1]])).powi(2))
+        .sum();
+    let db = 10.0 * (power / samples as f64 / 2f64.powi(30) + 1e-9).log10();
+    ((db + 52.0) / 36.0).clamp(0.0, 1.0)
+}
+
+/// Turns the microphone's own rate (often 44.1 or 48 kHz) into 16 kHz
+/// blocks. Lower rates are stretched to fit.
+pub struct Resampler {
+    /// Input samples per output sample.
+    ratio: f64,
+    position: f64,
+    sum: f32,
+    count: u32,
+    last: f32,
+    block: Vec<u8>,
+}
+
+impl Resampler {
+    /// None for a rate that can't be real.
+    pub fn new(rate: f64) -> Option<Self> {
+        if !(1000.0..=768_000.0).contains(&rate) {
+            return None;
+        }
+        Some(Resampler {
+            ratio: rate / f64::from(RATE),
+            position: 0.0,
+            sum: 0.0,
+            count: 0,
+            last: 0.0,
+            block: Vec::with_capacity(BLOCK),
+        })
+    }
+
+    /// Adds samples between -1 and 1 and returns every block now complete.
+    pub fn push(&mut self, input: &[f32]) -> Vec<Vec<u8>> {
+        let mut blocks = Vec::new();
+        for &sample in input {
+            let sample = if sample.is_finite() { sample } else { 0.0 };
+            self.sum += sample;
+            self.count += 1;
+            self.position += 1.0;
+            while self.position >= self.ratio {
+                self.position -= self.ratio;
+                if self.count > 0 {
+                    self.last = self.sum / self.count as f32;
+                    self.sum = 0.0;
+                    self.count = 0;
+                }
+                let value = (self.last.clamp(-1.0, 1.0) * 32767.0) as i16;
+                self.block.extend_from_slice(&value.to_le_bytes());
+                if self.block.len() == BLOCK {
+                    blocks.push(std::mem::replace(
+                        &mut self.block,
+                        Vec::with_capacity(BLOCK),
+                    ));
+                }
+            }
+        }
+        blocks
+    }
+}
+
 #[derive(Default)]
 pub struct Detector {
     before: VecDeque<Vec<u8>>,
@@ -157,6 +229,41 @@ mod tests {
         assert_eq!(s.len(), BLOCK / 2);
         assert!((s[0] - 0.5).abs() < 1e-6);
         assert!((s[1] + 0.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn level_matches_the_wave_scale() {
+        assert_eq!(level(&block(0)), 0.0);
+        assert_eq!(level(&[]), 0.0);
+        assert!(level(&block(3000)) > 0.5);
+        assert_eq!(level(&block(32767)), 1.0);
+    }
+
+    #[test]
+    fn resampling_keeps_twenty_millisecond_blocks() {
+        // One second of a 440 Hz tone at 48 kHz, sent in uneven pieces.
+        let tone: Vec<f32> = (0..48000)
+            .map(|i| (i as f32 * 440.0 * std::f32::consts::TAU / 48000.0).sin() * 0.5)
+            .collect();
+        let mut r = Resampler::new(48000.0).unwrap();
+        let mut blocks = Vec::new();
+        for piece in tone.chunks(1023) {
+            blocks.extend(r.push(piece));
+        }
+        assert_eq!(blocks.len(), 50);
+        assert!(blocks.iter().all(|b| b.len() == BLOCK));
+        assert!(blocks.iter().all(|b| is_loud(b)));
+    }
+
+    #[test]
+    fn resampling_handles_odd_and_low_rates() {
+        let mut r = Resampler::new(44100.0).unwrap();
+        let blocks = r.push(&vec![0.25; 44100]);
+        assert!((49..=50).contains(&blocks.len()));
+        let mut r = Resampler::new(8000.0).unwrap();
+        assert_eq!(r.push(&vec![0.25; 8000]).len(), 50);
+        assert!(Resampler::new(0.0).is_none());
+        assert!(Resampler::new(f64::NAN).is_none());
     }
 
     #[test]

@@ -97,7 +97,7 @@
   /* Centered with margins, so arriving can still scale it. */
   margin: -13.5px 0 0 -13.5px;
 }
-/* Opensky's own pointer. It points up and to the left, like the one people
+/* Flash's own pointer. It points up and to the left, like the one people
    know. The margins put its tip on the exact coordinate. */
 .pointer {
   animation: arrive var(--motion-quick) var(--ease-out);

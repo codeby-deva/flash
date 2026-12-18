@@ -20,7 +20,7 @@ const builds =
   platform === "win32"
     ? {
         "whisper-server.exe": ["-DGGML_AVX2=ON"],
-        // Some Celeron and Pentium PCs have no AVX. Opensky switches to this
+        // Some Celeron and Pentium PCs have no AVX. Flash switches to this
         // copy if the first one stops on an unsupported instruction.
         "whisper-server-compat.exe": [
           "-DGGML_AVX=OFF",

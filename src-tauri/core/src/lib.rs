@@ -12,3 +12,4 @@ pub mod presets;
 pub mod providers;
 pub mod review;
 pub mod speech;
+pub mod taps;

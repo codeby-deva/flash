@@ -1,4 +1,4 @@
-// Opensky holds the other end of stdin open for as long as it runs. If the app
+// Flash holds the other end of stdin open for as long as it runs. If the app
 // crashes or is force quit, the pipe closes and the server exits too.
 #include <cstdio>
 #include <cstdlib>

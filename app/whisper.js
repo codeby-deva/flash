@@ -29,7 +29,7 @@ function freePort() {
   });
 }
 
-// Runs a packaged server for as long as Opensky is open. It starts on first
+// Runs a packaged server for as long as Flash is open. It starts on first
 // use, and a later request restarts it if it has stopped.
 class PackagedServer {
   constructor(
@@ -51,7 +51,7 @@ class PackagedServer {
   }
   // Resolves to the address of a server that has already proved it works.
   start() {
-    if (this.closed) return Promise.reject(Error("Opensky is closing."));
+    if (this.closed) return Promise.reject(Error("Flash is closing."));
     if (this.url) return Promise.resolve(this.url);
     this.starting ??= this.launch().finally(() => (this.starting = null));
     return this.starting;
@@ -70,18 +70,18 @@ class PackagedServer {
           this.programs = this.programs.slice(1);
       }
     }
-    throw failure ?? Error("Opensky is closing.");
+    throw failure ?? Error("Flash is closing.");
   }
   async open(program) {
     const port = await freePort();
-    if (this.closed) throw Error("Opensky is closing.");
+    if (this.closed) throw Error("Flash is closing.");
     // Web pages can send requests to a local port, so the path is a secret.
     const path = "/" + randomBytes(16).toString("hex");
     const url = "http://127.0.0.1:" + port + path;
     const child = this.spawn(join(this.dir, program), this.args(port, path), {
       cwd: this.folder(),
       windowsHide: true,
-      // The server exits when this pipe closes, even if Opensky crashes.
+      // The server exits when this pipe closes, even if Flash crashes.
       stdio: ["pipe", "ignore", "ignore"],
     });
     this.child = child;

@@ -222,7 +222,7 @@ test("Stop and pointer takeover during a pending focus lookup prevent dispatch",
   }
 });
 
-// Opensky has its own pointer on a Mac and on Windows.
+// Flash has its own pointer on a Mac and on Windows.
 for (const platform of ["win32", "darwin"])
   test(platform + " keeps working while people move their mouse", async () => {
     const desk = desktop(platform);

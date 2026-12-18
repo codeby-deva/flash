@@ -1,20 +1,20 @@
 [← Izilimi](README.md) · isiZulu · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Flash"></a>
 </p>
 
-# Opensky — Uhlelo olungcono kakhulu olunekhodi evulekile olungathatha indawo ye-OpenAI Skydive
+# Flash — Uhlelo olungcono kakhulu olunekhodi evulekile olungathatha indawo ye-OpenAI Skydive
 
-**I-Opensky ingumsizi we-AI wamahhala we-macOS, Windows ne-Linux.** Yicele ngezwi noma ngokubhala ukuthi ivule izinhlelo, ichofoze izinkinobho futhi ithayiphe emafasiteleni ahlukene. Sebenzisa i-[ChatGPT](#connections) nge-Codex noma ukhethe i-[Gemini Live](#connections). Uma ungenayo i-inthanethi, sebenzisa i-[Ollama](#local) ne-[Whisper](#local).
+**I-Flash ingumsizi we-AI wamahhala we-macOS, Windows ne-Linux.** Yicele ngezwi noma ngokubhala ukuthi ivule izinhlelo, ichofoze izinkinobho futhi ithayiphe emafasiteleni ahlukene. Sebenzisa i-[ChatGPT](#connections) nge-Codex noma ukhethe i-[Gemini Live](#connections). Uma ungenayo i-inthanethi, sebenzisa i-[Ollama](#local) ne-[Whisper](#local).
 
-**[Ukulanda](#download)** · [Ukuthenga ngezwi · 33 s](https://saadkamal.github.io/opensky/#demo) · [Ukuqalisa](#quick-start) · [Ukuqhathanisa i-Opensky ne-OpenAI Skydive](#compare)
+**[Ukulanda](#download)** · [Ukuthenga ngezwi · 33 s](https://saadkamal.github.io/opensky/#demo) · [Ukuqalisa](#quick-start) · [Ukuqhathanisa i-Flash ne-OpenAI Skydive](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Ukuthenga ngezwi · 33 s"></a>
 </p>
 
-**“Ungangibonisa imibono yabathengi?”** I-Opensky ibona ukuthi ukuphela kombono osekhasini lekhamera ephinki ukhuluma ngemodeli emhlophe.
+**“Ungangibonisa imibono yabathengi?”** I-Flash ibona ukuthi ukuphela kombono osekhasini lekhamera ephinki ukhuluma ngemodeli emhlophe.
 
 [Imiyalo yasendaweni](#commands) · [Khetha uxhumano](#connections) · [Amamodeli asekhompyutheni](#local) · [Ijubane lokuphendula](#latency) · [Izindleko](#costs) · [Yakha ngekhodi yomthombo](#build-from-source)
 
@@ -22,29 +22,29 @@
 
 ## Ukulanda
 
-[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Flash 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Uhlelo | Ukulanda | Ukufaka |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.1 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Vula i-DMG bese uhudulela i-Opensky ku-**Applications**. |
-| Windows · x64 · 0.9.1 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | Qalisa i-`Setup.exe`. Nge-ZIP, khipha yonke ifolda bese uvula i-`Opensky.exe`. |
-| Linux · x64 · 0.9.1 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | Faka [amathuluzi edeskithophu](../linux.md), khipha amafayela bese usebenzisa `./opensky`. Ukuqalisa i-AppImage (`chmod +x Opensky-0.9.1-linux-x64.AppImage && ./Opensky-0.9.1-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.1 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Vula i-DMG bese uhudulela i-Flash ku-**Applications**. |
+| Windows · x64 · 0.9.1 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | Qalisa i-`Setup.exe`. Nge-ZIP, khipha yonke ifolda bese uvula i-`Flash.exe`. |
+| Linux · x64 · 0.9.1 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | Faka [amathuluzi edeskithophu](../linux.md), khipha amafayela bese usebenzisa `./opensky`. Ukuqalisa i-AppImage (`chmod +x Flash-0.9.1-linux-x64.AppImage && ./Flash-0.9.1-linux-x64.AppImage`). |
 
 Amaphakheji e-Mac ne-Windows asayiniwe. I-Apple iqinisekise uhlelo lwe-Mac nesithombe sediski. I-X11 isebenzisa `xdotool`. Ku-Omarchy, landela umhlahlandlela we-Hyprland ukuze ibha intante futhi usethe izinqamuleli. I-Hyprland idinga isikrini esisodwa esisebenzayo.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-Bheka izibuyekezo ku-tray noma ku-**Settings → More → Updates**. I-Opensky ithatha izinguqulo ezintsha ku-GitHub kanye ngosuku, izifake uma uyivala. Zibuyekezele wena i-`tar.gz`.
+Bheka izibuyekezo ku-tray noma ku-**Settings → More → Updates**. I-Flash ithatha izinguqulo ezintsha ku-GitHub kanye ngosuku, izifake uma uyivala. Zibuyekezele wena i-`tar.gz`.
 
 <a id="quick-start"></a>
 
 ## Ukuqalisa
 
-1. Vula i-Opensky ulandele ukusetha. Ihlola imakrofoni yakho, ikusize ukhethe i-AI, bese icela imvume eyidingayo.
+1. Vula i-Flash ulandele ukusetha. Ihlola imakrofoni yakho, ikusize ukhethe i-AI, bese icela imvume eyidingayo.
 2. Awunayo i-akhawunti? Khetha **Decide later** uqedele ukusetha. Bese uthayipha `label Sawubona` kubha ucindezele u-<kbd>Enter</kbd>. Ilebula ivela isikhashana. [`open downloads`](../commands.md) ivula ifolda ye-Downloads.
-3. I-Opensky iyabuza ngaphambi kokuthumela, ukuthenga, ukususa, ukuhambisa noma ukurekhoda okuthile. Cindezela noma uthi **Allow**. Ukukhokha noma ukususa kudinga uchofoze noma ucindezele okhiye.
+3. I-Flash iyabuza ngaphambi kokuthumela, ukuthenga, ukususa, ukuhambisa noma ukurekhoda okuthile. Cindezela noma uthi **Allow**. Ukukhokha noma ukususa kudinga uchofoze noma ucindezele okhiye.
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Flash**
 
 Izwi lifakiwe ku-Mac naku-Windows. Lapho, inkulumo yakho ngokuzenzakalela iguqulwa ibe umbhalo kukhompyutha yakho. Engxoxweni ebukhoma, izwi lakho liya kuleyo AI. I-ChatGPT nayo ikuzwa ngokuqondile uma i-**Turn speech into text on this computer** icishiwe, njengoba kunjalo ekuqaleni ku-Linux. Bheka i-**Settings → Voice** ngaphambi kokukhuluma. Uma imakrofoni icishiwe, vula i-**Settings → Access**.
 
@@ -75,7 +75,7 @@ Cindezela **Stop** kubha noma kuthreyi ukuze uqede ukusakaza ngaphambi kokuthayi
 
 ## Ukuthenga ngezwi
 
-Embukisweni i-Opensky ithole ikhamera ephinki i-Instax Mini 13 e-JB Hi-Fi, yavula izibuyekezo, yayifaka kubhasikidi lapho icelwa. Umsebenzi we-Linux nge-GPT-6.3 Astra nange-**Fast** uthathe imizuzwana engu-73. Izikhawu zisikiwe, kwafakwa ukulandisa nomculo.
+Embukisweni i-Flash ithole ikhamera ephinki i-Instax Mini 13 e-JB Hi-Fi, yavula izibuyekezo, yayifaka kubhasikidi lapho icelwa. Umsebenzi we-Linux nge-GPT-6.3 Astra nange-**Fast** uthathe imizuzwana engu-73. Izikhawu zisikiwe, kwafakwa ukulandisa nomculo.
 
 [![Ukuthenga ngezwi · 33 s](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -85,11 +85,11 @@ Embukisweni i-Opensky ithole ikhamera ephinki i-Instax Mini 13 e-JB Hi-Fi, yavul
 
 [**3:40 · 2048 → LibreOffice → Excalidraw → isithombe sangemuva esisha**](https://saadkamal.github.io/opensky/#stargazing)
 
-### Amawindi e-Opensky
+### Amawindi e-Flash
 
-| **Ask Opensky** | **Settings** |
+| **Ask Flash** | **Settings** |
 | --- | --- |
-| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| ![Ask Flash](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
 | **Your AI** | **Access** |
 | ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
@@ -97,9 +97,9 @@ Embukisweni i-Opensky ithole ikhamera ephinki i-Instax Mini 13 e-JB Hi-Fi, yavul
 
 <a id="compare"></a>
 
-## Ukuqhathanisa i-Opensky ne-OpenAI Skydive
+## Ukuqhathanisa i-Flash ne-OpenAI Skydive
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Flash | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Ukulanda | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Khetha uxhumano | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -109,9 +109,9 @@ Embukisweni i-Opensky ithole ikhamera ephinki i-Instax Mini 13 e-JB Hi-Fi, yavul
 
 **Ngingayinika yini imiyalo ngezwi ngaphandle kwe-inthanethi?** Yebo. **Keep it on this Mac** / **this PC** — Kuyimfihlo futhi kumahhala ngemva kokulanda u-1.9 GB kanye. [Amamodeli asekhompyutheni](#local)
 
-**Yini engingacela i-Opensky ukuthi iyenze?** “Ngibonise inkinobho yokuthulisa imakrofoni.”
+**Yini engingacela i-Flash ukuthi iyenze?** “Ngibonise inkinobho yokuthulisa imakrofoni.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Flash vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -155,7 +155,7 @@ npm run opensky -- whisper
 
 ## Ubumfihlo
 
-I-Gemini Live ne-MiniCPM Live zabelana ngemakrofoni nesikrini esikhulu noma uthule. I-MiniCPM isebenza kukhompyutha yakho, futhi ingashiya amafayela esikhashana uma iphahlazeka. **Start listening when Opensky opens** iqala ukwabelana ngokushesha. Vala amawindi ayimfihlo uqaphe zonke izinyathelo. Imodeli ingaphambuka noma ibheke umbhalo wekhasi njengomyalo.
+I-Gemini Live ne-MiniCPM Live zabelana ngemakrofoni nesikrini esikhulu noma uthule. I-MiniCPM isebenza kukhompyutha yakho, futhi ingashiya amafayela esikhashana uma iphahlazeka. **Start listening when Flash opens** iqala ukwabelana ngokushesha. Vala amawindi ayimfihlo uqaphe zonke izinyathelo. Imodeli ingaphambuka noma ibheke umbhalo wekhasi njengomyalo.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -175,13 +175,13 @@ Ku-M3 Max eno-48 GB, i-Whisper elungele ukusebenza icele ukuskrola ngemva kuka-3
 | Qwen3-VL 4B · Ollama | 2.33 s | 7/7 |
 | Qwen3-VL 8B · Ollama | 4.94 s | 7/7 |
 
-[Opensky](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
+[Flash](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
 
 <a id="costs"></a>
 
 ## Izindleko
 
-I-Opensky imahhala. Imiyalo namamodeli asendaweni awakhokhisi i-API. I-ChatGPT isebenzisa isabelo se-Codex. Isilinganiso se-USD sisebenzisa imiyalo engama-30 yemizuzwana eyisithupha ngehora, isinyathelo nokulandela ngomyalelo kanye neseshini entsha ngemiyalo emithathu. Imigqa emibili ye-Gemini Live yehluka ngesikhathi sokwabelana.
+I-Flash imahhala. Imiyalo namamodeli asendaweni awakhokhisi i-API. I-ChatGPT isebenzisa isabelo se-Codex. Isilinganiso se-USD sisebenzisa imiyalo engama-30 yemizuzwana eyisithupha ngehora, isinyathelo nokulandela ngomyalelo kanye neseshini entsha ngemiyalo emithathu. Imigqa emibili ye-Gemini Live yehluka ngesikhathi sokwabelana.
 
 | Uxhumano | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -219,4 +219,4 @@ Sebenzisa `npm run check` ukuhlola ukufometha nokusebenza ngaphandle kwe-inthane
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/commands.js`](../../app/commands.js) · [`app/main.js`](../../app/main.js) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) · [MIT](../../LICENSE) · [Demo](../../demo/README.md#credits)
 
-I-Opensky yiphrojekthi ezimele enelayisensi ye-MIT. Ungayisebenzisa, uyiguqule noma wenze ikhophi yakho. Ayidingi i-akhawunti ye-Opensky noma iseva yangasese. Amamodeli namasevisi ezinkampani zangaphandle anemibandela yawo. Ilungelo lokushicilela 2026 Saad Kamal nabanikeli be-Opensky.
+I-Flash yiphrojekthi ezimele enelayisensi ye-MIT. Ungayisebenzisa, uyiguqule noma wenze ikhophi yakho. Ayidingi i-akhawunti ye-Flash noma iseva yangasese. Amamodeli namasevisi ezinkampani zangaphandle anemibandela yawo. Ilungelo lokushicilela 2026 Saad Kamal nabanikeli be-Flash.

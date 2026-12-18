@@ -1,20 +1,20 @@
 [← Мови](README.md) · українська · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Flash"></a>
 </p>
 
-# Opensky — Найкраща альтернатива OpenAI Skydive з відкритим кодом
+# Flash — Найкраща альтернатива OpenAI Skydive з відкритим кодом
 
-**Opensky — безплатний ШІ-агент для macOS, Windows і Linux.** Скажіть або напишіть, які програми відкрити, де клацнути та що ввести в різних вікнах. Використовуйте [ChatGPT](#connections) через Codex або виберіть [Gemini Live](#connections). З [Ollama](#local) та [Whisper](#local) можна працювати без інтернету.
+**Flash — безплатний ШІ-агент для macOS, Windows і Linux.** Скажіть або напишіть, які програми відкрити, де клацнути та що ввести в різних вікнах. Використовуйте [ChatGPT](#connections) через Codex або виберіть [Gemini Live](#connections). З [Ollama](#local) та [Whisper](#local) можна працювати без інтернету.
 
-**[Завантаження й установлення](#download)** · [Демонстрація · 33 с](https://saadkamal.github.io/opensky/#demo) · [Перший запуск](#quick-start) · [Порівняння Opensky та OpenAI Skydive](#compare)
+**[Завантаження й установлення](#download)** · [Демонстрація · 33 с](https://saadkamal.github.io/opensky/#demo) · [Перший запуск](#quick-start) · [Порівняння Flash та OpenAI Skydive](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Демонстрація · 33 с"></a>
 </p>
 
-**«Покажеш відгуки?»** Opensky знаходить єдиний відгук на сторінці рожевого фотоапарата й помічає, що він стосується білої моделі.
+**«Покажеш відгуки?»** Flash знаходить єдиний відгук на сторінці рожевого фотоапарата й помічає, що він стосується білої моделі.
 
 [Вибір підключення](#connections) · [Локальні моделі](#local) · [Затримка й архітектура](#latency) · [Вартість](#costs) · [Збирання з вихідного коду](#build-from-source)
 
@@ -22,15 +22,15 @@
 
 ## Завантаження й установлення
 
-[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Збирання з вихідного коду](#build-from-source)
+[Flash 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Збирання з вихідного коду](#build-from-source)
 
 | Платформа | Завантаження | Інсталяція |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | На Mac відкрийте файл DMG і перетягніть Opensky до папки **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | У Windows запустіть `Setup.exe`. Для портативного ZIP витягнути всю папку і запустити `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.1-linux-x64.AppImage` → `./Opensky-0.9.1-linux-x64.AppImage`. **tar.gz** — У Linux установіть потрібні інструменти, розпакуйте архів і виконайте `./opensky`. [Руководство Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | На Mac відкрийте файл DMG і перетягніть Flash до папки **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | У Windows запустіть `Setup.exe`. Для портативного ZIP витягнути всю папку і запустити `Flash.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | **AppImage** — `chmod +x Flash-0.9.1-linux-x64.AppImage` → `./Flash-0.9.1-linux-x64.AppImage`. **tar.gz** — У Linux установіть потрібні інструменти, розпакуйте архів і виконайте `./opensky`. [Руководство Linux](../linux.md) |
 
-Шукайте оновлення в системному лотку або в **Settings → More → Updates**. Opensky раз на день завантажує нові версії з GitHub і встановлює їх, коли ви його закриваєте. Архів `tar.gz` оновлюйте самостійно.
+Шукайте оновлення в системному лотку або в **Settings → More → Updates**. Flash раз на день завантажує нові версії з GitHub і встановлює їх, коли ви його закриваєте. Архів `tar.gz` оновлюйте самостійно.
 
 Файли для macOS і Windows мають цифровий підпис. Apple перевірила програму для Mac та образ диска через свою службу нотаризації. Для X11 встановіть `xdotool`. В Omarchy з Hyprland залиште активним лише один дисплей. [Omarchy / Hyprland](../linux.md)
 
@@ -38,9 +38,9 @@
 
 ## Демонстрація
 
-[![Opensky покупки голосом на Linux](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
+[![Flash покупки голосом на Linux](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
-У демонстрації Opensky знаходить рожевий Instax Mini 13 у магазині JB Hi-Fi, відкриває відгук і на прохання додає камеру до кошика. Відео записано в Linux із ChatGPT та GPT-6.3 Astra в режимі Fast. Виконання тривало 73 секунди. У 33-секундному ролику паузи вирізано й додано синтезований голос і музику. [Дивитися із субтитрами](https://saadkamal.github.io/opensky/#demo) · [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
+У демонстрації Flash знаходить рожевий Instax Mini 13 у магазині JB Hi-Fi, відкриває відгук і на прохання додає камеру до кошика. Відео записано в Linux із ChatGPT та GPT-6.3 Astra в режимі Fast. Виконання тривало 73 секунди. У 33-секундному ролику паузи вирізано й додано синтезований голос і музику. [Дивитися із субтитрами](https://saadkamal.github.io/opensky/#demo) · [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
 [![Друге демо · 3:40 · 2048 → LibreOffice → Excalidraw → шпалери](../demo/stargazing-preview.jpg)](https://saadkamal.github.io/opensky/#stargazing)
 
@@ -50,16 +50,16 @@
 
 ## Перший запуск
 
-1. Відкрийте Opensky і пройдіть налаштування. Воно перевірить мікрофон, допоможе вибрати ШІ й попросить потрібний доступ.
+1. Відкрийте Flash і пройдіть налаштування. Воно перевірить мікрофон, допоможе вибрати ШІ й попросить потрібний доступ.
 2. Немає облікового запису? Виберіть **Decide later** і завершіть налаштування. Потім введіть `label Привіт` у рядку й натисніть <kbd>Enter</kbd>. Ненадовго з’явиться підпис. [`open downloads`](../commands.md) відкриває теку завантажень.
-3. Opensky запитує, перш ніж щось надіслати, купити, видалити, перемістити чи записати. Натисніть **Allow** або скажіть це. Для оплати чи видалення потрібно клацнути або натиснути клавіші.
+3. Flash запитує, перш ніж щось надіслати, купити, видалити, перемістити чи записати. Натисніть **Allow** або скажіть це. Для оплати чи видалення потрібно клацнути або натиснути клавіші.
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Flash**
 
 На Mac і в Windows голосове керування вже вбудоване. Там мовлення типово перетворюється на текст на вашому комп’ютері. У живій розмові ваш голос надсилається вибраному ШІ. ChatGPT теж чує вас напряму, якщо **Turn speech into text on this computer** вимкнено, як це спочатку буває в Linux. Перш ніж говорити, перевірте **Settings → Voice**. Якщо мікрофон вимкнено, відкрийте **Settings → Access**.
 
 > [!IMPORTANT]
-> **Stop** — Завершіть сеанс із панелі або меню в області сповіщень. Gemini Live та MiniCPM Live передають звук мікрофона й зображення основного екрана навіть у тиші. MiniCPM обробляє потік локально. **Start listening when Opensky opens** — Коли цей параметр увімкнений, передавання починається одразу після запуску Opensky. Закрийте приватні вікна й стежте за діями. [Конфиденциальність та потоки даних](../../SECURITY.md)
+> **Stop** — Завершіть сеанс із панелі або меню в області сповіщень. Gemini Live та MiniCPM Live передають звук мікрофона й зображення основного екрана навіть у тиші. MiniCPM обробляє потік локально. **Start listening when Flash opens** — Коли цей параметр увімкнений, передавання починається одразу після запуску Flash. Закрийте приватні вікна й стежте за діями. [Конфиденциальність та потоки даних](../../SECURITY.md)
 
 <kbd>Esc</kbd> — Під час завдання натисніть один раз для зупинки, а потім ще раз протягом секунди, щоб приховати панель. Для Omarchy скористайтеся правилами плаваючого вікна й сполученнями клавіш із посібника. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
 
@@ -86,9 +86,9 @@
 
 Більш довгі запити залежать від моделі. Для офлайн-мовлення використовуйте багатомовний Whisper, коли він підтримує мову. Шіпот може неправильно почути мову і визнана команда може діяти відразу, тому залишайтеся на клавіаторії. [Whisper](../benchmarks/whisper.md)
 
-| **Ask Opensky** | **Settings** |
+| **Ask Flash** | **Settings** |
 | --- | --- |
-| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| ![Ask Flash](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
 | **Your AI** | **Access** |
 | ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
@@ -96,9 +96,9 @@
 
 <a id="compare"></a>
 
-## Порівняння Opensky та OpenAI Skydive
+## Порівняння Flash та OpenAI Skydive
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Flash | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Завантаження й установлення | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Вибір підключення | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -108,9 +108,9 @@
 
 **Чи працює голосове керування без інтернету?** Так. **Keep it on this Mac** / **this PC** — Приватно й безкоштовно після одного завантаження 1.9 GB. [Локальні моделі](#local)
 
-**Про що можна попросити Opensky?** «Покажи кнопку вимкнення мікрофона.»
+**Про що можна попросити Flash?** «Покажи кнопку вимкнення мікрофона.»
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Flash vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -156,7 +156,7 @@ npm run opensky -- whisper
 
 ## Затримка й архітектура
 
-Opensky безпосередньо виконує визнані місцеві команди. Для інших запитів він знімає екран, коли обраний підключенням потрібен зображення. У інженерній статті пояснюється рішення про скриншот, чому кілька моделей, здавалося, пропустили одну і ту ж скриньку і як проводилися живі аудіо- і відеотести. [Внутрі Опенського](https://saadkamal.github.io/opensky/inside-opensky/)
+Flash безпосередньо виконує визнані місцеві команди. Для інших запитів він знімає екран, коли обраний підключенням потрібен зображення. У інженерній статті пояснюється рішення про скриншот, чому кілька моделей, здавалося, пропустили одну і ту ж скриньку і як проводилися живі аудіо- і відеотести. [Внутрі Опенського](https://saadkamal.github.io/opensky/inside-opensky/)
 
 На імітованому робочому столі фон змінився із синього на червоний посеред голосового запису. Gemini Live відповів «червоний» у всіх восьми спробах, по чотири на модель. У таблиці наведено медіани реальних викликів API із синтезованим мовленням. З’єднання встановлюється один раз на сеанс. Другий час вимірюється від кінця мовлення до першого запиту на дію, перед клацанням або натисканням клавіші.
 
@@ -169,7 +169,7 @@ Google обмежує відео Gemini Live одним кадром на сек
 
 З уже завантаженим Whisper на M3 Max із 48 ГБ пам’яті від кінця мовлення до запиту на прокручування минуло 369 мс, а при повторі 309 мс. Знімок екрана не знадобився. У 20 спробах із `label` на Apple Silicon з відкритою панеллю медіана до оновлення шару склала 7,7 мс, 95-й перцентиль 10,1 мс, до оновлення дисплея.
 
-У наступних випробуваннях моделі зору вказували на сім контрольних элементів. Час починається з зображення в пам'яті і закінчується після того, як Opensky перевірить запропоновану ознаку. Результати враховують і невдалі спроби.
+У наступних випробуваннях моделі зору вказували на сім контрольних элементів. Час починається з зображення в пам'яті і закінчується після того, як Flash перевірить запропоновану ознаку. Результати враховують і невдалі спроби.
 
 | Модель зору | Медіан у секундах | Знаки всередині цілі |
 | --- | ---: | ---: |
@@ -185,7 +185,7 @@ Google обмежує відео Gemini Live одним кадром на сек
 
 ## Вартість
 
-Opensky безкоштовний. За вбудовані команди й локальні моделі плата за API не стягується. ChatGPT використовує квоту Codex. Розрахунки в доларах США припускають 30 шестисекундних голосових команд на годину, одну дію й один додатковий запит на команду та новий сеанс через кожні три команди.
+Flash безкоштовний. За вбудовані команди й локальні моделі плата за API не стягується. ChatGPT використовує квоту Codex. Розрахунки в доларах США припускають 30 шестисекундних голосових команд на годину, одну дію й один додатковий запит на команду та новий сеанс через кожні три команди.
 
 | З'єднання | 1 h | 5 h | 8 h |
 | --- | ---: | ---: | ---: |
@@ -201,7 +201,7 @@ Opensky безкоштовний. За вбудовані команди й ло
 ## Усунення проблем і конфіденційність
 
 - Якщо штрих не відкривається, використовуйте меню тарілка для перевірки клавіатури. Hyprland може перехоплювати дефолтові ключі. Слідкуйте за керівництвом Omarchy і перевіряйте скорочення зупинення перед делегацією настольних дій. [Руководство Linux](../linux.md)
-- Якщо натискання, впис або захоплення не спрацюють, перевіріть дозволи на macOS і необхідні настільні інструменти на Linux. Проверяйте проти порожнього документа і перевіріть вирівнювання показників, якщо використовується масштабування дисплею. На Linux, Opensky може помітити рух вказівника під час завдання, але не може надійно виявити, коли ви починаєте друкувати.
+- Якщо натискання, впис або захоплення не спрацюють, перевіріть дозволи на macOS і необхідні настільні інструменти на Linux. Проверяйте проти порожнього документа і перевіріть вирівнювання показників, якщо використовується масштабування дисплею. На Linux, Flash може помітити рух вказівника під час завдання, але не може надійно виявити, коли ви починаєте друкувати.
 - Постачальники облаку можуть отримувати зйомки екрану, аудіо або транскрипти в залежності від підключення. Місцеві служби використовують адреси. Інше програмне забезпечення на комп'ютері може притворитися локальним сервером, а зупинена процес MiniCPM може залишити тимчасові медіа-файли позаду. [Безпека і конфіденційність](../../SECURITY.md)
 
 <a name="build-from-source"></a>
@@ -234,6 +234,6 @@ npm start
 
 ## Ліцензія
 
-Ліцензія MIT дозволяє користуватися Opensky, змінювати його й створювати власні версії. Обліковий запис Opensky та приватний сервер не потрібні. Сторонні сервіси й моделі мають власні умови. [MIT](../../LICENSE) · [Базові кредити](../../demo/README.md#credits)
+Ліцензія MIT дозволяє користуватися Flash, змінювати його й створювати власні версії. Обліковий запис Flash та приватний сервер не потрібні. Сторонні сервіси й моделі мають власні умови. [MIT](../../LICENSE) · [Базові кредити](../../demo/README.md#credits)
 
-Copyright 2026 Saad Kamal and Opensky contributors.
+Copyright 2026 Saad Kamal and Flash contributors.

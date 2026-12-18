@@ -1,20 +1,20 @@
 [← Jeziki](README.md) · slovenščina · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Flash"></a>
 </p>
 
-# Opensky — Najboljša odprtokodna alternativa za OpenAI Skydive
+# Flash — Najboljša odprtokodna alternativa za OpenAI Skydive
 
-**Opensky je brezplačen pomočnik z umetno inteligenco za macOS, Windows in Linux.** Povej mu ali napiši, katere programe naj odpre, kam naj klikne in kaj naj vnese v različna okna. Uporabi [ChatGPT](#connections) prek Codexa ali izberi [Gemini Live](#connections). Z orodjema [Ollama](#local) in [Whisper](#local) lahko delaš brez internetne povezave.
+**Flash je brezplačen pomočnik z umetno inteligenco za macOS, Windows in Linux.** Povej mu ali napiši, katere programe naj odpre, kam naj klikne in kaj naj vnese v različna okna. Uporabi [ChatGPT](#connections) prek Codexa ali izberi [Gemini Live](#connections). Z orodjema [Ollama](#local) in [Whisper](#local) lahko delaš brez internetne povezave.
 
-**[Prenos in namestitev](#download)** · [Predstavitev · 33 s](https://saadkamal.github.io/opensky/#demo) · [Prvi zagon](#quick-start) · [Primerjava med Opensky in OpenAI Skydive](#compare)
+**[Prenos in namestitev](#download)** · [Predstavitev · 33 s](https://saadkamal.github.io/opensky/#demo) · [Prvi zagon](#quick-start) · [Primerjava med Flash in OpenAI Skydive](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Predstavitev · 33 s"></a>
 </p>
 
-**„Mi lahko pokažeš ocene?“** Opensky opazi, da se edina ocena na strani rožnatega fotoaparata nanaša na beli model.
+**„Mi lahko pokažeš ocene?“** Flash opazi, da se edina ocena na strani rožnatega fotoaparata nanaša na beli model.
 
 [Izbira povezave](#connections) · [Lokalni modeli](#local) · [Zakasnitev in arhitektura](#latency) · [Stroški](#costs) · [Gradnja iz izvorne kode](#build-from-source)
 
@@ -22,15 +22,15 @@
 
 ## Prenos in namestitev
 
-[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Gradnja iz izvorne kode](#build-from-source)
+[Flash 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Gradnja iz izvorne kode](#build-from-source)
 
 | Platforma | Prenesite | Vgradnja |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Na Macu povleci Opensky iz datoteke DMG v mapo **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | V sistemu Windows zaženi `Setup.exe`. Za prenosni ZIP, izvleči celoten map in zagnati `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.1-linux-x64.AppImage` → `./Opensky-0.9.1-linux-x64.AppImage`. **tar.gz** — V Linuxu namesti orodja, razširi arhiv in zaženi `./opensky`. [Vodnik za Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Na Macu povleci Flash iz datoteke DMG v mapo **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | V sistemu Windows zaženi `Setup.exe`. Za prenosni ZIP, izvleči celoten map in zagnati `Flash.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | **AppImage** — `chmod +x Flash-0.9.1-linux-x64.AppImage` → `./Flash-0.9.1-linux-x64.AppImage`. **tar.gz** — V Linuxu namesti orodja, razširi arhiv in zaženi `./opensky`. [Vodnik za Linux](../linux.md) |
 
-Posodobitve poiščite v sistemski vrstici ali v **Settings → More → Updates**. Opensky enkrat na dan prenese nove različice z GitHuba in jih namesti, ko ga zaprete. Arhiv `tar.gz` posodobite sami.
+Posodobitve poiščite v sistemski vrstici ali v **Settings → More → Updates**. Flash enkrat na dan prenese nove različice z GitHuba in jih namesti, ko ga zaprete. Arhiv `tar.gz` posodobite sami.
 
 Datoteke za macOS in Windows so digitalno podpisane. Apple je preveril aplikacijo za Mac in sliko diska s svojo storitvijo notarizacije. Za X11 namesti `xdotool`. V sistemu Omarchy s Hyprlandom naj bo dejaven samo en zaslon. [Omarchy / Hyprland](../linux.md)
 
@@ -38,9 +38,9 @@ Datoteke za macOS in Windows so digitalno podpisane. Apple je preveril aplikacij
 
 ## Predstavitev
 
-[![Opensky nakupovanje z glasom na Linuxu](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
+[![Flash nakupovanje z glasom na Linuxu](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
-V predstavitvi Opensky v trgovini JB Hi-Fi najde rožnati Instax Mini 13, odpre oceno in na zahtevo doda fotoaparat v košarico. Posnetek je nastal v Linuxu s ChatGPT in GPT-6.3 Astra v načinu Fast. Izvajanje je trajalo 73 sekund. Iz 33-sekundnega posnetka so izrezani premori, dodana pa sta sintetični glas in glasba. [Ogled s podnapisi](https://saadkamal.github.io/opensky/#demo) · [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
+V predstavitvi Flash v trgovini JB Hi-Fi najde rožnati Instax Mini 13, odpre oceno in na zahtevo doda fotoaparat v košarico. Posnetek je nastal v Linuxu s ChatGPT in GPT-6.3 Astra v načinu Fast. Izvajanje je trajalo 73 sekund. Iz 33-sekundnega posnetka so izrezani premori, dodana pa sta sintetični glas in glasba. [Ogled s podnapisi](https://saadkamal.github.io/opensky/#demo) · [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
 [![Druga predstavitev · 3:40 · 2048 → LibreOffice → Excalidraw → ozadje namizja](../demo/stargazing-preview.jpg)](https://saadkamal.github.io/opensky/#stargazing)
 
@@ -50,16 +50,16 @@ V predstavitvi Opensky v trgovini JB Hi-Fi najde rožnati Instax Mini 13, odpre 
 
 ## Prvi zagon
 
-1. Odprite Opensky in sledite nastavitvi. Preizkusi mikrofon, pomaga izbrati UI in zaprosi za potreben dostop.
+1. Odprite Flash in sledite nastavitvi. Preizkusi mikrofon, pomaga izbrati UI in zaprosi za potreben dostop.
 2. Nimate računa? Izberite **Decide later** in dokončajte nastavitev. Nato v vrstico vnesite `label Živjo` in pritisnite <kbd>Enter</kbd>. Za kratek čas se prikaže oznaka. [`open downloads`](../commands.md) odpre mapo s prenosi.
-3. Opensky vpraša, preden kaj pošlje, kupi, izbriše, premakne ali posname. Pritisnite ali recite **Allow**. Za plačilo ali brisanje morate klikniti ali pritisniti tipki.
+3. Flash vpraša, preden kaj pošlje, kupi, izbriše, premakne ali posname. Pritisnite ali recite **Allow**. Za plačilo ali brisanje morate klikniti ali pritisniti tipki.
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Flash**
 
 Glas je vključen na Macu in v Windows. Tam se govor privzeto pretvori v besedilo v vašem računalniku. Pri pogovoru v živo gre vaš glas k tej UI. Tudi ChatGPT vas sliši neposredno, če je **Turn speech into text on this computer** izklopljeno, kot je na začetku v Linuxu. Preden spregovorite, poglejte **Settings → Voice**. Če je mikrofon izklopljen, odprite **Settings → Access**.
 
 > [!IMPORTANT]
-> **Stop** — Končaj sejo v vrstici ali meniju sistemske vrstice. Gemini Live in MiniCPM Live delita zvok mikrofona in sliko glavnega zaslona tudi med tišino. MiniCPM obdeluje tok lokalno. **Start listening when Opensky opens** — Ko je ta možnost vklopljena, se deljenje začne takoj, ko odpreš Opensky. Zapri zasebna okna in spremljaj dejanja. [Zasebnost in tokovi podatkov](../../SECURITY.md)
+> **Stop** — Končaj sejo v vrstici ali meniju sistemske vrstice. Gemini Live in MiniCPM Live delita zvok mikrofona in sliko glavnega zaslona tudi med tišino. MiniCPM obdeluje tok lokalno. **Start listening when Flash opens** — Ko je ta možnost vklopljena, se deljenje začne takoj, ko odpreš Flash. Zapri zasebna okna in spremljaj dejanja. [Zasebnost in tokovi podatkov](../../SECURITY.md)
 
 <kbd>Esc</kbd> — Med opravilom pritisni enkrat za ustavitev in še enkrat v eni sekundi za skrivanje vrstice. V Omarchyju uporabi pravila za plavajoče okno in bližnjice iz vodnika. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
 
@@ -86,9 +86,9 @@ Vpišite ukaz neposredno v vrstico, da preskočite model. Najprej prekinite živ
 
 Daljše zahteve so odvisne od modela. Za govor offline uporabite večjezični šeput, ko podpira jezik. Šepkanje lahko napačno sliši govor in prepoznana ukaz lahko deluje takoj, zato ostani pri tipkovnici. [Whisper](../benchmarks/whisper.md)
 
-| **Ask Opensky** | **Settings** |
+| **Ask Flash** | **Settings** |
 | --- | --- |
-| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| ![Ask Flash](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
 | **Your AI** | **Access** |
 | ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
@@ -96,9 +96,9 @@ Daljše zahteve so odvisne od modela. Za govor offline uporabite večjezični š
 
 <a id="compare"></a>
 
-## Primerjava med Opensky in OpenAI Skydive
+## Primerjava med Flash in OpenAI Skydive
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Flash | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Prenos in namestitev | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Izbira povezave | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -108,9 +108,9 @@ Daljše zahteve so odvisne od modela. Za govor offline uporabite večjezični š
 
 **Ali lahko računalnik upravljam z glasom brez interneta?** Da. **Keep it on this Mac** / **this PC** — Zasebno in brezplačno po enem prenosu 1.9 GB. [Lokalni modeli](#local)
 
-**Kaj lahko naročim programu Opensky?** „Pokaži mi gumb za izklop mikrofona.“
+**Kaj lahko naročim programu Flash?** „Pokaži mi gumb za izklop mikrofona.“
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Flash vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -156,7 +156,7 @@ npm run opensky -- whisper
 
 ## Zakasnitev in arhitektura
 
-Opensky se neposredno ukvarja z lokalnimi ukazi. Za druge zahteve zajema zaslon, ko izbrana povezava potrebuje sliko. Inženirski članek pojasnjuje odločitev o zaslonu, zakaj se je zdelo, da je več modelov pogrešalo isto potrditveno škatlo in kako so se izvajali tekoči zvočni in video testi. [V notranjosti Openskyja](https://saadkamal.github.io/opensky/inside-opensky/)
+Flash se neposredno ukvarja z lokalnimi ukazi. Za druge zahteve zajema zaslon, ko izbrana povezava potrebuje sliko. Inženirski članek pojasnjuje odločitev o zaslonu, zakaj se je zdelo, da je več modelov pogrešalo isto potrditveno škatlo in kako so se izvajali tekoči zvočni in video testi. [V notranjosti Flasha](https://saadkamal.github.io/opensky/inside-opensky/)
 
 V simuliranem namizju se je ozadje sredi glasovnega posnetka spremenilo iz modrega v rdeče. Gemini Live je v vseh osmih poskusih odgovoril »rdeče«, po štiri poskuse na model. Časi so mediane resničnih klicev API s sintetičnim govorom. Povezava se vzpostavi enkrat na sejo. Drugi čas meri od konca govora do prve zahteve za dejanje, pred klikom ali pritiskom tipke.
 
@@ -169,7 +169,7 @@ Google omejuje video Gemini Live na eno sličico na sekundo. V preizkusih je prv
 
 Z že naloženim Whisperjem na M3 Maxu z 48 GB pomnilnika je bilo od konca govora do zahteve za pomik 369 ms in ob ponovitvi 309 ms. Posnetek zaslona ni bil potreben. V 20 poskusih z `label` na Apple Siliconu in odprto vrstico je bila mediana 7,7 ms in 95. percentil 10,1 ms do posodobitve prekrivnega sloja pred osvežitvijo zaslona.
 
-V spodnjih preizkusih so modelih videnja zahtevali, da kažejo na sedem kontrolnih ovir. Časovanje se začne s sliko v spomini in se konča, ko Opensky preveri predlagano znamko. V rezultatih so zajeti tudi zgrešeni poskusi.
+V spodnjih preizkusih so modelih videnja zahtevali, da kažejo na sedem kontrolnih ovir. Časovanje se začne s sliko v spomini in se konča, ko Flash preveri predlagano znamko. V rezultatih so zajeti tudi zgrešeni poskusi.
 
 | Model videnja | Mediana v sekundah | Znaki znotraj cilja |
 | --- | ---: | ---: |
@@ -185,7 +185,7 @@ V drugem preizkusu je MiniCPM Live prepoznal novo barvo v vseh šestih poskusih 
 
 ## Stroški
 
-Opensky je brezplačen. Vgrajeni ukazi in lokalni modeli nimajo stroškov API. ChatGPT porablja tvojo kvoto za Codex. Ocene v ameriških dolarjih predpostavljajo 30 šestsekundnih glasovnih ukazov na uro, eno dejanje in nadaljnjo zahtevo na ukaz ter novo sejo vsake tri ukaze.
+Flash je brezplačen. Vgrajeni ukazi in lokalni modeli nimajo stroškov API. ChatGPT porablja tvojo kvoto za Codex. Ocene v ameriških dolarjih predpostavljajo 30 šestsekundnih glasovnih ukazov na uro, eno dejanje in nadaljnjo zahtevo na ukaz ter novo sejo vsake tri ukaze.
 
 | Povezava | 1 h | 5 h | 8 h |
 | --- | ---: | ---: | ---: |
@@ -201,7 +201,7 @@ Obe vrstici za Gemini Live vključujeta istih 30 ukazov. Strošek je odvisen od 
 ## Odpravljanje težav in zasebnost
 
 - Če se traka ne odpre, preverite bližnjico tipkovnice z menijem na posodišču. Hyprland lahko preskrbi privzete ključe. Sledite vodniku Omarchyja in preizkusite bližnjico zaustavitev, preden delegirate dejanja na delovnem mestu. [Vodnik za Linux](../linux.md)
-- Če klik, vpis ali snemanje ne uspejo, preverite dovoljenja v sistemu macOS in potrebnih orodjih za računalnik v sistemu Linux. Preskusite proti praznemu dokumentu in preverite uskladitev kazalnika, če uporabljate merjenje prikaza. Na Linuxu lahko Opensky opazi gibanje pokazatelja med opravljanjem naloge, vendar ne more zanesljivo opaziti, ko začnete vpisati.
+- Če klik, vpis ali snemanje ne uspejo, preverite dovoljenja v sistemu macOS in potrebnih orodjih za računalnik v sistemu Linux. Preskusite proti praznemu dokumentu in preverite uskladitev kazalnika, če uporabljate merjenje prikaza. Na Linuxu lahko Flash opazi gibanje pokazatelja med opravljanjem naloge, vendar ne more zanesljivo opaziti, ko začnete vpisati.
 - Ponudniki v oblaku lahko prejmejo zaslone, zvoke ali transkripte, odvisno od povezave. Lokalne storitve uporabljajo naslove za vračanje. Druga programska oprema na računalniku bi lahko pretvarjala lokalni strežnik, ustavljen proces MiniCPM pa bi lahko zapustil začasne medijske datoteke. [Varnost in zasebnost](../../SECURITY.md)
 
 <a name="build-from-source"></a>
@@ -234,6 +234,6 @@ Pri poročanju o napaki vključite operacijski sistem, vnos, ki ste ga poskusili
 
 ## Licenca
 
-Licenca MIT dovoljuje uporabo, spreminjanje in izdelavo lastnih različic Openskyja. Ne potrebuješ računa Opensky ali zasebnega strežnika. Storitve in modeli drugih ponudnikov imajo lastne pogoje. [MIT](../../LICENSE) · [Referenčne kredite](../../demo/README.md#credits)
+Licenca MIT dovoljuje uporabo, spreminjanje in izdelavo lastnih različic Flasha. Ne potrebuješ računa Flash ali zasebnega strežnika. Storitve in modeli drugih ponudnikov imajo lastne pogoje. [MIT](../../LICENSE) · [Referenčne kredite](../../demo/README.md#credits)
 
-Copyright 2026 Saad Kamal and Opensky contributors.
+Copyright 2026 Saad Kamal and Flash contributors.

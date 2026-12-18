@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           case "$RUNNER_OS" in
-            macOS) folder=(dist/mac*/Opensky.app/Contents/Resources/whisper) ;;
+            macOS) folder=(dist/mac*/Flash.app/Contents/Resources/whisper) ;;
             Windows) folder=(dist/win-unpacked/resources/whisper) ;;
           esac
           npm run test:whisper -- "${folder[0]}"

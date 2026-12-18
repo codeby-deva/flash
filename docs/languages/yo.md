@@ -1,20 +1,20 @@
 [← Àwọn èdè](README.md) · Yorùbá · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Flash"></a>
 </p>
 
-# Opensky — Ètò tó dára jù lọ láti fi rọ́pò OpenAI Skydive tí kóòdù rẹ̀ sì ṣí sí gbogbo ènìyàn
+# Flash — Ètò tó dára jù lọ láti fi rọ́pò OpenAI Skydive tí kóòdù rẹ̀ sì ṣí sí gbogbo ènìyàn
 
-**Opensky jẹ́ olùrànlọ́wọ́ AI ọ̀fẹ́ fún macOS, Windows àti Linux.** Fi ohùn tàbí àkọsílẹ̀ sọ fún un pé kí ó ṣí àwọn ohun èlò, tẹ bọ́tìnì, kí ó sì tẹ ọ̀rọ̀ sí orí àwọn fèrèsé ọ̀tọ̀ọ̀tọ̀. Lo [ChatGPT](#connections) nípasẹ̀ Codex tàbí yan [Gemini Live](#connections). Lo [Ollama](#local) àti [Whisper](#local) láti ṣiṣẹ́ láìsí ìkànnì ayélujára.
+**Flash jẹ́ olùrànlọ́wọ́ AI ọ̀fẹ́ fún macOS, Windows àti Linux.** Fi ohùn tàbí àkọsílẹ̀ sọ fún un pé kí ó ṣí àwọn ohun èlò, tẹ bọ́tìnì, kí ó sì tẹ ọ̀rọ̀ sí orí àwọn fèrèsé ọ̀tọ̀ọ̀tọ̀. Lo [ChatGPT](#connections) nípasẹ̀ Codex tàbí yan [Gemini Live](#connections). Lo [Ollama](#local) àti [Whisper](#local) láti ṣiṣẹ́ láìsí ìkànnì ayélujára.
 
-**[Ìgbàsílẹ̀](#download)** · [Rírà pẹ̀lú ohùn · 33 s](https://saadkamal.github.io/opensky/#demo) · [Bí a ṣe bẹ̀rẹ̀](#quick-start) · [Ìfiwéra Opensky àti OpenAI Skydive](#compare)
+**[Ìgbàsílẹ̀](#download)** · [Rírà pẹ̀lú ohùn · 33 s](https://saadkamal.github.io/opensky/#demo) · [Bí a ṣe bẹ̀rẹ̀](#quick-start) · [Ìfiwéra Flash àti OpenAI Skydive](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Rírà pẹ̀lú ohùn · 33 s"></a>
 </p>
 
-**“Ṣé o lè fi èrò àwọn oníbàárà hàn mí?”** Opensky ṣàkíyèsí pé èrò kan ṣoṣo tó wà lójú ìwé kámẹ́rà aláwọ̀ pọ́ńkì dá lórí èyí tó funfun.
+**“Ṣé o lè fi èrò àwọn oníbàárà hàn mí?”** Flash ṣàkíyèsí pé èrò kan ṣoṣo tó wà lójú ìwé kámẹ́rà aláwọ̀ pọ́ńkì dá lórí èyí tó funfun.
 
 [Àṣẹ inú kọ̀ǹpútà](#commands) · [Yan ìsopọ̀](#connections) · [Àwòṣe inú kọ̀ǹpútà](#local) · [Bí ìdáhùn ṣe yára](#latency) · [Iye owó](#costs) · [Kọ láti inú kóòdù](#build-from-source)
 
@@ -22,29 +22,29 @@
 
 ## Ìgbàsílẹ̀
 
-[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Flash 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Ètò kọ̀ǹpútà | Ìgbàsílẹ̀ | Fífi sí ẹ̀rọ |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.1 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Ṣí DMG, fa Opensky sí **Applications**. |
-| Windows · x64 · 0.9.1 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | Ṣí `Setup.exe`. Fún ZIP, tú gbogbo àpò fáìlì náà, ṣí `Opensky.exe`. |
-| Linux · x64 · 0.9.1 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | Fi [irinṣẹ́ ojú iṣẹ́](../linux.md) sí ẹ̀rọ, tú àpò fáìlì, ṣiṣẹ́ `./opensky`. Láti ṣiṣẹ́ AppImage (`chmod +x Opensky-0.9.1-linux-x64.AppImage && ./Opensky-0.9.1-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.1 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Ṣí DMG, fa Flash sí **Applications**. |
+| Windows · x64 · 0.9.1 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | Ṣí `Setup.exe`. Fún ZIP, tú gbogbo àpò fáìlì náà, ṣí `Flash.exe`. |
+| Linux · x64 · 0.9.1 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | Fi [irinṣẹ́ ojú iṣẹ́](../linux.md) sí ẹ̀rọ, tú àpò fáìlì, ṣiṣẹ́ `./opensky`. Láti ṣiṣẹ́ AppImage (`chmod +x Flash-0.9.1-linux-x64.AppImage && ./Flash-0.9.1-linux-x64.AppImage`). |
 
 A fọwọ́ sí àpò Mac àti Windows. Apple fìdí ètò Mac àti àwòrán disiki rẹ̀ múlẹ̀. X11 ń lo `xdotool`. Fún Omarchy, tẹ̀lé ìtọ́sọ́nà Hyprland fún igi tó máa dúró lókè àti àwọn abuja. Hyprland nílò ìbojú kan tó ń ṣiṣẹ́.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-Wá àwọn ìmúdójúìwọ̀n nínú tray tàbí ní **Settings → More → Updates**. Opensky ń gba àwọn ẹ̀yà tuntun láti GitHub lẹ́ẹ̀kan lójúmọ́, ó sì máa ń fi wọ́n sí i nígbà tí o bá pa á. Ìwọ fúnra rẹ ni kí o mú `tar.gz` dójúìwọ̀n.
+Wá àwọn ìmúdójúìwọ̀n nínú tray tàbí ní **Settings → More → Updates**. Flash ń gba àwọn ẹ̀yà tuntun láti GitHub lẹ́ẹ̀kan lójúmọ́, ó sì máa ń fi wọ́n sí i nígbà tí o bá pa á. Ìwọ fúnra rẹ ni kí o mú `tar.gz` dójúìwọ̀n.
 
 <a id="quick-start"></a>
 
 ## Bí a ṣe bẹ̀rẹ̀
 
-1. Ṣí Opensky kí o sì tẹ̀lé ìṣètò. Ó máa dán gbohùngbohùn wò, ó máa ràn ọ́ lọ́wọ́ láti yan AI, ó sì máa béèrè àyè tí ó nílò.
+1. Ṣí Flash kí o sì tẹ̀lé ìṣètò. Ó máa dán gbohùngbohùn wò, ó máa ràn ọ́ lọ́wọ́ láti yan AI, ó sì máa béèrè àyè tí ó nílò.
 2. Kò sí àkáǹtì? Yan **Decide later** kí o sì parí ìṣètò. Lẹ́yìn náà tẹ `label Ẹ káàbọ̀` sínú ọ̀pá náà kí o sì tẹ <kbd>Enter</kbd>. Àmì kan máa hàn fún ìgbà díẹ̀. [`open downloads`](../commands.md) máa ń ṣí àpò Downloads rẹ.
-3. Opensky máa ń béèrè kí ó tó fi nǹkan ránṣẹ́, rà á, pa á rẹ́, gbé e, tàbí gba á sílẹ̀. Tẹ tàbí sọ **Allow**. Láti sanwó tàbí pa nǹkan rẹ́, o gbọ́dọ̀ tẹ asin tàbí àwọn bọ́tìnnì.
+3. Flash máa ń béèrè kí ó tó fi nǹkan ránṣẹ́, rà á, pa á rẹ́, gbé e, tàbí gba á sílẹ̀. Tẹ tàbí sọ **Allow**. Láti sanwó tàbí pa nǹkan rẹ́, o gbọ́dọ̀ tẹ asin tàbí àwọn bọ́tìnnì.
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Flash**
 
 Ohùn wà nínú Mac àti Windows. Níbẹ̀, ọ̀rọ̀ rẹ máa ń di ọ̀rọ̀ kíkọ lórí kọ̀ǹpútà rẹ bí o kò bá yí i padà. Nínú ìjíròrò tààrà, ohùn rẹ máa ń lọ sí AI náà. ChatGPT náà máa ń gbọ́ ọ tààrà bí **Turn speech into text on this computer** bá wà ní pípa, bí ó ṣe rí ní ìbẹ̀rẹ̀ lórí Linux. Wo **Settings → Voice** kí o tó sọ̀rọ̀. Bí gbohùngbohùn bá wà ní pípa, ṣí **Settings → Access**.
 
@@ -75,7 +75,7 @@ Tẹ **Stop** lórí igi tàbí ní àgbègbè àmì ètò láti parí pínpín 
 
 ## Rírà pẹ̀lú ohùn
 
-Nínú fídíò Opensky rí Instax Mini 13 aláwọ̀ pínkì ní JB Hi-Fi, ó ṣí àyẹ̀wò àwọn oníbàárà, ó sì fi kámẹ́rà sínú agbọ̀n nígbà tí a ní kó ṣe bẹ́ẹ̀. Ìdánwò Linux pẹ̀lú GPT-6.3 Astra àti **Fast** gba ìṣẹ́jú àáyá 73. A gé ìdúró kúrò, a fi ohùn ìtàn àti orin kún un.
+Nínú fídíò Flash rí Instax Mini 13 aláwọ̀ pínkì ní JB Hi-Fi, ó ṣí àyẹ̀wò àwọn oníbàárà, ó sì fi kámẹ́rà sínú agbọ̀n nígbà tí a ní kó ṣe bẹ́ẹ̀. Ìdánwò Linux pẹ̀lú GPT-6.3 Astra àti **Fast** gba ìṣẹ́jú àáyá 73. A gé ìdúró kúrò, a fi ohùn ìtàn àti orin kún un.
 
 [![Rírà pẹ̀lú ohùn · 33 s](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -85,11 +85,11 @@ Nínú fídíò Opensky rí Instax Mini 13 aláwọ̀ pínkì ní JB Hi-Fi, ó �
 
 [**3:40 · 2048 → LibreOffice → Excalidraw → àwòrán ẹ̀yìn ojú iṣẹ́ tuntun**](https://saadkamal.github.io/opensky/#stargazing)
 
-### Àwọn fèrèsé Opensky
+### Àwọn fèrèsé Flash
 
-| **Ask Opensky** | **Settings** |
+| **Ask Flash** | **Settings** |
 | --- | --- |
-| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| ![Ask Flash](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
 | **Your AI** | **Access** |
 | ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
@@ -97,9 +97,9 @@ Nínú fídíò Opensky rí Instax Mini 13 aláwọ̀ pínkì ní JB Hi-Fi, ó �
 
 <a id="compare"></a>
 
-## Ìfiwéra Opensky àti OpenAI Skydive
+## Ìfiwéra Flash àti OpenAI Skydive
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Flash | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Ìgbàsílẹ̀ | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Yan ìsopọ̀ | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -109,9 +109,9 @@ Nínú fídíò Opensky rí Instax Mini 13 aláwọ̀ pínkì ní JB Hi-Fi, ó �
 
 **Ṣé mo lè fi ohùn pàṣẹ láìsí íńtánẹ́ẹ̀tì?** Bẹ́ẹ̀ ni. **Keep it on this Mac** / **this PC** — Ìkọ̀kọ̀ ni, ọ̀fẹ́ sì ni lẹ́yìn gbígba 1.9 GB sílẹ̀ lẹ́ẹ̀kan. [Àwòṣe inú kọ̀ǹpútà](#local)
 
-**Kí ni mo lè ní kí Opensky ṣe?** “Fi bọ́tìnì tó ń pa ohùn máìkì hàn mí.”
+**Kí ni mo lè ní kí Flash ṣe?** “Fi bọ́tìnì tó ń pa ohùn máìkì hàn mí.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Flash vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -155,7 +155,7 @@ npm run opensky -- whisper
 
 ## Àṣírí
 
-Gemini Live àti MiniCPM Live ń pín gbohùngbohùn àti ìbojú àkọ́kọ́ bí o bá dákẹ́. MiniCPM ń ṣiṣẹ́ nínú kọ̀ǹpútà, ó sì lè fi fáìlì ìgbà díẹ̀ sílẹ̀ tí ó bá dá dúró lójijì. **Start listening when Opensky opens** ń bẹ̀rẹ̀ pínpín nígbà tí o ṣí ètò náà. Ti fèrèsé àṣírí, kí o sì wo ohun tí àwòṣe ń ṣe. Ó lè yan ibi tí kò tọ́ tàbí gba ọ̀rọ̀ ojú ìwé bí àṣẹ.
+Gemini Live àti MiniCPM Live ń pín gbohùngbohùn àti ìbojú àkọ́kọ́ bí o bá dákẹ́. MiniCPM ń ṣiṣẹ́ nínú kọ̀ǹpútà, ó sì lè fi fáìlì ìgbà díẹ̀ sílẹ̀ tí ó bá dá dúró lójijì. **Start listening when Flash opens** ń bẹ̀rẹ̀ pínpín nígbà tí o ṣí ètò náà. Ti fèrèsé àṣírí, kí o sì wo ohun tí àwòṣe ń ṣe. Ó lè yan ibi tí kò tọ́ tàbí gba ọ̀rọ̀ ojú ìwé bí àṣẹ.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -175,13 +175,13 @@ Ní M3 Max tó ní 48 GB, Whisper tó ti ṣetán béèrè yíyí ojú ìwé l�
 | Qwen3-VL 4B · Ollama | 2.33 s | 7/7 |
 | Qwen3-VL 8B · Ollama | 4.94 s | 7/7 |
 
-[Opensky](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
+[Flash](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
 
 <a id="costs"></a>
 
 ## Iye owó
 
-Opensky jẹ́ ọ̀fẹ́. Àṣẹ àti àwòṣe inú kọ̀ǹpútà kò ná owó API. ChatGPT ń lo ìpín Codex. Ìṣírò USD ní àṣẹ 30 tó gba ìṣẹ́jú àáyá mẹ́fà ní wákàtí kan, ìṣe àti ìtẹ̀lé fún àṣẹ kọ̀ọ̀kan, àti ìpàdé tuntun lẹ́yìn àṣẹ mẹ́ta. Ìlà Gemini Live méjì yàtọ̀ ní ìgbà pínpín.
+Flash jẹ́ ọ̀fẹ́. Àṣẹ àti àwòṣe inú kọ̀ǹpútà kò ná owó API. ChatGPT ń lo ìpín Codex. Ìṣírò USD ní àṣẹ 30 tó gba ìṣẹ́jú àáyá mẹ́fà ní wákàtí kan, ìṣe àti ìtẹ̀lé fún àṣẹ kọ̀ọ̀kan, àti ìpàdé tuntun lẹ́yìn àṣẹ mẹ́ta. Ìlà Gemini Live méjì yàtọ̀ ní ìgbà pínpín.
 
 | Ìsopọ̀ | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -219,4 +219,4 @@ npm start
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/commands.js`](../../app/commands.js) · [`app/main.js`](../../app/main.js) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) · [MIT](../../LICENSE) · [Demo](../../demo/README.md#credits)
 
-Opensky jẹ́ iṣẹ́ olómìnira lábẹ́ ìwé àṣẹ MIT. O lè lò ó, yí i padà, tàbí ṣe ẹ̀dà tirẹ̀. Kò nílò àkọọ́lẹ̀ Opensky tàbí olupin àdáni. Àwọn iṣẹ́ àti àwòṣe ẹlòmíràn ní òfin tiwọn. Ẹ̀tọ́ ẹ̀dà 2026 Saad Kamal àti àwọn olùkópa Opensky.
+Flash jẹ́ iṣẹ́ olómìnira lábẹ́ ìwé àṣẹ MIT. O lè lò ó, yí i padà, tàbí ṣe ẹ̀dà tirẹ̀. Kò nílò àkọọ́lẹ̀ Flash tàbí olupin àdáni. Àwọn iṣẹ́ àti àwòṣe ẹlòmíràn ní òfin tiwọn. Ẹ̀tọ́ ẹ̀dà 2026 Saad Kamal àti àwọn olùkópa Flash.

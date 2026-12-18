@@ -1,20 +1,20 @@
 [← Diller](README.md) · Türkçe · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Flash"></a>
 </p>
 
-# Opensky — OpenAI Skydive’a en iyi açık kaynaklı alternatif
+# Flash — OpenAI Skydive’a en iyi açık kaynaklı alternatif
 
-**Opensky, macOS, Windows ve Linux için ücretsiz bir yapay zekâ asistanıdır.** Hangi uygulamaları açacağını, nereye tıklayacağını ve farklı pencerelere ne yazacağını sesle veya metinle belirtin. [ChatGPT](#connections)’yi Codex üzerinden kullanın ya da [Gemini Live](#connections)’ı seçin. [Ollama](#local) ve [Whisper](#local) ile çevrimdışı çalışabilirsiniz.
+**Flash, macOS, Windows ve Linux için ücretsiz bir yapay zekâ asistanıdır.** Hangi uygulamaları açacağını, nereye tıklayacağını ve farklı pencerelere ne yazacağını sesle veya metinle belirtin. [ChatGPT](#connections)’yi Codex üzerinden kullanın ya da [Gemini Live](#connections)’ı seçin. [Ollama](#local) ve [Whisper](#local) ile çevrimdışı çalışabilirsiniz.
 
-**[İndirme](#download)** · [Sesle alışveriş · 33 s](https://saadkamal.github.io/opensky/#demo) · [İlk kurulum](#quick-start) · [Opensky ve OpenAI Skydive karşılaştırması](#compare)
+**[İndirme](#download)** · [Sesle alışveriş · 33 s](https://saadkamal.github.io/opensky/#demo) · [İlk kurulum](#quick-start) · [Flash ve OpenAI Skydive karşılaştırması](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Sesle alışveriş · 33 s"></a>
 </p>
 
-**“Yorumları gösterebilir misin?”** Opensky, pembe fotoğraf makinesinin sayfasındaki tek yorumun beyaz modelle ilgili olduğunu fark ediyor.
+**“Yorumları gösterebilir misin?”** Flash, pembe fotoğraf makinesinin sayfasındaki tek yorumun beyaz modelle ilgili olduğunu fark ediyor.
 
 [Yerel komutlar](#commands) · [Bağlantı ve model seçimi](#connections) · [Yerel modelleri çalıştırma](#local) · [Yanıt süresi](#latency) · [Ücretler](#costs) · [Kaynak koddan derleme](#build-from-source)
 
@@ -22,29 +22,29 @@
 
 ## İndirme
 
-[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Flash 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | İşletim sistemi | İndirme | Kurulum |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.1 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | DMG dosyasını açıp Opensky’ı **Applications** klasörüne sürükleyin. |
-| Windows · x64 · 0.9.1 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | `Setup.exe` dosyasını çalıştırın. ZIP kullanırsanız klasörün tamamını çıkarıp `Opensky.exe` dosyasını açın. |
-| Linux · x64 · 0.9.1 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | [Gerekli masaüstü araçlarını](../linux.md) kurun. Arşivi açıp `./opensky` komutunu çalıştırın. AppImage’ı çalıştırmak için (`chmod +x Opensky-0.9.1-linux-x64.AppImage && ./Opensky-0.9.1-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.1 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | DMG dosyasını açıp Flash’ı **Applications** klasörüne sürükleyin. |
+| Windows · x64 · 0.9.1 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | `Setup.exe` dosyasını çalıştırın. ZIP kullanırsanız klasörün tamamını çıkarıp `Flash.exe` dosyasını açın. |
+| Linux · x64 · 0.9.1 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | [Gerekli masaüstü araçlarını](../linux.md) kurun. Arşivi açıp `./opensky` komutunu çalıştırın. AppImage’ı çalıştırmak için (`chmod +x Flash-0.9.1-linux-x64.AppImage && ./Flash-0.9.1-linux-x64.AppImage`). |
 
 Mac ve Windows paketleri imzalıdır. Mac uygulaması ve disk görüntüsü Apple tarafından noter onayından geçirilmiştir. X11’de `xdotool` kullanılır. Omarchy’de paneli yüzer yapmak ve kısayol atamak için Hyprland kılavuzunu izleyin. Hyprland kullanırken yalnızca bir ekranı etkin bırakın.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-Güncellemeleri sistem tepsisinden veya **Settings → More → Updates** bölümünden arayın. Opensky günde bir kez GitHub’dan yeni sürümleri alır ve siz kapattığınızda yükler. `tar.gz` arşivini kendiniz güncellersiniz.
+Güncellemeleri sistem tepsisinden veya **Settings → More → Updates** bölümünden arayın. Flash günde bir kez GitHub’dan yeni sürümleri alır ve siz kapattığınızda yükler. `tar.gz` arşivini kendiniz güncellersiniz.
 
 <a id="quick-start"></a>
 
 ## İlk kurulum
 
-1. Opensky’yi açın ve kurulumu izleyin. Mikrofonunuzu dener, yapay zekâ seçmenize yardım eder ve gereken erişimi ister.
+1. Flash’yi açın ve kurulumu izleyin. Mikrofonunuzu dener, yapay zekâ seçmenize yardım eder ve gereken erişimi ister.
 2. Hesabınız yok mu? **Decide later** seçeneğini seçin ve kurulumu bitirin. Sonra çubuğa `label Merhaba` yazıp <kbd>Enter</kbd>’a basın. Kısa süre bir etiket görünür. [`open downloads`](../commands.md) İndirilenler klasörünü açar.
-3. Opensky bir şeyi göndermeden, satın almadan, silmeden, taşımadan veya kaydetmeden önce sorar. **Allow** düğmesine basın ya da söyleyin. Ödeme ve silme için tıklamanız veya tuşlara basmanız gerekir.
+3. Flash bir şeyi göndermeden, satın almadan, silmeden, taşımadan veya kaydetmeden önce sorar. **Allow** düğmesine basın ya da söyleyin. Ödeme ve silme için tıklamanız veya tuşlara basmanız gerekir.
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Flash**
 
 Ses özelliği Mac ve Windows’ta hazır gelir. Orada söyledikleriniz varsayılan olarak bilgisayarınızda metne dönüşür. Canlı konuşmada sesiniz o yapay zekâya gider. **Turn speech into text on this computer** kapalıysa ChatGPT de sizi doğrudan duyar. Linux’ta başlangıçta böyledir. Konuşmadan önce **Settings → Voice** bölümüne bakın. Mikrofon kapalıysa **Settings → Access** bölümünü açın.
 
@@ -75,7 +75,7 @@ Yerel komutları yazmadan önce etkin akışı kapatmak için çubuktan veya sis
 
 ## Sesle alışveriş
 
-Videoda Opensky, JB Hi‑Fi’de pembe bir Instax Mini 13 buluyor, incelemeleri açıyor ve istek üzerine kamerayı sepete ekliyor. Linux’ta GPT-6.3 Astra ve **Fast** modu ile gerçek işlem 73 saniye sürdü. Videodan beklemeler çıkarıldı, seslendirme ve müzik eklendi.
+Videoda Flash, JB Hi‑Fi’de pembe bir Instax Mini 13 buluyor, incelemeleri açıyor ve istek üzerine kamerayı sepete ekliyor. Linux’ta GPT-6.3 Astra ve **Fast** modu ile gerçek işlem 73 saniye sürdü. Videodan beklemeler çıkarıldı, seslendirme ve müzik eklendi.
 
 [![Sesle alışveriş · 33 s](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -85,11 +85,11 @@ Videoda Opensky, JB Hi‑Fi’de pembe bir Instax Mini 13 buluyor, incelemeleri 
 
 [**3:40 · 2048 → LibreOffice → Excalidraw → yeni bir masaüstü duvar kâğıdı**](https://saadkamal.github.io/opensky/#stargazing)
 
-### Opensky ekranları
+### Flash ekranları
 
-| **Ask Opensky** | **Settings** |
+| **Ask Flash** | **Settings** |
 | --- | --- |
-| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| ![Ask Flash](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
 | **Your AI** | **Access** |
 | ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
@@ -97,9 +97,9 @@ Videoda Opensky, JB Hi‑Fi’de pembe bir Instax Mini 13 buluyor, incelemeleri 
 
 <a id="compare"></a>
 
-## Opensky ve OpenAI Skydive karşılaştırması
+## Flash ve OpenAI Skydive karşılaştırması
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Flash | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | İndirme | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Bağlantı ve model seçimi | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -109,9 +109,9 @@ Videoda Opensky, JB Hi‑Fi’de pembe bir Instax Mini 13 buluyor, incelemeleri 
 
 **İnternet olmadan sesli komut verebilir miyim?** Evet. **Keep it on this Mac** / **this PC** — Tek bir 1.9 GB indirmeden sonra özel ve ücretsiz. [Yerel modelleri çalıştırma](#local)
 
-**Opensky’den ne isteyebilirim?** “Mikrofonu sessize alma düğmesini göster.”
+**Flash’den ne isteyebilirim?** “Mikrofonu sessize alma düğmesini göster.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Flash vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -155,7 +155,7 @@ npm run opensky -- whisper
 
 ## Gizlilik ve denetim
 
-Gemini Live ve MiniCPM Live sessizlikte de mikrofonu ve birincil ekranı paylaşır. MiniCPM veriyi yerelde işler ve beklenmeyen kapanışta geçici medya dosyaları bırakabilir. **Start listening when Opensky opens** etkinse paylaşım uygulama açılır açılmaz başlar. Özel pencereleri kapatın ve eylemleri izleyin. Bir model yanlış pencereyi seçebilir veya sayfa içeriğini talimat sanabilir. Güvendiğiniz yerel sunucuları kullanın. Yerel bağlantılar kendiliğinden buluta geçmez. Panonun içeriği ekran görüntüsüyle değiştirilir. Kayıtları sisteminizdeki yedekleme ve eşitleme araçları kopyalayabilir.
+Gemini Live ve MiniCPM Live sessizlikte de mikrofonu ve birincil ekranı paylaşır. MiniCPM veriyi yerelde işler ve beklenmeyen kapanışta geçici medya dosyaları bırakabilir. **Start listening when Flash opens** etkinse paylaşım uygulama açılır açılmaz başlar. Özel pencereleri kapatın ve eylemleri izleyin. Bir model yanlış pencereyi seçebilir veya sayfa içeriğini talimat sanabilir. Güvendiğiniz yerel sunucuları kullanın. Yerel bağlantılar kendiliğinden buluta geçmez. Panonun içeriği ekran görüntüsüyle değiştirilir. Kayıtları sisteminizdeki yedekleme ve eşitleme araçları kopyalayabilir.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -175,13 +175,13 @@ Benzetilmiş masaüstü testinde konuşma sırasında arka plan maviden kırmız
 | Qwen3-VL 4B · Ollama | 2.33 s | 7/7 |
 | Qwen3-VL 8B · Ollama | 4.94 s | 7/7 |
 
-[Opensky](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
+[Flash](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
 
 <a id="costs"></a>
 
 ## Ücretler
 
-Opensky ücretsizdir. Yerel komut ve modeller API ücreti çıkarmaz. ChatGPT seçeneği Codex kotanızı kullanır. USD cinsinden tahmin, saatte altışar saniyelik 30 komut, komut başına bir eylem ve devam yanıtı ve üç komutta bir yeni oturum varsayar. İki Gemini Live satırında da komut sayısı aynı. Paylaşımın açık kaldığı süre farklıdır. Faturanız modele, paylaşıma ve oturum geçmişine bağlıdır.
+Flash ücretsizdir. Yerel komut ve modeller API ücreti çıkarmaz. ChatGPT seçeneği Codex kotanızı kullanır. USD cinsinden tahmin, saatte altışar saniyelik 30 komut, komut başına bir eylem ve devam yanıtı ve üç komutta bir yeni oturum varsayar. İki Gemini Live satırında da komut sayısı aynı. Paylaşımın açık kaldığı süre farklıdır. Faturanız modele, paylaşıma ve oturum geçmişine bağlıdır.
 
 | Bağlantı | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -219,4 +219,4 @@ Biçim denetimi ve çevrimdışı testler için `npm run check`, yalıtılmış 
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/commands.js`](../../app/commands.js) · [`app/main.js`](../../app/main.js) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) · [MIT](../../LICENSE) · [Demo](../../demo/README.md#credits)
 
-Opensky, MIT lisanslı bağımsız bir projedir. Uygulamayı kullanabilir, değiştirebilir ve çatallayabilirsiniz. Opensky hesabı veya özel sunucu gerekmez. Üçüncü taraf hizmet ve modellerin kendi koşulları vardır. Telif hakkı 2026 Saad Kamal ve Opensky katkıda bulunanları.
+Flash, MIT lisanslı bağımsız bir projedir. Uygulamayı kullanabilir, değiştirebilir ve çatallayabilirsiniz. Flash hesabı veya özel sunucu gerekmez. Üçüncü taraf hizmet ve modellerin kendi koşulları vardır. Telif hakkı 2026 Saad Kamal ve Flash katkıda bulunanları.

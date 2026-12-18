@@ -1,20 +1,20 @@
 [← ቋንቋዎች](README.md) · አማርኛ · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Flash"></a>
 </p>
 
-# Opensky — ለOpenAI Skydive ምርጡ ክፍት ምንጭ አማራጭ
+# Flash — ለOpenAI Skydive ምርጡ ክፍት ምንጭ አማራጭ
 
-**Opensky በmacOS፣ Windows እና Linux ላይ የሚሠራ ነፃ የAI ረዳት ነው።** መተግበሪያዎችን እንዲከፍት፣ እንዲጫን ወይም በተለያዩ መስኮቶች እንዲጽፍ በድምፅ ወይም በጽሑፍ ይጠይቁት። [ChatGPT](#connections)ን በCodex በኩል ወይም [Gemini Live](#connections)ን ይጠቀሙ። ያለ በይነመረብ ለመሥራት [Ollama](#local) እና [Whisper](#local)ን ይምረጡ።
+**Flash በmacOS፣ Windows እና Linux ላይ የሚሠራ ነፃ የAI ረዳት ነው።** መተግበሪያዎችን እንዲከፍት፣ እንዲጫን ወይም በተለያዩ መስኮቶች እንዲጽፍ በድምፅ ወይም በጽሑፍ ይጠይቁት። [ChatGPT](#connections)ን በCodex በኩል ወይም [Gemini Live](#connections)ን ይጠቀሙ። ያለ በይነመረብ ለመሥራት [Ollama](#local) እና [Whisper](#local)ን ይምረጡ።
 
-**[ማውረድ](#download)** · [በድምፅ መግዛት · 33 s](https://saadkamal.github.io/opensky/#demo) · [የመጀመሪያ ማዋቀር](#quick-start) · [Opensky እና OpenAI Skydive](#compare)
+**[ማውረድ](#download)** · [በድምፅ መግዛት · 33 s](https://saadkamal.github.io/opensky/#demo) · [የመጀመሪያ ማዋቀር](#quick-start) · [Flash እና OpenAI Skydive](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="በድምፅ መግዛት · 33 s"></a>
 </p>
 
-**“የገዢዎችን አስተያየት ልታሳየኝ ትችላለህ?”** Opensky በሮዝ ካሜራው ገጽ ላይ ያለው ብቸኛው አስተያየት ስለ ነጩ ካሜራ መሆኑን ጠቁሟል።
+**“የገዢዎችን አስተያየት ልታሳየኝ ትችላለህ?”** Flash በሮዝ ካሜራው ገጽ ላይ ያለው ብቸኛው አስተያየት ስለ ነጩ ካሜራ መሆኑን ጠቁሟል።
 
 [የአካባቢ ትዕዛዞች](#commands) · [ግንኙነት መምረጥ](#connections) · [በኮምፒውተርዎ ላይ ሞዴል ማስኬድ](#local) · [የምላሽ ፍጥነት](#latency) · [ወጪ](#costs) · [ከምንጭ ኮድ መገንባት](#build-from-source)
 
@@ -22,29 +22,29 @@
 
 ## ማውረድ
 
-[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Flash 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | ስርዓት | ማውረድ | መጫን |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.1 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | DMG ይክፈቱና Openskyን ወደ **Applications** ይጎትቱ። |
-| Windows · x64 · 0.9.1 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | `Setup.exe` ያስኪዱ። ZIP ከመረጡ ሙሉ ማኅደሩን ፈትተው `Opensky.exe` ይክፈቱ። |
-| Linux · x64 · 0.9.1 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | [የዴስክቶፕ መሣሪያዎችን](../linux.md) ይጫኑ፣ ፋይሉን ይፍቱና `./opensky` ያስኪዱ። ለAppImage (`chmod +x Opensky-0.9.1-linux-x64.AppImage && ./Opensky-0.9.1-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.1 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | DMG ይክፈቱና Flashን ወደ **Applications** ይጎትቱ። |
+| Windows · x64 · 0.9.1 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | `Setup.exe` ያስኪዱ። ZIP ከመረጡ ሙሉ ማኅደሩን ፈትተው `Flash.exe` ይክፈቱ። |
+| Linux · x64 · 0.9.1 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | [የዴስክቶፕ መሣሪያዎችን](../linux.md) ይጫኑ፣ ፋይሉን ይፍቱና `./opensky` ያስኪዱ። ለAppImage (`chmod +x Flash-0.9.1-linux-x64.AppImage && ./Flash-0.9.1-linux-x64.AppImage`). |
 
 የMac እና Windows ጥቅሎች በዲጂታል ተፈርመዋል። Apple የMac ፕሮግራሙንና የዲስክ ምስሉን አረጋግጧል። X11 ላይ `xdotool` ያስፈልጋል። Omarchy ላይ ተንሳፋፊ አሞሌና አቋራጮችን ለማዘጋጀት የHyprland መመሪያውን ይከተሉ። Hyprland አንድ ንቁ ማሳያ ይጠይቃል።
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-ዝማኔዎችን በትሬው ውስጥ ወይም በ**Settings → More → Updates** ይፈልጉ። Opensky አዲስ ስሪቶችን በቀን አንዴ ከGitHub ያወርዳል፣ ሲዘጉትም ይጭናቸዋል። `tar.gz` ፋይሉን እራስዎ ያዘምኑ።
+ዝማኔዎችን በትሬው ውስጥ ወይም በ**Settings → More → Updates** ይፈልጉ። Flash አዲስ ስሪቶችን በቀን አንዴ ከGitHub ያወርዳል፣ ሲዘጉትም ይጭናቸዋል። `tar.gz` ፋይሉን እራስዎ ያዘምኑ።
 
 <a id="quick-start"></a>
 
 ## የመጀመሪያ ማዋቀር
 
-1. Openskyን ይክፈቱና ማዋቀሩን ይከተሉ። ማይክሮፎንዎን ይሞክራል፣ AI እንዲመርጡ ይረዳዎታል፣ የሚያስፈልገውንም ፈቃድ ይጠይቃል።
+1. Flashን ይክፈቱና ማዋቀሩን ይከተሉ። ማይክሮፎንዎን ይሞክራል፣ AI እንዲመርጡ ይረዳዎታል፣ የሚያስፈልገውንም ፈቃድ ይጠይቃል።
 2. መለያ የለዎትም? **Decide later**ን ይምረጡና ማዋቀሩን ይጨርሱ። ከዚያ በአሞሌው ውስጥ `label ሰላም` ብለው ይጻፉና <kbd>Enter</kbd>ን ይጫኑ። መለያ ጽሑፍ ለአጭር ጊዜ ይታያል። [`open downloads`](../commands.md) የውርዶች አቃፊዎን ይከፍታል።
-3. Opensky አንድ ነገር ከመላኩ፣ ከመግዛቱ፣ ከመሰረዙ፣ ከማዛወሩ ወይም ከመቅዳቱ በፊት ይጠይቃል። **Allow**ን ይጫኑ ወይም ይናገሩ። ለመክፈል ወይም ለመሰረዝ ጠቅ ማድረግ ወይም ቁልፎቹን መጫን አለብዎት።
+3. Flash አንድ ነገር ከመላኩ፣ ከመግዛቱ፣ ከመሰረዙ፣ ከማዛወሩ ወይም ከመቅዳቱ በፊት ይጠይቃል። **Allow**ን ይጫኑ ወይም ይናገሩ። ለመክፈል ወይም ለመሰረዝ ጠቅ ማድረግ ወይም ቁልፎቹን መጫን አለብዎት።
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Flash**
 
 ድምፅ በMac እና Windows ላይ ተካቷል። እዚያ ንግግርዎ በነባሪ በኮምፒውተርዎ ላይ ወደ ጽሑፍ ይቀየራል። በቀጥታ ውይይት ድምፅዎ ወደዚያ AI ይሄዳል። **Turn speech into text on this computer** ከጠፋ፣ በLinux መጀመሪያ ላይ እንደሚሆነው፣ ChatGPTም በቀጥታ ይሰማዎታል። ከመናገርዎ በፊት **Settings → Voice**ን ይመልከቱ። ማይክሮፎኑ ከጠፋ **Settings → Access**ን ይክፈቱ።
 
@@ -75,7 +75,7 @@
 
 ## በድምፅ መግዛት
 
-በማሳያው Opensky በJB Hi-Fi ሮዝ Instax Mini 13 አግኝቶ የገዢዎችን አስተያየት ከፈተ፣ ሲጠየቅም ካሜራውን ወደ ቅርጫት ጨመረ። በLinux ላይ በGPT-6.3 Astra እና **Fast** ሙከራው 73 ሰከንድ ወሰደ። የቪዲዮው እረፍቶች ተቆርጠዋል፣ ትረካና ሙዚቃ ተጨምሯል።
+በማሳያው Flash በJB Hi-Fi ሮዝ Instax Mini 13 አግኝቶ የገዢዎችን አስተያየት ከፈተ፣ ሲጠየቅም ካሜራውን ወደ ቅርጫት ጨመረ። በLinux ላይ በGPT-6.3 Astra እና **Fast** ሙከራው 73 ሰከንድ ወሰደ። የቪዲዮው እረፍቶች ተቆርጠዋል፣ ትረካና ሙዚቃ ተጨምሯል።
 
 [![በድምፅ መግዛት · 33 s](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -85,11 +85,11 @@
 
 [**3:40 · 2048 → LibreOffice → Excalidraw → አዲስ የዴስክቶፕ ዳራ**](https://saadkamal.github.io/opensky/#stargazing)
 
-### የOpensky መስኮቶች
+### የFlash መስኮቶች
 
-| **Ask Opensky** | **Settings** |
+| **Ask Flash** | **Settings** |
 | --- | --- |
-| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| ![Ask Flash](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
 | **Your AI** | **Access** |
 | ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
@@ -97,9 +97,9 @@
 
 <a id="compare"></a>
 
-## Opensky እና OpenAI Skydive
+## Flash እና OpenAI Skydive
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Flash | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | ማውረድ | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | ግንኙነት መምረጥ | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -111,7 +111,7 @@
 
 **ምን ብዬ መጠየቅ እችላለሁ?** “ማይክሮፎኑን የማጠፊያ ቁልፍ አሳየኝ።”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Flash vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -155,7 +155,7 @@ npm run opensky -- whisper
 
 ## ግላዊነት
 
-Gemini Live እና MiniCPM Live ጸጥ ሲሉም ድምፅና ዋና ማያ ያጋራሉ። MiniCPM በዚሁ ኮምፒውተር ያከናውናል። ሲቋረጥ ጊዜያዊ ፋይሎች ሊቀሩ ይችላሉ። **Start listening when Opensky opens** ሲከፈት ወዲያው መጋራት ይጀምራል። የግል መስኮቶችን ይዝጉና እርምጃዎችን ይመልከቱ። ሞዴል የተሳሳተ መስኮት ሊመርጥ ወይም የገጽ ጽሑፍን ትዕዛዝ ሊመስለው ይችላል።
+Gemini Live እና MiniCPM Live ጸጥ ሲሉም ድምፅና ዋና ማያ ያጋራሉ። MiniCPM በዚሁ ኮምፒውተር ያከናውናል። ሲቋረጥ ጊዜያዊ ፋይሎች ሊቀሩ ይችላሉ። **Start listening when Flash opens** ሲከፈት ወዲያው መጋራት ይጀምራል። የግል መስኮቶችን ይዝጉና እርምጃዎችን ይመልከቱ። ሞዴል የተሳሳተ መስኮት ሊመርጥ ወይም የገጽ ጽሑፍን ትዕዛዝ ሊመስለው ይችላል።
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -175,13 +175,13 @@ Gemini Live እና MiniCPM Live ጸጥ ሲሉም ድምፅና ዋና ማያ ያ�
 | Qwen3-VL 4B · Ollama | 2.33 s | 7/7 |
 | Qwen3-VL 8B · Ollama | 4.94 s | 7/7 |
 
-[Opensky](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
+[Flash](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
 
 <a id="costs"></a>
 
 ## ወጪ
 
-Opensky ነፃ ነው። የአካባቢ ትዕዛዝና ሞዴል የAPI ክፍያ የላቸውም። ChatGPT የCodex ድርሻን ይጠቀማል። ግምቱ በUSD ሲሆን በሰዓት 30 ባለ6 ሰከንድ ትዕዛዝ፣ በትዕዛዝ አንድ እርምጃና ክትትል፣ በሦስት ትዕዛዝ አዲስ ክፍለ ጊዜ ይቆጥራል። የGemini Live ረድፎች መጋራት በቆየበት ጊዜ ይለያሉ።
+Flash ነፃ ነው። የአካባቢ ትዕዛዝና ሞዴል የAPI ክፍያ የላቸውም። ChatGPT የCodex ድርሻን ይጠቀማል። ግምቱ በUSD ሲሆን በሰዓት 30 ባለ6 ሰከንድ ትዕዛዝ፣ በትዕዛዝ አንድ እርምጃና ክትትል፣ በሦስት ትዕዛዝ አዲስ ክፍለ ጊዜ ይቆጥራል። የGemini Live ረድፎች መጋራት በቆየበት ጊዜ ይለያሉ።
 
 | ግንኙነት | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -219,4 +219,4 @@ npm start
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/commands.js`](../../app/commands.js) · [`app/main.js`](../../app/main.js) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) · [MIT](../../LICENSE) · [Demo](../../demo/README.md#credits)
 
-Opensky በMIT ፈቃድ ያለ ገለልተኛ ፕሮጀክት ነው። መጠቀም፣ መለወጥና ቅጂ መፍጠር ይችላሉ። የOpensky መለያ ወይም የግል አገልጋይ አያስፈልግም። የሌሎች ሞዴሎችና አገልግሎቶች የራሳቸው ውሎች አሏቸው። የቅጂ መብት 2026 Saad Kamal እና የOpensky አስተዋጽኦ አድራጊዎች።
+Flash በMIT ፈቃድ ያለ ገለልተኛ ፕሮጀክት ነው። መጠቀም፣ መለወጥና ቅጂ መፍጠር ይችላሉ። የFlash መለያ ወይም የግል አገልጋይ አያስፈልግም። የሌሎች ሞዴሎችና አገልግሎቶች የራሳቸው ውሎች አሏቸው። የቅጂ መብት 2026 Saad Kamal እና የFlash አስተዋጽኦ አድራጊዎች።

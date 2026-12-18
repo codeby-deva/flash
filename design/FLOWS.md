@@ -1,6 +1,6 @@
 # Every step
 
-What people do, what Opensky does and what happens when it goes wrong. Names like `mic` match the pictures in [SCREENS.md](SCREENS.md), and open directly in the prototype: `prototype.html#mic`.
+What people do, what Flash does and what happens when it goes wrong. Names like `mic` match the pictures in [SCREENS.md](SCREENS.md), and open directly in the prototype: `prototype.html#mic`.
 
 Every screen must appear here. `npm run check` looks for it.
 
@@ -16,20 +16,20 @@ flowchart LR
   ready -. "something off" .-> off-ready
 ```
 
-Windows has no `access` step. Linux has one system dialog there. Each step can be revisited with the back button, and closing the window keeps what’s done. Opening Opensky again returns to the same step.
+Windows has no `access` step. Linux has one system dialog there. Each step can be revisited with the back button, and closing the window keeps what’s done. Opening Flash again returns to the same step.
 
 ### 1. Welcome
 
-| Person | Opensky | Screen |
+| Person | Flash | Screen |
 | --- | --- | --- |
-| Opens Opensky for the first time | Plays three requests in the bar, so the idea lands without reading | `welcome`, `win-welcome` |
-| Presses **Set up Opensky** | Goes to the microphone | |
+| Opens Flash for the first time | Plays three requests in the bar, so the idea lands without reading | `welcome`, `win-welcome` |
+| Presses **Set up Flash** | Goes to the microphone | |
 
 Nothing is asked for, installed or sent on this screen.
 
 ### 2. Voice
 
-| Person | Opensky | Screen |
+| Person | Flash | Screen |
 | --- | --- | --- |
 | Sees the microphone | The large microphone and the main button do the same thing | `mic`, `win-mic` |
 | Presses it | macOS asks. Windows doesn’t, so listening starts at once | `mic-prompt` |
@@ -38,23 +38,23 @@ Nothing is asked for, installed or sent on this screen.
 
 | If | Then | Screen |
 | --- | --- | --- |
-| They press **Don’t Allow** | macOS won’t ask twice. Opensky says so and opens the exact page | `off-mic`, `off-mic-settings` |
-| They turn it on there | Opensky notices within a second and continues by itself | `voice-try` |
+| They press **Don’t Allow** | macOS won’t ask twice. Flash says so and opens the exact page | `off-mic`, `off-mic-settings` |
+| They turn it on there | Flash notices within a second and continues by itself | `voice-try` |
 | They choose **Continue without voice** or **Type instead** | Setup carries on, and every later step says “type” instead of “say” | `ai` |
-| They’re on Linux | Opensky says voice needs a guide for now, and offers typing | `linux-voice` |
+| They’re on Linux | Flash says voice needs a guide for now, and offers typing | `linux-voice` |
 | Nothing is heard for 8 seconds | The sentence under the heading suggests checking the right microphone is selected. **Skip** stays | `voice-try` |
 
 ### 3. Choose your AI
 
 Four ways in. All of them end with a model already chosen. People can press back and pick another at any time without losing the first one.
 
-| Person | Opensky | Screen |
+| Person | Flash | Screen |
 | --- | --- | --- |
 | Arrives | One large choice and three smaller ones | `ai`, `win-ai` |
 
 **ChatGPT**
 
-| Person | Opensky | Screen |
+| Person | Flash | Screen |
 | --- | --- | --- |
 | Chooses it | Installs OpenAI’s connector, then opens the browser | `chatgpt` |
 | Approves in the browser | Comes back to the front, picks the best model on their plan | `chatgpt-done` |
@@ -62,7 +62,7 @@ Four ways in. All of them end with a model already chosen. People can press back
 
 **On this computer**
 
-| Person | Opensky | Screen |
+| Person | Flash | Screen |
 | --- | --- | --- |
 | Chooses it | Checks memory and storage before offering anything | `local` |
 | Presses **Download** | Shows real progress and lets setup continue | `local-getting` |
@@ -71,7 +71,7 @@ Four ways in. All of them end with a model already chosen. People can press back
 
 **API key**
 
-| Person | Opensky | Screen |
+| Person | Flash | Screen |
 | --- | --- | --- |
 | Chooses it | Names the services it works with, and says where the key is kept | `key` |
 | Pastes a Google key | Recognizes it, selects Gemini 4 Live and says the voice goes to Google | `key-google` |
@@ -80,11 +80,11 @@ Four ways in. All of them end with a model already chosen. People can press back
 | Pastes something else | Lists the services again | `key-unknown` |
 | Presses **Continue** | Encrypts the key, makes one small request to prove it works, then continues | `access` |
 
-If the computer can’t encrypt, Opensky doesn’t save the key. It says it will ask again next time.
+If the computer can’t encrypt, Flash doesn’t save the key. It says it will ask again next time.
 
 **Your own server**
 
-| Person | Opensky | Screen |
+| Person | Flash | Screen |
 | --- | --- | --- |
 | Chooses it | Asks for an address, and a key if there is one | `server` |
 | Presses **Connect** | Lists the models, sends each likely one a small test picture, and grays out those that can’t see | `server-done` |
@@ -98,7 +98,7 @@ If the computer can’t encrypt, Opensky doesn’t save the key. It says it will
 
 macOS and Linux only.
 
-| Person | Opensky | Screen |
+| Person | Flash | Screen |
 | --- | --- | --- |
 | Arrives | Two rows. The whole row opens the right page | `access` |
 | Presses either row or the main button | Opens System Settings with a tile floating below it | `access-drag` |
@@ -106,11 +106,11 @@ macOS and Linux only.
 | Is on Linux | One “Share your screen” dialog covers both | `linux-share` |
 | Presses **Not now** | Says what won’t work. **Continue for now** | `off-access` |
 
-macOS may need Opensky to restart after seeing the screen is allowed. Opensky restarts itself and comes back to this step.
+macOS may need Flash to restart after seeing the screen is allowed. Flash restarts itself and comes back to this step.
 
 ### 5. Shortcut
 
-| Person | Opensky | Screen |
+| Person | Flash | Screen |
 | --- | --- | --- |
 | Presses both keys | The keys move, and the bar drops in where it will always be | `shortcut`, `shortcut-done`, `win-shortcut` |
 | Can’t, because another app has them | Offers another shortcut, already checked to be free | `settings-shortcut-taken` |
@@ -129,7 +129,7 @@ Each task can be skipped. If there are no screenshots on the desktop, task 3 mak
 
 ### 7. Ready
 
-| Person | Opensky | Screen |
+| Person | Flash | Screen |
 | --- | --- | --- |
 | Arrives | Daylight. Lists what’s on, and offers to open at login | `ready` |
 | Skipped something | Shows it in amber with **Turn on**. The main button still works | `off-ready` |
@@ -213,7 +213,7 @@ Marks disappear when the window under them moves, when the next request starts o
 | Windows tray | Right-click. A click opens the bar | `menu-tray` |
 | Windows taskbar | Right-click | `menu-taskbar` |
 
-The menu shows only what works now. While Opensky is busy, **Stop** is first: `menu-working`. If something is off, the fix is first: `menu-mic-off`.
+The menu shows only what works now. While Flash is busy, **Stop** is first: `menu-working`. If something is off, the fix is first: `menu-mic-off`.
 
 ## Settings
 
@@ -265,12 +265,12 @@ After any of these, the original request is kept, so nobody has to say it again.
 
 ## Updates
 
-| Step | Opensky | Screen |
+| Step | Flash | Screen |
 | --- | --- | --- |
 | They open the bar after updating, and the earlier version had saved **Every click and keystroke** | Says once that it now asks only when it matters. **Change** opens Ask before | `update-asks-less` |
 | They open the bar after setup, or after updating from an earlier version | Says that it gets new versions from GitHub once a day, before the first check. **Keep on** or **Turn off**. Not answered: it stays on | `update-daily` |
 | There’s a new version | Downloads it quietly. Shown only if they asked to check | `update-getting` |
 | It’s ready | Says so the next time the bar has nothing else to show. **Restart** or **Later**. Never restarts by itself | `update-ready` |
-| They choose Later, or say nothing | Installs it when Opensky quits. The menu says **Restart to update** | |
+| They choose Later, or say nothing | Installs it when Flash quits. The menu says **Restart to update** | |
 | This copy can’t replace itself | Says there’s a new version. **View release** or **Later** | `update-manual` |
-| The daily check or download fails | Says nothing and tries again the next day, or the next time Opensky starts | |
+| The daily check or download fails | Says nothing and tries again the next day, or the next time Flash starts | |

@@ -1,5 +1,5 @@
 // Small drawings for “Things you can say” in setup. These are fixed pictures
-// that ship with Opensky. Nothing from the screen or an AI ends up here.
+// that ship with Flash. Nothing from the screen or an AI ends up here.
 const box = (x, y, w, h, f = "#fff") =>
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f}"/>`,
   paper = (f) => `<rect width="118" height="72" fill="${f}"/>`;

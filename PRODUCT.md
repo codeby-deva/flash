@@ -1,14 +1,14 @@
-# The Opensky product guide
+# The Flash product guide
 
-Everything Opensky does, in one place: what each feature is for, how it behaves, the rules it has to follow, what it looks like, where it works and which files make it happen.
+Everything Flash does, in one place: what each feature is for, how it behaves, the rules it has to follow, what it looks like, where it works and which files make it happen.
 
 It’s written for someone who joined today. You don’t need to know the code to follow it. If you do want the code, every feature ends with the files and tests behind it.
 
-This guide describes **Opensky 0.9.1**.
+This guide describes **Flash 0.9.1**.
 
 **On this page**
 
-- [What Opensky is](#what-opensky-is)
+- [What Flash is](#what-opensky-is)
 - [How to use this guide](#how-to-use-this-guide)
 - [Everything at a glance](#everything-at-a-glance)
 - [What happens when you ask for something](#what-happens-when-you-ask-for-something)
@@ -19,17 +19,17 @@ This guide describes **Opensky 0.9.1**.
 - Behind it: [Privacy and data](#privacy-and-data) · [Windows, Mac and Linux](#windows-mac-and-linux) · [How the app is put together](#how-the-app-is-put-together) · [Testing and releasing](#testing-and-releasing)
 - [What isn’t done yet](#what-isnt-done-yet) · [Your first day](#your-first-day) · [Words we use](#words-we-use) · [Keeping this guide true](#keeping-this-guide-true)
 
-## What Opensky is
+## What Flash is
 
-Opensky is a free, open-source app for Mac, Windows and Linux. You say or type what you want, and it does it on your computer: it opens apps, points to buttons, clicks, scrolls and types. You choose which AI helps it, including one that runs entirely on your own computer.
+Flash is a free, open-source app for Mac, Windows and Linux. You say or type what you want, and it does it on your computer: it opens apps, points to buttons, clicks, scrolls and types. You choose which AI helps it, including one that runs entirely on your own computer.
 
 **Who it’s for.** People who don’t want to learn another app. Someone who has never opened a terminal should be able to install it, speak, and get something done. People who like to tinker can bring their own key, server or script.
 
 **What it promises.** When two ideas pull in different directions, these decide. The first one wins over the second, and so on.
 
-1. **You stay in charge.** Stop always works. Opensky asks before anything that would cost you something.
+1. **You stay in charge.** Stop always works. Flash asks before anything that would cost you something.
 2. **It never acts on the wrong thing.** If it isn’t sure the target is still the same, it stops instead of guessing.
-3. **You know where your things go.** If your voice, screen or key leaves the computer, Opensky names who gets it.
+3. **You know where your things go.** If your voice, screen or key leaves the computer, Flash names who gets it.
 4. **It works right away.** Good defaults, few choices and no terminal.
 5. **It stays out of the way.** A small bar, few questions, and your mouse stays yours.
 
@@ -91,7 +91,7 @@ Some topics have their own document, and this guide links to it instead of repea
 
 ## What happens when you ask for something
 
-This is the heart of Opensky. If you understand this part, the rest is detail.
+This is the heart of Flash. If you understand this part, the rest is detail.
 
 ```mermaid
 flowchart TD
@@ -101,13 +101,13 @@ flowchart TD
   W --> L{"A built-in command,<br/>number or workflow?"}
   L -- "yes" --> X["It runs on your computer.<br/>Nothing is sent"]
   L -- "no" --> P{"“Point to Save”, and just<br/>one button has that name?"}
-  P -- "yes" --> M["Opensky marks it.<br/>No AI"]
+  P -- "yes" --> M["Flash marks it.<br/>No AI"]
   P -- "no" --> S["Your words and a picture<br/>of the screen go to your AI"]
   S --> R{"What comes back?"}
   R -- "words" --> Z["The answer appears in the bar"]
   R -- "up to 8 steps" --> C["Every step is checked<br/>before the first one runs"]
   C --> Q{"Could this step<br/>cost you something?"}
-  Q -- "yes" --> K["Opensky asks you"]
+  Q -- "yes" --> K["Flash asks you"]
   Q -- "no" --> T
   K -- "Allow" --> T["Check that the target is still the same,<br/>then do it once"]
   K -- "no, or 24 seconds" --> H["It stops"]
@@ -115,7 +115,7 @@ flowchart TD
   N --> S
 ```
 
-**An example.** You say “Scroll down”. That’s a built-in command, so the page moves and nothing leaves your computer. Then you say “Tell Sam we’re over budget”. That isn’t built in, so your words and a picture of the screen go to your AI. It answers with steps: click the message box, type the words, press Return. Opensky checks the steps, clicks and types. Return would send the message, so it stops and shows you the exact words. You say “Allow”. It checks that you’re still in the same window, presses Return once, and looks at the screen again to see whether it worked.
+**An example.** You say “Scroll down”. That’s a built-in command, so the page moves and nothing leaves your computer. Then you say “Tell Sam we’re over budget”. That isn’t built in, so your words and a picture of the screen go to your AI. It answers with steps: click the message box, type the words, press Return. Flash checks the steps, clicks and types. Return would send the message, so it stops and shows you the exact words. You say “Allow”. It checks that you’re still in the same window, presses Return once, and looks at the screen again to see whether it worked.
 
 **A live conversation is different.** With Gemini Live or OpenAI Realtime, the AI hears you directly. Gemini Live also gets your screen about once a second while it listens. The checks, the questions and Stop are the same.
 
@@ -136,7 +136,7 @@ An AI has one tool, called `desktop`, and these are the only things it can do wi
 | `record` | Records the screen without sound | 1 to 15 seconds |
 | `wait` | Waits 400 milliseconds | |
 
-With every step, the AI must also say what the step causes: pay, delete, send, move, run, agree or nothing. That can only make Opensky ask more often, never less.
+With every step, the AI must also say what the step causes: pay, delete, send, move, run, agree or nothing. That can only make Flash ask more often, never less.
 
 ### Rules
 
@@ -146,16 +146,16 @@ With every step, the AI must also say what the step causes: pay, delete, send, m
 | **RUN-2** | An AI can ask for 1 to 8 steps at a time. All of them are checked before the first one runs. If one is wrong, none of them run. |
 | **RUN-3** | Only one task controls the desktop at a time. |
 | **RUN-4** | What’s on the screen, and what an AI says, is never treated as an instruction from you. |
-| **RUN-5** | With an API key or your own server, Opensky pauses after 20 rounds with the AI, so it can’t go on forever. |
-| **RUN-6** | When it isn’t listening, Opensky closes the connection to the AI 90 seconds after your last request. |
+| **RUN-5** | With an API key or your own server, Flash pauses after 20 rounds with the AI, so it can’t go on forever. |
+| **RUN-6** | When it isn’t listening, Flash closes the connection to the AI 90 seconds after your last request. |
 
 **Code and tests.** [main.js](app/main.js) decides what happens and carries out each step. [commands.js](app/commands.js) recognizes commands and checks every batch. Tests: [core](test/core.test.js), [typed command](test/typed-command.test.js), [chat completions](test/chat-completions.test.js).
 
 ## Setup
 
-The first few minutes. Setup shows what Opensky does, tries your microphone, helps you choose an AI, turns on what your computer needs to allow, teaches the shortcut and lets you practice three short requests on your own desktop. By the end, you’ve used it for real.
+The first few minutes. Setup shows what Flash does, tries your microphone, helps you choose an AI, turns on what your computer needs to allow, teaches the shortcut and lets you practice three short requests on your own desktop. By the end, you’ve used it for real.
 
-The order matters. Voice comes before the AI, because hearing it work is the moment Opensky makes sense, and it works on Mac and Windows before you’ve signed in to anything.
+The order matters. Voice comes before the AI, because hearing it work is the moment Flash makes sense, and it works on Mac and Windows before you’ve signed in to anything.
 
 | Step | What happens |
 | --- | --- |
@@ -165,7 +165,7 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 | Your AI | [Four ways in](#your-ai), or **Decide later** |
 | Permissions | [On a Mac and on Linux](#permissions). Windows doesn’t need this step |
 | Shortcut | You learn it by pressing it |
-| Practice | “Turn on dark mode”, “How do I make text bigger?” and “Put my screenshots in a folder”. They teach that Opensky can do things, show you things and ask first |
+| Practice | “Turn on dark mode”, “How do I make text bigger?” and “Put my screenshots in a folder”. They teach that Flash can do things, show you things and ask first |
 | Ready | Lists what’s on, and offers to open at login |
 
 ### Rules
@@ -174,7 +174,7 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 | --- | --- |
 | **SETUP-1** | Setup can always be finished. Every “no”, “not now” and failure has a way on. |
 | **SETUP-2** | Nothing is downloaded, installed or sent until someone presses the button for it. |
-| **SETUP-3** | Closing the window keeps what’s done. Opening Opensky again returns to the same step. |
+| **SETUP-3** | Closing the window keeps what’s done. Opening Flash again returns to the same step. |
 | **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window. |
 | **SETUP-5** | Practice uses the real bar and the real questions, so what people learn is true later. Each task can be skipped. |
 | **SETUP-6** | Someone who updates keeps their AI, keys and settings. They can open setup again under **Settings → More → Set up again**. |
@@ -218,13 +218,13 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 
 ## Your AI
 
-Opensky doesn’t have an AI of its own. You choose one, and you can change it whenever you like. There are four ways in, and each one ends with a model already picked.
+Flash doesn’t have an AI of its own. You choose one, and you can change it whenever you like. There are four ways in, and each one ends with a model already picked.
 
 | Way in | What it means | What it costs |
 | --- | --- | --- |
 | **Use ChatGPT** | Sign in with the account you have. Best for most people | Counts toward your plan |
 | **Keep it on this Mac** or **this PC** | A model called Qwen3-VL 2B runs on your computer. Nothing you say or show leaves it. Mac and Windows | Free, after one 1.9 GB download. Needs about 8 GB of memory and 3 GB of space |
-| **Use an API key** | Paste a key. Opensky recognizes whose it is | You pay that company |
+| **Use an API key** | Paste a key. Flash recognizes whose it is | You pay that company |
 | **Connect your own server** | Ollama, MonstarX Studio, LM Studio, vLLM, Azure OpenAI or anything else that speaks the OpenAI API | Up to you |
 
 **Which model you start with**
@@ -240,7 +240,7 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 
 **Two ways to talk to an AI.** Normally, your AI gets text and a picture of your screen only when you ask for something. In a **live conversation** it hears you directly and follows along until you stop. That feels quicker and costs more, and your voice goes to that company.
 
-**Follow-up questions.** With an API key, ChatGPT or your own server, Opensky remembers the conversation while the connection is open. With a key or your own server, that’s the last four questions and answers. If you ask in English about something it just said, it can answer from memory without another picture of your screen.
+**Follow-up questions.** With an API key, ChatGPT or your own server, Flash remembers the conversation while the connection is open. With a key or your own server, that’s the last four questions and answers. If you ask in English about something it just said, it can answer from memory without another picture of your screen.
 
 **From before 0.9.** If someone connected Ollama, MonstarX Studio or MiniCPM Live in 0.8, it keeps working. New connections to Ollama and Studio go through **Connect your own server**. MiniCPM Live can’t be chosen any more.
 
@@ -251,13 +251,13 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 | **AI-1** | The AI you have stays connected until the new one works. |
 | **AI-2** | A key is checked before it’s saved, with one small request that carries no voice, screen or request of yours. |
 | **AI-3** | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another. |
-| **AI-4** | Keys are encrypted by your system. If it can’t do that, Opensky doesn’t save the key. |
-| **AI-5** | Opensky never switches to another AI by itself, and a failed ChatGPT request never turns into API charges. |
+| **AI-4** | Keys are encrypted by your system. If it can’t do that, Flash doesn’t save the key. |
+| **AI-5** | Flash never switches to another AI by itself, and a failed ChatGPT request never turns into API charges. |
 | **AI-6** | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. |
 | **AI-7** | Only models that can see pictures are offered. Your own server’s models are tried with a tiny test picture, never with your screen. |
-| **AI-8** | Servers on the internet need encryption (`https`). Servers on this computer and your home network don’t, but Opensky warns you about the home network. |
+| **AI-8** | Servers on the internet need encryption (`https`). Servers on this computer and your home network don’t, but Flash warns you about the home network. |
 | **AI-9** | Downloads are checked against a fingerprint built into the app. They continue where they stopped, and a file that doesn’t match is deleted. |
-| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Opensky starts it read-only, so it can’t change files. |
+| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Flash starts it read-only, so it can’t change files. |
 
 ### Screens
 
@@ -299,11 +299,11 @@ More: [what each one costs](docs/costs.md) · [running it all locally](docs/loca
 
 ## Permissions
 
-Opensky can only see and click if your computer allows it. Each system does this differently.
+Flash can only see and click if your computer allows it. Each system does this differently.
 
 | | What it asks for | How |
 | --- | --- | --- |
-| Mac | Microphone, seeing the screen, and clicking and typing | The system asks for the microphone. For the other two, you drag Opensky into a list in System Settings |
+| Mac | Microphone, seeing the screen, and clicking and typing | The system asks for the microphone. For the other two, you drag Flash into a list in System Settings |
 | Windows | Nothing up front | The microphone has a switch in Windows Settings |
 | Linux, GNOME with Wayland | Sharing the screen and remote control | One system dialog covers both |
 | Linux, X11 and Hyprland | Nothing, but it needs [a few desktop tools](docs/linux.md) | You install them |
@@ -312,11 +312,11 @@ Opensky can only see and click if your computer allows it. Each system does this
 
 | Rule | What must stay true |
 | --- | --- |
-| **PERM-1** | Opensky never draws a fake system dialog in the app. |
-| **PERM-2** | A permission that’s off never blocks setup. Opensky says what won’t work and offers to fix it later. |
+| **PERM-1** | Flash never draws a fake system dialog in the app. |
+| **PERM-2** | A permission that’s off never blocks setup. Flash says what won’t work and offers to fix it later. |
 | **PERM-3** | It notices by itself when you’ve turned something on. You don’t have to come back and press a button. |
 | **PERM-4** | Dragging always has another way: the **+** button in the same list. |
-| **PERM-5** | On a Mac, Opensky can remove its own old entry from the list if that entry is broken. Only after you press the button, and it can never give itself access. |
+| **PERM-5** | On a Mac, Flash can remove its own old entry from the list if that entry is broken. Only after you press the button, and it can never give itself access. |
 | **PERM-6** | **Settings → Access → Test everything** checks it all at once. The picture it takes stays on your computer. |
 
 ### Screens
@@ -324,7 +324,7 @@ Opensky can only see and click if your computer allows it. Each system does this
 <table>
 <tr>
 <td align="center" width="33%"><img src="design/screens/access.jpg" width="280" alt="Two permissions"><br>Two permissions<br><code>access</code></td>
-<td align="center" width="33%"><img src="design/screens/access-drag.jpg" width="280" alt="Drag Opensky into the list"><br>Drag Opensky into the list<br><code>access-drag</code></td>
+<td align="center" width="33%"><img src="design/screens/access-drag.jpg" width="280" alt="Drag Flash into the list"><br>Drag Flash into the list<br><code>access-drag</code></td>
 <td align="center" width="33%"><img src="design/screens/access-done.jpg" width="280" alt="Both on"><br>Both on<br><code>access-done</code></td>
 </tr>
 <tr>
@@ -346,7 +346,7 @@ Opensky can only see and click if your computer allows it. Each system does this
 
 ## The bar
 
-The bar is Opensky, most of the time. It’s a small strip near the top of the screen, 240 by 42, in the color of the night sky. It gets bigger only when it has something to show, and it shrinks back.
+The bar is Flash, most of the time. It’s a small strip near the top of the screen, 240 by 42, in the color of the night sky. It gets bigger only when it has something to show, and it shrinks back.
 
 Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a Mac) and it opens and starts listening. Talk, or just type and it stops listening. Drag it where you like.
 
@@ -365,10 +365,10 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 
 | Rule | What must stay true |
 | --- | --- |
-| **BAR-1** | **Stop** is in the same place whenever Opensky is listening, working, recording or waiting. |
+| **BAR-1** | **Stop** is in the same place whenever Flash is listening, working, recording or waiting. |
 | **BAR-2** | The bar says what it’s doing, but never shows the words it’s typing. |
 | **BAR-3** | It gives the keyboard back to the window you came from before it acts there. |
-| **BAR-4** | It hides itself while Opensky looks at the screen or clicks below it, and then comes back. If you hid it, it stays hidden. |
+| **BAR-4** | It hides itself while Flash looks at the screen or clicks below it, and then comes back. If you hid it, it stays hidden. |
 | **BAR-5** | The bar can’t approve anything. Questions have their own window. |
 | **BAR-6** | If something goes wrong, your request is kept, so you don’t have to say it again. |
 | **BAR-7** | Everything in it works with the keyboard and has a name for screen readers. |
@@ -397,25 +397,25 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 
 ## Voice
 
-On a Mac and on Windows, voice works as soon as you install Opensky. A speech program called Whisper is inside the app and turns what you say into text on your computer. It’s free and works offline, and your AI only gets the text.
+On a Mac and on Windows, voice works as soon as you install Flash. A speech program called Whisper is inside the app and turns what you say into text on your computer. It’s free and works offline, and your AI only gets the text.
 
 | Who hears you | When |
 | --- | --- |
 | Only your computer | The normal way on a Mac and on Windows, with ChatGPT, any key or your own server |
 | The AI | In a live conversation. Also with ChatGPT if you turn off **Turn speech into text on this computer**, and on Linux with ChatGPT or OpenRouter if the model understands speech |
 
-**Why it feels quick.** Opensky starts turning your words into text during the short pause at the end of your sentence. If you keep talking, it throws that away and waits. A built-in command such as “Scroll down” can run in [about a quarter of a second](docs/fast-voice.md).
+**Why it feels quick.** Flash starts turning your words into text during the short pause at the end of your sentence. If you keep talking, it throws that away and waits. A built-in command such as “Scroll down” can run in [about a quarter of a second](docs/fast-voice.md).
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
-| **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Opensky names the company. |
+| **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Flash names the company. |
 | **VOICE-2** | If speech is turned into text here and that fails, voice stops. Your sound is never sent to an AI instead. |
 | **VOICE-3** | Opening the bar starts listening. Hiding it stops listening. You can turn the first part off. |
 | **VOICE-4** | When an AI hears you directly, opening the bar doesn’t start listening, unless you turned that on yourself. |
 | **VOICE-5** | Opening at login never turns on the microphone. |
-| **VOICE-6** | Opensky never saves your voice. |
+| **VOICE-6** | Flash never saves your voice. |
 | **VOICE-7** | If it didn’t catch what you said, it lets you try again. It doesn’t guess. |
 | **VOICE-8** | If the microphone delivers nothing for 5 seconds, for example because it was unplugged, listening ends. A quiet room is fine. |
 | **VOICE-9** | Voice is never the only way. Anything you can say, you can type. |
@@ -438,7 +438,7 @@ On a Mac and on Windows, voice works as soon as you install Opensky. A speech pr
 
 ## Built-in commands
 
-Opensky understands many short requests by itself. They run at once, don’t need an AI and don’t send a picture of your screen. They work even if you haven’t chosen an AI.
+Flash understands many short requests by itself. They run at once, don’t need an AI and don’t send a picture of your screen. They work even if you haven’t chosen an AI.
 
 | For | Try |
 | --- | --- |
@@ -458,11 +458,11 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 | Rule | What must stay true |
 | --- | --- |
 | **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece. |
-| **CMD-2** | “Hey Opensky”, “can you” and “please” are fine, but not needed. “Hey Opensky” doesn’t turn on the microphone. |
+| **CMD-2** | “Hey Flash”, “can you” and “please” are fine, but not needed. “Hey Flash” doesn’t turn on the microphone. |
 | **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that. |
 | **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command. |
 | **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way. |
-| **CMD-6** | `open` only starts apps on a fixed list. Opensky never searches for a program by a name it was given. |
+| **CMD-6** | `open` only starts apps on a fixed list. Flash never searches for a program by a name it was given. |
 
 ### Screens
 
@@ -476,39 +476,39 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 
 ## Seeing the screen
 
-Your AI needs to see the screen to help with it. Opensky takes a picture of your main screen when you ask for something, and another one after each batch of steps, so the AI can check what happened. Pictures are made smaller first: 1,440 pixels on the longest side.
+Your AI needs to see the screen to help with it. Flash takes a picture of your main screen when you ask for something, and another one after each batch of steps, so the AI can check what happened. Pictures are made smaller first: 1,440 pixels on the longest side.
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
-| **SEE-1** | Only the main screen is shared. If Opensky can’t tell which one that is, it shares nothing. |
+| **SEE-1** | Only the main screen is shared. If Flash can’t tell which one that is, it shares nothing. |
 | **SEE-2** | Without a live conversation, a picture goes to the AI only when you ask for something and while that request runs. |
-| **SEE-3** | A live conversation keeps sharing while it listens, even when you’re quiet. Opensky says so before it starts, and Stop ends it. |
-| **SEE-4** | Pictures for the AI are never saved to disk by Opensky. |
+| **SEE-3** | A live conversation keeps sharing while it listens, even when you’re quiet. Flash says so before it starts, and Stop ends it. |
+| **SEE-4** | Pictures for the AI are never saved to disk by Flash. |
 | **SEE-5** | While a question is open, no new picture goes to the AI. |
-| **SEE-6** | Opensky’s own pointer isn’t in the pictures. |
-| **SEE-7** | Opensky can read the names of buttons in the window in front, to aim better. The names stay on your computer unless you turn on **Share button names**. It never reads what’s inside text or password fields. |
+| **SEE-6** | Flash’s own pointer isn’t in the pictures. |
+| **SEE-7** | Flash can read the names of buttons in the window in front, to aim better. The names stay on your computer unless you turn on **Share button names**. It never reads what’s inside text or password fields. |
 
 **Code and tests.** [share.js](app/share.js) picks the screen. The `capture` and `media` functions in [main.js](app/main.js) take the pictures. [map.js](app/controls/map.js) turns button names into a list and leaves out anything that looks private. [platform.js](app/controls/platform.js) reads them through [mac.js](app/controls/mac.js), [windows.js](app/controls/windows.js) or [linux.js](app/controls/linux.js), in a separate [worker](app/controls/worker.js). Tests: [share](test/share.test.js), [control guard](test/control-guard.test.js), [Mac](test/mac-controls.test.js), [Windows](test/windows-controls.test.js) and [Linux](test/linux-controls.test.js) controls.
 
 ## Clicking and typing
 
-On a Mac and on Windows, Opensky has its own blue pointer, so you can see where it’s about to act and keep using your mouse. If it knows the button, it can often press it without a mouse at all. Otherwise it borrows your mouse for a few hundredths of a second, clicks and puts it back.
+On a Mac and on Windows, Flash has its own blue pointer, so you can see where it’s about to act and keep using your mouse. If it knows the button, it can often press it without a mouse at all. Otherwise it borrows your mouse for a few hundredths of a second, clicks and puts it back.
 
-On Linux there’s only one pointer, so Opensky moves yours.
+On Linux there’s only one pointer, so Flash moves yours.
 
-**Before every click**, Opensky checks that you haven’t taken over, that the window is still the same and that the spot still looks the way it did. **After every click**, it looks again. If nothing changed near the click, it skips the remaining steps that depended on it.
+**Before every click**, Flash checks that you haven’t taken over, that the window is still the same and that the spot still looks the way it did. **After every click**, it looks again. If nothing changed near the click, it skips the remaining steps that depended on it.
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
-| **ACT-1** | A click or key press is sent at most once. Opensky never repeats one by itself, even if it can’t tell whether it worked. |
-| **ACT-2** | The target is checked again right before the click. If it moved or changed, Opensky stops. |
-| **ACT-3** | Typing and keys only go to the window they were meant for. If another window is in front, Opensky stops. It can check this on a Mac, on Windows and on X11, but not on Wayland. |
-| **ACT-4** | If nothing visibly changed, Opensky says that it isn’t sure. It never claims that something worked just because it clicked. |
-| **ACT-5** | If you’re holding a mouse button, Opensky waits up to 5 seconds for you to let go, and then pauses. It never clicks in the middle of your drag. |
+| **ACT-1** | A click or key press is sent at most once. Flash never repeats one by itself, even if it can’t tell whether it worked. |
+| **ACT-2** | The target is checked again right before the click. If it moved or changed, Flash stops. |
+| **ACT-3** | Typing and keys only go to the window they were meant for. If another window is in front, Flash stops. It can check this on a Mac, on Windows and on X11, but not on Wayland. |
+| **ACT-4** | If nothing visibly changed, Flash says that it isn’t sure. It never claims that something worked just because it clicked. |
+| **ACT-5** | If you’re holding a mouse button, Flash waits up to 5 seconds for you to let go, and then pauses. It never clicks in the middle of your drag. |
 | **ACT-6** | If it needs the clipboard to type something, it puts back what you had there. |
 | **ACT-7** | If the display changes while it’s working, it stops. |
 | **ACT-8** | It can’t click in windows that run as administrator on Windows. It says so, and you do that step. |
@@ -527,7 +527,7 @@ On Linux there’s only one pointer, so Opensky moves yours.
 
 ## Asking first
 
-This is how Opensky earns trust. It doesn’t ask about every click, because people stop reading questions they see all day. It asks when a mistake would cost you something.
+This is how Flash earns trust. It doesn’t ask about every click, because people stop reading questions they see all day. It asks when a mistake would cost you something.
 
 | What it’s about to do | Does it ask? | Can you say “Allow”? |
 | --- | --- | --- |
@@ -542,7 +542,7 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | **Run a command** | Yes | No, use a click or the keys |
 | **Click something it can’t read** | Yes, unless the AI says it’s harmless | No, use a click or the keys |
 
-**How it decides.** Opensky looks at the name of the button, in 15 languages, at the app in front and at the key. Return runs a command in a terminal and sends a message in a chat, for example. The AI also has to say what each step causes. If Opensky can’t tell, it asks.
+**How it decides.** Flash looks at the name of the button, in 15 languages, at the app in front and at the key. Return runs a command in a terminal and sends a message in a chat, for example. The AI also has to say what each step causes. If Flash can’t tell, it asks.
 
 **You can change it** under **Settings → Ask before**:
 
@@ -550,7 +550,7 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | --- | --- |
 | **Only when it matters** | The table above. This is what everyone starts with |
 | **Every click and keystroke** | Asks before nearly everything. Good for anything sensitive |
-| **Never** | Doesn’t ask. Opensky explains the risk first |
+| **Never** | Doesn’t ask. Flash explains the risk first |
 
 ### Rules
 
@@ -561,11 +561,11 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | **ASK-3** | “Allow” covers one action. The next one asks again. |
 | **ASK-4** | The question shows what will really happen: the button, the app and the exact words, with hidden characters made visible. It never shows the AI’s own description of its plan. |
 | **ASK-5** | Saying “Allow” counts only if it’s the whole sentence and was said after the question appeared. It’s always recognized on your computer, and never sent to an AI. |
-| **ASK-6** | Paying, deleting, running a command and clicking something Opensky can’t read need a click or the keys. A video playing on your computer could say “Allow” too. |
+| **ASK-6** | Paying, deleting, running a command and clicking something Flash can’t read need a click or the keys. A video playing on your computer could say “Allow” too. |
 | **ASK-7** | Saying no is easier than saying yes. “No”, “Stop”, “Cancel” and the words on the other button all work. |
-| **ASK-8** | What the AI says about a step can add a question. It can’t take away one that Opensky has its own reason for. |
+| **ASK-8** | What the AI says about a step can add a question. It can’t take away one that Flash has its own reason for. |
 | **ASK-9** | A click in the first 400 milliseconds is ignored, because it was probably meant for something else. Long text has to be scrolled to the end first. |
-| **ASK-10** | After “Allow”, Opensky checks the app and the target once more. If they changed, it doesn’t act. |
+| **ASK-10** | After “Allow”, Flash checks the app and the target once more. If they changed, it doesn’t act. |
 | **ASK-11** | Clicking a number always asks, and so do the sensitive steps of a workflow, even with **Never**. |
 | **ASK-12** | If you say no or don’t answer, nothing is done, and you can ask for it again with one button. |
 
@@ -598,9 +598,9 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 
 ## Stopping and taking over
 
-You never have to fight Opensky for your computer.
+You never have to fight Flash for your computer.
 
-| You do this | Opensky does this |
+| You do this | Flash does this |
 | --- | --- |
 | Press **Stop**, or <kbd>Esc</kbd> | Stops everything: the task, the microphone and sharing |
 | Press <kbd>Esc</kbd> again within a second | Hides the bar |
@@ -616,16 +616,16 @@ You never have to fight Opensky for your computer.
 | **STOP-1** | After Stop, nothing more is clicked or typed. Work that was still waiting is thrown away. |
 | **STOP-2** | Stop also ends the microphone, screen sharing and the connection to the AI. |
 | **STOP-3** | A late answer from an AI can’t start anything again. |
-| **STOP-4** | Stop can’t undo a click that already reached an app, and Opensky doesn’t pretend that it can. |
+| **STOP-4** | Stop can’t undo a click that already reached an app, and Flash doesn’t pretend that it can. |
 | **STOP-5** | **Carry on** looks at the screen first, because part of the work may be done already. |
 
-On Linux, people can choose how much mouse movement pauses Opensky, under **Settings → More**. Opensky can’t always tell there that you’ve started typing, so use Stop or the mouse. Where the system keeps <kbd>Esc</kbd> for itself, such as Hyprland, people use [their own stop shortcut](docs/linux.md).
+On Linux, people can choose how much mouse movement pauses Flash, under **Settings → More**. Flash can’t always tell there that you’ve started typing, so use Stop or the mouse. Where the system keeps <kbd>Esc</kbd> for itself, such as Hyprland, people use [their own stop shortcut](docs/linux.md).
 
 **Code and tests.** `stop`, `cancel` and `finish` in [main.js](app/main.js), and [input-guard.js](app/input-guard.js) to notice that you’ve taken over. Tests: [input guard](test/input-guard.test.js), [window lifecycle](test/window-lifecycle.test.js), and the [smoke test](scripts/smoke.js) in a real window.
 
 ## Pointing things out
 
-Sometimes you want to be shown, not helped. Ask “Where do I turn on captions?” or say “Point to the Search button”, and Opensky marks it on your screen. You do the clicking.
+Sometimes you want to be shown, not helped. Ask “Where do I turn on captions?” or say “Point to the Search button”, and Flash marks it on your screen. You do the clicking.
 
 | Mark | For |
 | --- | --- |
@@ -633,7 +633,7 @@ Sometimes you want to be shown, not helped. Ask “Where do I turn on captions?�
 | Box | An area, such as a few rows |
 | Underline | A word or a number |
 
-If you name a button exactly, Opensky looks for it on your computer first. An AI only gets involved if there isn’t exactly one match.
+If you name a button exactly, Flash looks for it on your computer first. An AI only gets involved if there isn’t exactly one match.
 
 ### Rules
 
@@ -641,7 +641,7 @@ If you name a button exactly, Opensky looks for it on your computer first. An AI
 | --- | --- |
 | **MARK-1** | A mark never clicks, and you can click straight through it. |
 | **MARK-2** | Marks go away after 7 seconds, with your next request or with Stop. |
-| **MARK-3** | If two things have the same name, Opensky doesn’t pick one by itself. |
+| **MARK-3** | If two things have the same name, Flash doesn’t pick one by itself. |
 | **MARK-4** | A mark doesn’t cover what it points at. |
 
 ### Screens
@@ -658,7 +658,7 @@ If you name a button exactly, Opensky looks for it on your computer first. An AI
 
 ## Numbers
 
-A way to click by voice without describing anything. Say “Show numbers” and every button Opensky knows in the window in front gets a number. Say “Click 7”, check the picture and allow it. It doesn’t need an AI.
+A way to click by voice without describing anything. Say “Show numbers” and every button Flash knows in the window in front gets a number. Say “Click 7”, check the picture and allow it. It doesn’t need an AI.
 
 ### Rules
 
@@ -714,8 +714,8 @@ Besides the built-in commands, a workflow can `wait`, `wait for` a button to app
 | --- | --- |
 | **REC-1** | A recording lasts 1 to 15 seconds and never has sound. |
 | **REC-2** | The bar shows red while it records. Red is kept for recording and deleting, so it always means something. |
-| **REC-3** | If an AI wants to record, Opensky asks you first, unless you chose **Never**. If you asked for it yourself with the built-in command, it starts. |
-| **REC-4** | Both stay on your computer. Opensky doesn’t upload them. |
+| **REC-3** | If an AI wants to record, Flash asks you first, unless you chose **Never**. If you asked for it yourself with the built-in command, it starts. |
+| **REC-4** | Both stay on your computer. Flash doesn’t upload them. |
 
 ### Screens
 
@@ -756,10 +756,10 @@ Settings open inside the bar, one page at a time. There’s no Save button, exce
 | --- | --- | --- |
 | **Your AI** | The account or key, the model, the speed with ChatGPT, live conversation | What you chose in setup |
 | **Voice** | On or off, the language, who hears you, listening when the bar opens | On, automatic, on your computer, listening. On Linux, the AI hears you if it can |
-| **Ask before** | [When Opensky asks](#asking-first) | Only when it matters |
+| **Ask before** | [When Flash asks](#asking-first) | Only when it matters |
 | **Access** | [Each permission](#permissions), and one test for all of them | |
-| **Shortcut** | The keys that open Opensky | Ctrl + Space |
-| **Show Opensky in** | Menu bar or tray, Dock or taskbar, or both | Both |
+| **Shortcut** | The keys that open Flash | Ctrl + Space |
+| **Show Flash in** | Menu bar or tray, Dock or taskbar, or both | Both |
 | **Open at login** | Whether it starts with your computer | Off |
 | **More → What you can say** | Nothing. It’s a list to try | |
 | **More → Instructions** | Up to 3,000 characters that go with every request | Empty |
@@ -806,20 +806,20 @@ Settings open inside the bar, one page at a time. There’s no Save button, exce
 
 ## Menus, shortcut and login
 
-Opensky lives where you’d look for it: in the menu bar and the Dock on a Mac, or in the tray and the taskbar on Windows. The menu says what’s going on and has the few things people open it for. If something needs you, that comes first.
+Flash lives where you’d look for it: in the menu bar and the Dock on a Mac, or in the tray and the taskbar on Windows. The menu says what’s going on and has the few things people open it for. If something needs you, that comes first.
 
-The shortcut is Ctrl + Space. If that isn’t free, Opensky tries Alt + Space and then Ctrl + Alt + Space. On GNOME with Wayland, Hyprland, niri and Sway, people set the shortcut [in their desktop](docs/linux.md).
+The shortcut is Ctrl + Space. If that isn’t free, Flash tries Alt + Space and then Ctrl + Alt + Space. On GNOME with Wayland, Hyprland, niri and Sway, people set the shortcut [in their desktop](docs/linux.md).
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
-| **HOME-1** | The menu only shows what works right now. While Opensky is busy, **Stop** is at the top. |
+| **HOME-1** | The menu only shows what works right now. While Flash is busy, **Stop** is at the top. |
 | **HOME-2** | If something is off, the way to fix it comes first. |
-| **HOME-3** | If your Mac or another app already uses a shortcut, Opensky says so instead of promising keys that do nothing. |
-| **HOME-4** | Opening at login is your choice. Opensky then waits quietly: no bar, no microphone, no sharing. |
-| **HOME-5** | **Quit Opensky** really quits, including its speech and AI programs. |
-| **HOME-6** | There’s only ever one Opensky running. Opening it again brings back the bar. |
+| **HOME-3** | If your Mac or another app already uses a shortcut, Flash says so instead of promising keys that do nothing. |
+| **HOME-4** | Opening at login is your choice. Flash then waits quietly: no bar, no microphone, no sharing. |
+| **HOME-5** | **Quit Flash** really quits, including its speech and AI programs. |
+| **HOME-6** | There’s only ever one Flash running. Opening it again brings back the bar. |
 
 ### Screens
 
@@ -840,9 +840,9 @@ The shortcut is Ctrl + Space. If that isn’t free, Opensky tries Alt + Space an
 
 ## When something is off
 
-Things go wrong: the internet drops, a key expires, a plan runs out. Opensky says what happened, what still works and what to do next, in normal words.
+Things go wrong: the internet drops, a key expires, a plan runs out. Flash says what happened, what still works and what to do next, in normal words.
 
-| What happened | What Opensky offers |
+| What happened | What Flash offers |
 | --- | --- |
 | The microphone is off | Turn it on. Typing still works |
 | There’s no internet | Try again. Built-in commands still work |
@@ -861,7 +861,7 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | **FIX-1** | Never a dead end. Every problem offers a next step. |
 | **FIX-2** | No error codes. Name the company or the thing, then the way out. |
 | **FIX-3** | Messages and logs never contain a key. |
-| **FIX-4** | Opensky offers another AI. It never switches for you. |
+| **FIX-4** | Flash offers another AI. It never switches for you. |
 
 ### Screens
 
@@ -882,18 +882,18 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 
 ## Updates
 
-Opensky keeps itself up to date. Once a day it asks GitHub whether there’s a new version, downloads it in the background and installs it when you quit.
+Flash keeps itself up to date. Once a day it asks GitHub whether there’s a new version, downloads it in the background and installs it when you quit.
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
-| **UPD-1** | Before the very first check, Opensky tells you that it will contact GitHub, and lets you turn it off. |
+| **UPD-1** | Before the very first check, Flash tells you that it will contact GitHub, and lets you turn it off. |
 | **UPD-2** | It never restarts by itself. |
 | **UPD-3** | An update is checked before it’s installed. On a Mac and on Windows, it must also be signed by the same publisher. |
 | **UPD-4** | The check contains nothing about you, your settings or what you do. GitHub sees your IP address, as any website does. |
 | **UPD-5** | A copy that can’t replace itself, such as the Windows ZIP, shows a link instead. |
-| **UPD-6** | If the daily check fails, Opensky doesn’t bother you. It tries again later. |
+| **UPD-6** | If the daily check fails, Flash doesn’t bother you. It tries again later. |
 
 ### Screens
 
@@ -929,7 +929,7 @@ There are four different things here, and it helps to keep them apart.
 | --- | --- |
 | **LANG-1** | Every text in the app can be translated. Nothing is written straight into a screen. |
 | **LANG-2** | There’s room for text that’s 40% longer than English, and for languages that read from right to left. |
-| **LANG-3** | If the speech program doesn’t know your language, Opensky says so instead of writing nonsense. |
+| **LANG-3** | If the speech program doesn’t know your language, Flash says so instead of writing nonsense. |
 
 **Code and tests.** [i18n.js](app/i18n.js) has the translations, and [languages.js](app/languages.js) the list of languages. Tests: [i18n](test/i18n.test.js), [languages](test/languages.test.js).
 
@@ -951,7 +951,7 @@ There are four different things here, and it helps to keep them apart.
 
 ### What stays on your computer
 
-Opensky keeps these in its own folder.
+Flash keeps these in its own folder.
 
 | File | What’s in it |
 | --- | --- |
@@ -965,11 +965,11 @@ Opensky keeps these in its own folder.
 
 | Rule | What must stay true |
 | --- | --- |
-| **DATA-1** | Opensky doesn’t collect anything about how you use it. |
-| **DATA-2** | Saved keys stay in the main part of the app. Its windows can’t read them back, and apps that Opensky opens don’t get them. |
+| **DATA-1** | Flash doesn’t collect anything about how you use it. |
+| **DATA-2** | Saved keys stay in the main part of the app. Its windows can’t read them back, and apps that Flash opens don’t get them. |
 | **DATA-3** | A new place that data goes to, a new permission or a new saved value is explained in SECURITY.md in the same change. |
 | **DATA-4** | The speech and AI programs inside the app only listen on your own computer, at a secret address. |
-| **DATA-5** | Opensky’s windows can’t open other pages, and have no more access than they need. |
+| **DATA-5** | Flash’s windows can’t open other pages, and have no more access than they need. |
 
 **Code and tests.** [providers.js](app/providers.js), [preload.js](app/preload.js), [setup-preload.js](app/setup-preload.js), [menu-preload.js](app/menu-preload.js) and [review-preload.js](app/controls/review-preload.js). Tests: [preload](test/preload.test.js), [provider environment](test/provider-environment.test.js), [Codex environment](test/codex-environment.test.js).
 
@@ -998,7 +998,7 @@ Opensky keeps these in its own folder.
 
 ## How the app is put together
 
-Opensky is an [Electron](https://www.electronjs.org) app in plain JavaScript. There’s no framework and no build step for the code. One main process decides and acts. The windows only show things and report what you pressed.
+Flash is an [Electron](https://www.electronjs.org) app in plain JavaScript. There’s no framework and no build step for the code. One main process decides and acts. The windows only show things and report what you pressed.
 
 ```mermaid
 flowchart LR
@@ -1061,13 +1061,13 @@ flowchart LR
 | Check | What it does | When |
 | --- | --- | --- |
 | `npm run check` | Formatting and all automated tests, with pretend desktops and pretend AIs | Every code change |
-| `npm run smoke` | Opens real Opensky windows with a pretend screen. Doesn’t contact an AI | Anything people see, or that touches the desktop |
+| `npm run smoke` | Opens real Flash windows with a pretend screen. Doesn’t contact an AI | Anything people see, or that touches the desktop |
 | `npm run audit:deps` | Checks the packages we depend on | Changes to packages |
-| `npm run pack` | Builds the app on your computer, as **Opensky Dev** | Changes to packaging |
+| `npm run pack` | Builds the app on your computer, as **Flash Dev** | Changes to packaging |
 
 Every pull request runs these on Mac, Windows and Linux. The same job builds the app and, on Mac and Windows, tries the packaged speech and AI programs.
 
-What automated tests can’t tell us is how Opensky feels on a real computer: your microphone, your display, your apps. That’s why a report such as “I tried this on Windows 11 and it worked” is so useful.
+What automated tests can’t tell us is how Flash feels on a real computer: your microphone, your display, your apps. That’s why a report such as “I tried this on Windows 11 and it worked” is so useful.
 
 For a release, the Mac and Windows downloads are signed, the Mac one is also checked by Apple, and [a separate job](.github/workflows/verify-downloads.yml) downloads what was published and checks it. Only [the maintainer](GOVERNANCE.md) publishes releases. [Every step](CONTRIBUTING.md#package-a-build)
 
@@ -1089,7 +1089,7 @@ Things we know about. [The roadmap](ROADMAP.md) says what comes next, and [the o
 
 ## Your first day
 
-1. **Use it.** [Download Opensky](README.md#download), go through setup and do the three practice tasks. Then try “Show numbers”, and press Stop in the middle of something.
+1. **Use it.** [Download Flash](README.md#download), go through setup and do the three practice tasks. Then try “Show numbers”, and press Stop in the middle of something.
 2. **Read [what happens when you ask for something](#what-happens-when-you-ask-for-something)** and [asking first](#asking-first). Those two explain most decisions in the code.
 3. **Look through [every screen](design/SCREENS.md)**, or open [the prototype](design/prototype.html) in your browser and click around.
 4. **Run it yourself.** You need Node.js 24. [CONTRIBUTING.md](CONTRIBUTING.md#run-a-local-copy) has the commands.
@@ -1101,20 +1101,20 @@ Things we know about. [The roadmap](ROADMAP.md) says what comes next, and [the o
 
 | Word | What we mean |
 | --- | --- |
-| Bar | The small strip where you talk or type to Opensky |
-| Built-in command | A request Opensky understands without an AI |
+| Bar | The small strip where you talk or type to Flash |
+| Built-in command | A request Flash understands without an AI |
 | Batch | The 1 to 8 steps an AI sends at once |
-| Step or action | One thing Opensky does, such as a click |
+| Step or action | One thing Flash does, such as a click |
 | Question, review or approval | The window that asks before something that matters. The code says review |
 | Mark | A label, box or line on your screen. It never clicks |
 | Overlay | The see-through window that marks are drawn in |
-| Control | A button, link, tab or similar that Opensky knows by name |
+| Control | A button, link, tab or similar that Flash knows by name |
 | Frame | One picture of the screen |
 | Live conversation | An AI that hears you directly and follows along |
-| Connection or provider | The AI you chose, and how Opensky reaches it. The code says both |
+| Connection or provider | The AI you chose, and how Flash reaches it. The code says both |
 | Connector | OpenAI’s Codex program, which handles signing in with ChatGPT |
 | Driver | The code that sends clicks and keys on one system |
-| Takeover | You start typing or open the bar, so Opensky pauses |
+| Takeover | You start typing or open the bar, so Flash pauses |
 
 ## Keeping this guide true
 

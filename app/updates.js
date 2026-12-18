@@ -52,7 +52,7 @@ function findUpdate(releases, current, platform, arch) {
       ],
     }[platform];
     if (!target) continue;
-    const prefix = "Opensky-" + version + "-";
+    const prefix = "Flash-" + version + "-";
     const file = prefix + target[0];
     const manual =
       platform === "linux"
@@ -87,7 +87,7 @@ function verifyManifest(info, target) {
 }
 
 // Can this copy replace itself? Not from a disk image, an unpacked archive or
-// a folder Opensky can’t write to. Those get a link to the new version.
+// a folder Flash can’t write to. Those get a link to the new version.
 function installsItself({
   platform = process.platform,
   execPath = process.execPath,
@@ -105,7 +105,7 @@ function installsItself({
   if (platform === "darwin")
     return !/^\/Volumes\/|\/AppTranslocation\//.test(execPath);
   if (platform === "win32")
-    return exists(path.join(path.dirname(execPath), "Uninstall Opensky.exe"));
+    return exists(path.join(path.dirname(execPath), "Uninstall Flash.exe"));
   return !!env.APPIMAGE && writable(path.dirname(env.APPIMAGE));
 }
 
@@ -143,7 +143,7 @@ class Updates {
     this.offer = null;
     this.current = app.getVersion();
   }
-  // Only a saved “on” starts the daily check. Until Opensky has said that it
+  // Only a saved “on” starts the daily check. Until Flash has said that it
   // asks GitHub, nothing is sent.
   schedule(choice) {
     this.close();
@@ -180,7 +180,7 @@ class Updates {
     const response = await this.request(catalog, {
       headers: {
         Accept: "application/vnd.github+json",
-        "User-Agent": "Opensky-update-check",
+        "User-Agent": "Flash-update-check",
       },
       redirect: "error",
       signal: AbortSignal.timeout(12000),
@@ -232,7 +232,7 @@ class Updates {
       this.offer = null;
       if (!update) {
         await this.confirm(
-          this.tr("Opensky is up to date"),
+          this.tr("Flash is up to date"),
           this.tr(
             "You’re running {version}. No newer compatible download is available.",
             { version: this.current },
@@ -246,7 +246,7 @@ class Updates {
           update.automatic &&
           (this.platform !== "linux" || !!process.env.APPIMAGE);
         const accept = await this.confirm(
-          this.tr("Opensky {version} is available", {
+          this.tr("Flash {version} is available", {
             version: update.version,
           }),
           this.tr(
@@ -266,12 +266,12 @@ class Updates {
         return await this.confirm(
           this.tr("Update downloaded"),
           this.tr(
-            "Stop what Opensky is doing, then check for updates again to restart.",
+            "Stop what Flash is doing, then check for updates again to restart.",
           ),
         );
       if (
         await this.confirm(
-          this.tr("Opensky {version} is ready", { version: update.version }),
+          this.tr("Flash {version} is ready", { version: update.version }),
           this.tr("It restarts in a few seconds and keeps your settings."),
           "Restart",
         )
@@ -312,7 +312,7 @@ class Updates {
   }
   report(percent) {
     this.percent = percent;
-    const text = this.tr("Getting Opensky {version}", {
+    const text = this.tr("Getting Flash {version}", {
       version: this.getting,
     });
     if (this.quiet) this.progress(text);

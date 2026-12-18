@@ -1,4 +1,4 @@
-// Names the app that will receive a key or click. Opensky uses this to tell a
+// Names the app that will receive a key or click. Flash uses this to tell a
 // search field from a terminal or a chat. It stays on this computer.
 let read;
 function mac() {
@@ -57,7 +57,7 @@ function windows() {
     }
   };
 }
-// Which Mac window gets the keys. People can now move and click while Opensky
+// Which Mac window gets the keys. People can now move and click while Flash
 // works, so typing has to stop when another window takes over. The answer only
 // says whether it's still the same one. It holds no title.
 function macWindow() {

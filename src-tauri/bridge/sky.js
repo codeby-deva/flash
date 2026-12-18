@@ -26,13 +26,7 @@
             if (["ui", "mark", "clear"].includes(name)) listen(name, fn);
           },
     send: (name, ...args) => {
-      // Audio blocks arrive as raw bytes, which JSON can't carry.
-      const plain = args.map((a) =>
-        Object.prototype.toString.call(a) === "[object ArrayBuffer]"
-          ? Array.from(new Uint8Array(a))
-          : a,
-      );
-      call("send", name, plain).catch(() => {});
+      call("send", name, args).catch(() => {});
     },
     invoke: (name, ...args) => call("invoke", name, args),
   };

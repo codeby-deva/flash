@@ -105,7 +105,7 @@ class Guard {
   get signal() {
     return this.controller.signal;
   }
-  // Remember what Opensky typed and in which window, so “Send” can show the
+  // Remember what Flash typed and in which window, so “Send” can show the
   // exact words. A window that can't be identified leaves them out. So does
   // typing twice, because the last words may be only part of the message.
   wrote(text) {

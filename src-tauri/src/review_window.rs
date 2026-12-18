@@ -118,6 +118,7 @@ pub async fn approve(
             .content_protected(true)
             .visible(false)
             .initialization_script(BRIDGE)
+            .on_permission_request(crate::no_media)
             .build();
     if built.is_err() {
         finish(app, false);

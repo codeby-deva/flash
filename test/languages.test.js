@@ -279,7 +279,7 @@ test("translated READMEs keep installation, provider and support details current
       "Settings → Preferences",
       "Skip for now",
       "Check for Updates",
-      "Show Opensky",
+      "Show Flash",
       "**Refresh**",
       "Listen automatically",
     ])

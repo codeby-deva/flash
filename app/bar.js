@@ -90,7 +90,7 @@ function refresh() {
   input.placeholder =
     !$("sheet").hidden && $("sheet").dataset.kind === "reply"
       ? tr("Ask a follow-up…")
-      : hint || tr("Ask Opensky…");
+      : hint || tr("Ask Flash…");
   $("words").hidden = idle || (mode === "listening" && !said);
   $("words").textContent = said;
   $("rec").hidden = !recording;
@@ -324,6 +324,11 @@ async function startVoice(automatic) {
   if (v !== version || !session) return;
   voice = true;
   show("listening");
+  // The Rust build records the microphone itself and sends only the level.
+  if (session.native) {
+    audioReady = true;
+    return refresh();
+  }
   const mic = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
   });
@@ -459,7 +464,7 @@ function capture() {
       .getDisplayMedia({ video: { frameRate: 24 }, audio: false })
       .catch((cause) => {
         if (v !== displayVersion) throw Error("Cancelled");
-        throw Error("Opensky couldn’t see the screen.", { cause });
+        throw Error("Flash couldn’t see the screen.", { cause });
       });
     if (v !== displayVersion) {
       s.getTracks().forEach((t) => t.stop());
@@ -590,6 +595,9 @@ sky.on("ui", async (name, data) => {
       showReply(data);
       break;
     }
+    case "level":
+      if (voice) wave.set(data);
+      break;
     case "partial":
       if (mode === "listening") {
         waiting = false;

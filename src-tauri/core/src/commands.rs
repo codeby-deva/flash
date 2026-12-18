@@ -355,7 +355,7 @@ pub fn without_command_prefix(input: &str) -> String {
     static R: OnceLock<[Regex; 3]> = OnceLock::new();
     let [a, b, c] = R.get_or_init(|| {
         [
-            Regex::new(r"(?i)^(?:hey,?\s+)?(?:open\s*sky|flash),?\s+").unwrap(),
+            Regex::new(r"(?i)^(?:hey,?\s+)?flash,?\s+").unwrap(),
             Regex::new(r"(?i)^(?:please,?\s+)?(?:can|could)\s+you\s+").unwrap(),
             Regex::new(r"(?i)^please,?\s+").unwrap(),
         ]
@@ -378,7 +378,7 @@ pub fn valid_name(name: &str) -> bool {
 }
 
 /// Take the name off the start of a request: "Jarvis, open Safari" asks to
-/// open Safari. Flash and Open Sky always work too.
+/// open Safari. "Flash" always works too.
 pub fn without_name(input: &str, name: Option<&str>) -> String {
     let trimmed = input.trim_start();
     let Some(name) = name.filter(|n| valid_name(n)) else {
@@ -687,7 +687,7 @@ pub fn tool_parameters() -> Value {
                         "effect": {
                             "type": "string",
                             "enum": EFFECTS,
-                            "description": "What this step itself causes. pay: buys, books or orders. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command. agree: accepts terms, installs or grants access. Otherwise none. Opensky asks the person first.",
+                            "description": "What this step itself causes. pay: buys, books or orders. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command. agree: accepts terms, installs or grants access. Otherwise none. Flash asks the person first.",
                         },
                     },
                 },

@@ -924,7 +924,7 @@ test("typing aimed at the terminal that approves it sends nothing", async () => 
   });
   assert.equal(await run.code, 1);
   assert.deepEqual(d.log, []);
-  assert.match(run.stderr(), /type into the terminal running Opensky/);
+  assert.match(run.stderr(), /type into the terminal running Flash/);
 });
 
 test("focus moving away mid-batch stops the remaining typing", async () => {
@@ -989,7 +989,7 @@ test("a launcher that leaves the terminal focused gets no typing", async () => {
   assert.deepEqual(launched, ["notes"]);
   assert.deepEqual(typedInto(d), []);
   assert.deepEqual(review.shown[1], [{ action: "type", text: "hunter2" }]);
-  assert.match(run.stderr(), /type into the terminal running Opensky/);
+  assert.match(run.stderr(), /type into the terminal running Flash/);
 });
 
 test("an unreadable focus after approval sends no typing", async () => {

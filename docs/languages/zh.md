@@ -1,20 +1,20 @@
 [← 语言列表](README.md) · 简体中文 · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Flash"></a>
 </p>
 
-# Opensky — OpenAI Skydive 的最佳开源替代方案
+# Flash — OpenAI Skydive 的最佳开源替代方案
 
-**Opensky 是一款免费的 AI 桌面助手，支持 macOS、Windows 和 Linux。** 用语音或文字告诉它要做什么，它就能打开应用、点击按钮，在不同窗口输入文字。你可以通过 Codex 使用 [ChatGPT](#connections)，也可以选择 [Gemini Live](#connections)。搭配 [Ollama](#local) 和 [Whisper](#local) 即可离线使用。
+**Flash 是一款免费的 AI 桌面助手，支持 macOS、Windows 和 Linux。** 用语音或文字告诉它要做什么，它就能打开应用、点击按钮，在不同窗口输入文字。你可以通过 Codex 使用 [ChatGPT](#connections)，也可以选择 [Gemini Live](#connections)。搭配 [Ollama](#local) 和 [Whisper](#local) 即可离线使用。
 
-**[下载](#download)** · [用语音购物 · 33 秒](https://saadkamal.github.io/opensky/#demo) · [快速上手](#quick-start) · [Opensky 与 OpenAI Skydive 对比](#compare)
+**[下载](#download)** · [用语音购物 · 33 秒](https://saadkamal.github.io/opensky/#demo) · [快速上手](#quick-start) · [Flash 与 OpenAI Skydive 对比](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="用语音购物 · 33 秒"></a>
 </p>
 
-**“能帮我打开商品评价吗？”** Opensky 找到粉色相机页面上唯一一条评价，并提醒你，这条评价说的是白色款。
+**“能帮我打开商品评价吗？”** Flash 找到粉色相机页面上唯一一条评价，并提醒你，这条评价说的是白色款。
 
 [选择连接和模型](#connections) · [在本机运行](#local) · [响应速度](#latency) · [使用费用](#costs) · [从源码构建](#build-from-source)
 
@@ -22,27 +22,27 @@
 
 ## 下载
 
-[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Flash 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-0.9.1 安装版支持简体中文、繁体中文、英文和韩文界面。Opensky 会根据系统的语言偏好显示界面。
+0.9.1 安装版支持简体中文、繁体中文、英文和韩文界面。Flash 会根据系统的语言偏好显示界面。
 
-在系统托盘或 **Settings → More → Updates** 检查更新。Opensky 每天从 GitHub 获取一次新版本，并在你退出时安装。`tar.gz` 版请自行更新。
+在系统托盘或 **Settings → More → Updates** 检查更新。Flash 每天从 GitHub 获取一次新版本，并在你退出时安装。`tar.gz` 版请自行更新。
 
 | OS | 下载 | 安装 |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.1 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | 打开 DMG，将 Opensky 拖入“应用程序”（**Applications**）。 |
-| Windows · x64 · 0.9.1 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | 运行安装程序。使用 ZIP 时，请完整解压文件夹，再打开 `Opensky.exe`。 |
-| Linux · x64 · 0.9.1 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | 使用 AppImage 时请运行 `chmod +x Opensky-0.9.1-linux-x64.AppImage && ./Opensky-0.9.1-linux-x64.AppImage`. **tar.gz** · 安装[桌面工具](../linux.md)，解压后在目录中运行 `./opensky`。 |
+| macOS · Apple Silicon · 0.9.1 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | 打开 DMG，将 Flash 拖入“应用程序”（**Applications**）。 |
+| Windows · x64 · 0.9.1 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | 运行安装程序。使用 ZIP 时，请完整解压文件夹，再打开 `Flash.exe`。 |
+| Linux · x64 · 0.9.1 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | 使用 AppImage 时请运行 `chmod +x Flash-0.9.1-linux-x64.AppImage && ./Flash-0.9.1-linux-x64.AppImage`. **tar.gz** · 安装[桌面工具](../linux.md)，解压后在目录中运行 `./opensky`。 |
 
 Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映像完成公证。X11 使用 `xdotool`。使用 Omarchy / Hyprland 时，请只启用一台显示器。
 
-在 [GNOME / Wayland](../linux.md#gnome-on-wayland) 上，Opensky 通过桌面门户请求屏幕共享和桌面控制权限。在授权窗口中选择要共享的显示器，启用 **Allow Remote Interaction**，再点 **Share**。点击 Opensky 的 **Stop** 可结束共享。
+在 [GNOME / Wayland](../linux.md#gnome-on-wayland) 上，Flash 通过桌面门户请求屏幕共享和桌面控制权限。在授权窗口中选择要共享的显示器，启用 **Allow Remote Interaction**，再点 **Share**。点击 Flash 的 **Stop** 可结束共享。
 
 在 niri 或 Sway 上试用[实验性本地模式](../linux.md#niri-and-sway)时，请只启用一台显示器。指令栏只支持四类本地指令，例如 `label Hello`、`open calculator`、`scroll down` 和 `screenshot`。此模式不支持点击、键盘操作、语音或模型请求。执行 `screenshot` 前请先隐藏隐私内容。全屏截图会直接复制到剪贴板，不会弹出授权窗口。
 
 ## 用语音购物
 
-演示中，我让 Opensky 在 JB Hi-Fi 查找粉色 Instax Mini 13，打开评论，再把相机加入购物车，操作在下单前停止。带字幕的演示长 33 秒。实际在 Linux 上使用 ChatGPT 的 GPT-6.3 Astra **Fast** 模式运行了 73 秒，我剪短了停顿，并加入合成旁白和音乐。[MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
+演示中，我让 Flash 在 JB Hi-Fi 查找粉色 Instax Mini 13，打开评论，再把相机加入购物车，操作在下单前停止。带字幕的演示长 33 秒。实际在 Linux 上使用 ChatGPT 的 GPT-6.3 Astra **Fast** 模式运行了 73 秒，我剪短了停顿，并加入合成旁白和音乐。[MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
 [![用语音购物](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -54,20 +54,20 @@ Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映�
 
 ## 快速上手
 
-1. 打开 Opensky，按照设置步骤操作。它会试用麦克风、帮你选择 AI，并请求所需的权限。
+1. 打开 Flash，按照设置步骤操作。它会试用麦克风、帮你选择 AI，并请求所需的权限。
 2. 没有账号？选择 **稍后决定（Decide later）**，按提示完成设置。然后在指令栏输入 `label 你好`，按 <kbd>Enter</kbd>，屏幕上会短暂显示“你好”。再输入 [`open downloads`](../commands.md) 即可打开下载文件夹。
-3. 发送、购买、删除、移动或录像之前，Opensky 会先询问你。按下或说出 **Allow** 即可。付款和删除必须用鼠标点击或按键确认。
+3. 发送、购买、删除、移动或录像之前，Flash 会先询问你。按下或说出 **Allow** 即可。付款和删除必须用鼠标点击或按键确认。
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Flash**
 
 Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的电脑上转成文字。使用实时对话时，声音会发送给该 AI。**Turn speech into text on this computer** 关闭时，ChatGPT 也会直接听到你的声音，Linux 一开始就是关闭的。说话前，请先查看 **Settings → Voice**。如果麦克风已关闭，请打开 **Settings → Access**。
 
-开启 **Settings → Open at login** 后，Opensky 会在登录系统时静默启动到托盘。即使开启了 **Start listening when Opensky opens**，开机启动也不会打开麦克风或屏幕共享。要使用语音，请打开指令栏，在指令栏为空时点击麦克风按钮，Opensky 才会开始聆听。输入文字不会开启麦克风。
+开启 **Settings → Open at login** 后，Flash 会在登录系统时静默启动到托盘。即使开启了 **Start listening when Flash opens**，开机启动也不会打开麦克风或屏幕共享。要使用语音，请打开指令栏，在指令栏为空时点击麦克风按钮，Flash 才会开始聆听。输入文字不会开启麦克风。
 
 > [!IMPORTANT]
-> 从指令栏或托盘选 **Stop** 可结束会话。支持全局快捷键时，按 <kbd>Esc</kbd> 停止任务，一秒内再按一次可隐藏指令栏。在 Hyprland 中绑定 `opensky --stop`，例如 <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>。**即使你没有说话，Gemini Live 和 MiniCPM Live 也会持续共享麦克风和主屏幕。** MiniCPM 在本机处理数据。启用 **Start listening when Opensky opens** 后，打开应用即开始共享。关闭含有隐私内容的窗口，观察每步操作。停止无法撤销已发生的点击或按键。
+> 从指令栏或托盘选 **Stop** 可结束会话。支持全局快捷键时，按 <kbd>Esc</kbd> 停止任务，一秒内再按一次可隐藏指令栏。在 Hyprland 中绑定 `opensky --stop`，例如 <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>。**即使你没有说话，Gemini Live 和 MiniCPM Live 也会持续共享麦克风和主屏幕。** MiniCPM 在本机处理数据。启用 **Start listening when Flash opens** 后，打开应用即开始共享。关闭含有隐私内容的窗口，观察每步操作。停止无法撤销已发生的点击或按键。
 
-[Opensky · Security](../../SECURITY.md)
+[Flash · Security](../../SECURITY.md)
 
 ### 使用简体中文
 
@@ -77,9 +77,9 @@ Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的�
 
 ## 界面截图
 
-| **Ask Opensky** | **Settings** |
+| **Ask Flash** | **Settings** |
 | --- | --- |
-| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| ![Ask Flash](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
 | **Your AI** | **Access** |
 | ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
@@ -87,9 +87,9 @@ Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的�
 
 <a id="compare"></a>
 
-## Opensky 与 OpenAI Skydive 对比
+## Flash 与 OpenAI Skydive 对比
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Flash | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | 下载 | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | 选择连接和模型 | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -99,9 +99,9 @@ Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的�
 
 **离线时也能用语音控制吗？** 可以。 **Keep it on this Mac** / **this PC** — 只需下载一次 1.9 GB，之后免费使用，数据留在本机。 [在本机运行](#local)
 
-**可以让 Opensky 做什么？** “指出麦克风静音按钮的位置。”
+**可以让 Flash 做什么？** “指出麦克风静音按钮的位置。”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Flash vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -125,7 +125,7 @@ Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的�
 
 `GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
 
-**连接自己的服务器。** 填入服务器地址，例如 `http://127.0.0.1:8080/v1` 或 `https://gateway.example.com/v1`，再选择它提供的模型。列表中没有时，可以直接输入模型名称。请选择支持图片输入和工具调用的模型。服务器允许匿名访问时，密钥可留空。公网地址必须使用 HTTPS。家庭网络中的服务器可以使用 HTTP，Opensky 会先提醒你。只连接你信任的服务器，它会收到请求内容和必要的截图。
+**连接自己的服务器。** 填入服务器地址，例如 `http://127.0.0.1:8080/v1` 或 `https://gateway.example.com/v1`，再选择它提供的模型。列表中没有时，可以直接输入模型名称。请选择支持图片输入和工具调用的模型。服务器允许匿名访问时，密钥可留空。公网地址必须使用 HTTPS。家庭网络中的服务器可以使用 HTTP，Flash 会先提醒你。只连接你信任的服务器，它会收到请求内容和必要的截图。
 
 **Azure OpenAI。** 填入 `https://<resource>.openai.azure.com`，将 `<resource>` 替换为资源名称。模型名称填部署名称。
 
@@ -157,7 +157,7 @@ npm run opensky -- whisper
 
 我写下了应用如何选择截图时机、为什么几个模型都找错了同一个复选框，以及测试实时音频和视频的结果。[技术文章](https://saadkamal.github.io/opensky/inside-opensky/)
 
-Skydive 可以在执行动作时继续感知声音和画面。我未找到提供完整桌面会话的 OpenAI 公开 API。Gemini Live 支持同时传送声音和画面，但视频上限为每秒一帧，最新变化可能要等近一秒。Opensky 会先识别内置指令，再按需获取画面。
+Skydive 可以在执行动作时继续感知声音和画面。我未找到提供完整桌面会话的 OpenAI 公开 API。Gemini Live 支持同时传送声音和画面，但视频上限为每秒一帧，最新变化可能要等近一秒。Flash 会先识别内置指令，再按需获取画面。
 
 测试中，模拟桌面在语音中途从蓝色变红。两个模型各跑四次，八次均报告红色。Gemini 4 Live（Google）连接中位数为 0.83 秒，语音结束至首个操作请求为 1.31 秒。Gemini 3.8 Live（OpenRouter）分别为 3.47 秒和 1.16 秒。数据使用合成语音和真实 API，计时在点击或按键前结束，与 Skydive 的点击延迟指标不同。
 
@@ -179,7 +179,7 @@ MiniCPM Live 的六次预热测试均识别出新颜色，文字响应中位数�
 
 ## 使用费用
 
-Opensky 免费。内置指令和本地模型没有 API 费用，ChatGPT 使用 Codex 额度。下表按每小时 30 条语音指令、每条 6 秒、每条一次动作和一次后续回复、每三条开启新会话来估算。金额为美元。Gemini Live 两项的指令数相同，区别是每小时持续共享的分钟数。
+Flash 免费。内置指令和本地模型没有 API 费用，ChatGPT 使用 Codex 额度。下表按每小时 30 条语音指令、每条 6 秒、每条一次动作和一次后续回复、每三条开启新会话来估算。金额为美元。Gemini Live 两项的指令数相同，区别是每小时持续共享的分钟数。
 
 | API | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -232,6 +232,6 @@ npm start
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/`](../../app/) · [MIT](../../LICENSE)
 
-Opensky 是独立项目，依据 [MIT 许可证](../../LICENSE) 使用、修改或派生。无需 Opensky 账号或私有后端。第三方模型、工具和托管服务遵循各自条款。[基准测试鸣谢](../../demo/README.md#credits)。
+Flash 是独立项目，依据 [MIT 许可证](../../LICENSE) 使用、修改或派生。无需 Flash 账号或私有后端。第三方模型、工具和托管服务遵循各自条款。[基准测试鸣谢](../../demo/README.md#credits)。
 
 © 2026 Saad Kamal

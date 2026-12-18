@@ -230,7 +230,7 @@ test("a stopped model download says so and keeps its place", async (t) => {
   device.close();
 });
 
-test("the model server is private to Opensky and never goes online", () => {
+test("the model server is private to Flash and never goes online", () => {
   const args = new ModelServer("programs", "models").args(9, "/secret");
   const after = (name) => args[args.indexOf(name) + 1];
   assert.equal(after("--host"), "127.0.0.1");

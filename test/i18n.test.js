@@ -93,7 +93,7 @@ test("static localization updates text and ARIA, but not option values or script
 });
 
 // Words that stay the same in every language.
-const names = /^(?:Opensky|Dock|ChatGPT|[^\p{L}]*)$/u;
+const names = /^(?:Flash|Dock|ChatGPT|[^\p{L}]*)$/u;
 test("everything the app says is translated, and nothing else is kept", () => {
   const { translated, written } = require("./fixtures/ui-strings");
   const { tables } = require("../app/i18n");

@@ -46,7 +46,7 @@ if (!$item.PSIsContainer) {
 $root = $item.FullName
 $required = @{}
 foreach ($name in @(
-  'Opensky.exe',
+  'Flash.exe',
   'dxcompiler.dll',
   'd3dcompiler_47.dll',
   'ffmpeg.dll',

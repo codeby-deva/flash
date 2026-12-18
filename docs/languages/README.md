@@ -1,8 +1,8 @@
-[← Opensky](../../README.md) · [Download](https://github.com/saadkamal/opensky/releases/latest) · [Watch the demo](https://saadkamal.github.io/opensky/#demo)
+[← Flash](../../README.md) · [Download](https://github.com/saadkamal/opensky/releases/latest) · [Watch the demo](https://saadkamal.github.io/opensky/#demo)
 
-# Opensky in your language
+# Flash in your language
 
-Choose one of 74 translated READMEs below, or [read in English](../../README.md). Each guide explains what Opensky spotted in the shopping demo, compares Opensky with OpenAI Skydive and shows you how to try two commands without an account.
+Choose one of 74 translated READMEs below, or [read in English](../../README.md). Each guide explains what Flash spotted in the shopping demo, compares Flash with OpenAI Skydive and shows you how to try two commands without an account.
 
 You’ll also find downloads, permissions, offline voice setup, model choices, costs, latency, troubleshooting and build instructions. Setting names match the English interface.
 
@@ -93,7 +93,7 @@ In [the current downloads](../../README.md#download), go to **Settings → Voice
 
 - You can type a request in any language your model understands. The picker sets a preference for replies. It doesn’t install a language pack.
 - For [local speech](../local.md#add-voice-with-whisper), install multilingual Whisper. A model with `.en` in its name only recognizes English. Each cloud model has its own voice coverage.
-- The [shortcut list](../../app/phrases.json) contains the exact phrases Opensky can handle without a vision model. Type a matching phrase to try it offline. In a local Whisper session the same shortcut runs after transcription.
+- The [shortcut list](../../app/phrases.json) contains the exact phrases Flash can handle without a vision model. Type a matching phrase to try it offline. In a local Whisper session the same shortcut runs after transcription.
 
 ## Help with translations
 

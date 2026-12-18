@@ -42,7 +42,7 @@ body:
       label: "Priority: how important is this to you?"
       description: Your own view, from 10 to 100. There’s no wrong answer. It helps me decide what to look at first.
       options:
-        - 100 · I can’t use Opensky at all
+        - 100 · I can’t use Flash at all
         - 90 · It did something it shouldn’t have
         - 80 · Something I need every day doesn’t work
         - 70 · It fails most of the time

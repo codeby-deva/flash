@@ -24,5 +24,5 @@ node scripts/start.js demo/desktop/render.cjs "$out" final
 "$FFMPEG" -v error -i "$out/spot.mp4" -i "$out/mix.wav" -map 0:v -map 1:a \
   -c:v copy -af 'volume=1.5dB,alimiter=limit=0.95:level=0:latency=1' \
   -c:a aac -ar 48000 -b:a 192k -map_metadata -1 \
-  -metadata 'title=Opensky | A change of scenery' -movflags +faststart "$out/desktop.mp4"
+  -metadata 'title=Flash | A change of scenery' -movflags +faststart "$out/desktop.mp4"
 echo "Exported $out/desktop.mp4"

@@ -6,7 +6,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost"
     />
-    <title>Opensky</title>
+    <title>Flash</title>
     <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="ui.css" />
     <link rel="stylesheet" href="bar.css" />
@@ -14,16 +14,21 @@
   <body>
     <main id="bar" class="surface">
       <form id="command">
-        <img src="../assets/icon.svg" alt="" title="Drag to move Opensky" />
+        <img
+          src="assets/icon.svg"
+          alt=""
+          title="Drag to move Flash"
+          data-tauri-drag-region
+        />
         <canvas id="wave" hidden></canvas>
         <i id="rec" hidden></i>
         <input
           id="prompt"
           dir="auto"
-          placeholder="Ask Opensky…"
+          placeholder="Ask Flash…"
           autocomplete="off"
           spellcheck="false"
-          aria-label="Ask Opensky"
+          aria-label="Ask Flash"
         />
         <span id="words" dir="auto" hidden></span>
         <i id="mark" class="st" hidden></i>

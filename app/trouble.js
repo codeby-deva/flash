@@ -50,20 +50,20 @@ function trouble(message, { connection, platform, tr, original = message }) {
   const id = kind(original, connection);
   const pages = {
     microphone: {
-      title: "Opensky can’t hear you",
-      text: "Check that the microphone is on and that Opensky may use it. You can still type.",
+      title: "Flash can’t hear you",
+      text: "Check that the microphone is on and that Flash may use it. You can still type.",
       left: dismiss("Type instead"),
       right: { label: "Turn on", act: "mic" },
     },
     access: {
-      title: "Opensky isn’t allowed to click",
-      text: "Turn on “Click and type” and Opensky will finish this for you.",
+      title: "Flash isn’t allowed to click",
+      text: "Turn on “Click and type” and Flash will finish this for you.",
       left: dismiss("Not now"),
       right: { label: "Turn on", act: "setup:access" },
     },
     protected: {
       title: "Windows protects this window",
-      text: "It’s running as administrator, so Opensky can’t click here. You can do this step, then carry on.",
+      text: "It’s running as administrator, so Flash can’t click here. You can do this step, then carry on.",
       left: dismiss("Stop"),
       right: { label: "Carry on", act: "carry" },
     },
@@ -147,11 +147,11 @@ function unanswered(why, effect, tr) {
   return {
     id: timeout ? "timeout" : "cancelled",
     title: tr(
-      timeout ? "No answer, so Opensky stopped" : stopped[effect] || "Stopped",
+      timeout ? "No answer, so Flash stopped" : stopped[effect] || "Stopped",
     ),
     text: tr(
       timeout
-        ? "Opensky waits 24 seconds, then cancels to be safe."
+        ? "Flash waits 24 seconds, then cancels to be safe."
         : "Everything is still as it was, in case you cancelled by accident.",
     ),
     left: dismiss(tr("Discard")),
@@ -163,7 +163,7 @@ function unsure(tr) {
     id: "unsure",
     title: tr("Did that work?"),
     text: tr(
-      "Opensky clicked, but nothing on screen changed. It stopped so it doesn’t click twice.",
+      "Flash clicked, but nothing on screen changed. It stopped so it doesn’t click twice.",
     ),
     left: dismiss(tr("Stop")),
     right: { label: tr("Look again"), act: "carry" },

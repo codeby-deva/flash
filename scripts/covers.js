@@ -29,7 +29,7 @@ const covers = [
       .hero .bar { font-size: 33px; width: 19em }`,
     up: 0.24,
     mark: true,
-    title: "Opensky",
+    title: "Flash",
     words: "Your computer, by voice",
     request: "Show me my next meeting",
     more: "Open source. Use your ChatGPT plan, your own key or local AI.",

@@ -1,20 +1,20 @@
 [← Talen](README.md) · Nederlands · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Flash"></a>
 </p>
 
-# Opensky — Het beste opensource-alternatief voor OpenAI Skydive
+# Flash — Het beste opensource-alternatief voor OpenAI Skydive
 
-**Opensky is een gratis AI-assistent voor macOS, Windows en Linux.** Zeg of typ welke apps Opensky moet openen, waar het moet klikken en wat het in verschillende vensters moet typen. Gebruik [ChatGPT](#connections) via Codex of kies [Gemini Live](#connections). Met [Ollama](#local) en [Whisper](#local) kun je offline werken.
+**Flash is een gratis AI-assistent voor macOS, Windows en Linux.** Zeg of typ welke apps Flash moet openen, waar het moet klikken en wat het in verschillende vensters moet typen. Gebruik [ChatGPT](#connections) via Codex of kies [Gemini Live](#connections). Met [Ollama](#local) en [Whisper](#local) kun je offline werken.
 
-**[Downloaden en installeren](#download)** · [Demonstratie · 33 s](https://saadkamal.github.io/opensky/#demo) · [Eerste keer starten](#quick-start) · [Opensky en OpenAI Skydive vergeleken](#compare)
+**[Downloaden en installeren](#download)** · [Demonstratie · 33 s](https://saadkamal.github.io/opensky/#demo) · [Eerste keer starten](#quick-start) · [Flash en OpenAI Skydive vergeleken](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Demonstratie · 33 s"></a>
 </p>
 
-**“Kun je de reviews laten zien?”** Opensky ziet dat de enige review op de pagina van de roze camera over het witte model gaat.
+**“Kun je de reviews laten zien?”** Flash ziet dat de enige review op de pagina van de roze camera over het witte model gaat.
 
 [Verbinding kiezen](#connections) · [Lokale modellen](#local) · [Vertraging en architectuur](#latency) · [Kosten](#costs) · [Bouwen vanuit de broncode](#build-from-source)
 
@@ -22,15 +22,15 @@
 
 ## Downloaden en installeren
 
-[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Bouwen vanuit de broncode](#build-from-source)
+[Flash 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Bouwen vanuit de broncode](#build-from-source)
 
 | Plattform | Download | Installatie |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Sleep op de Mac Opensky vanuit het DMG-bestand naar **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | Start onder Windows `Setup.exe`. Voor de draagbare ZIP, haal de hele map uit en start `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.1-linux-x64.AppImage` → `./Opensky-0.9.1-linux-x64.AppImage`. **tar.gz** — Installeer onder Linux de hulpmiddelen, pak het archief uit en voer `./opensky` uit. [Linux gids](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Sleep op de Mac Flash vanuit het DMG-bestand naar **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | Start onder Windows `Setup.exe`. Voor de draagbare ZIP, haal de hele map uit en start `Flash.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | **AppImage** — `chmod +x Flash-0.9.1-linux-x64.AppImage` → `./Flash-0.9.1-linux-x64.AppImage`. **tar.gz** — Installeer onder Linux de hulpmiddelen, pak het archief uit en voer `./opensky` uit. [Linux gids](../linux.md) |
 
-Zoek updates via het systeemvak of onder **Settings → More → Updates**. Opensky haalt één keer per dag nieuwe versies van GitHub en installeert ze wanneer je het afsluit. Het `tar.gz`-archief werk je zelf bij.
+Zoek updates via het systeemvak of onder **Settings → More → Updates**. Flash haalt één keer per dag nieuwe versies van GitHub en installeert ze wanneer je het afsluit. Het `tar.gz`-archief werk je zelf bij.
 
 De downloads voor macOS en Windows zijn digitaal ondertekend. Apple heeft de Mac-app en de schijfkopie genotariseerd. Installeer `xdotool` voor X11. Laat op Omarchy met Hyprland maar één scherm actief. [Omarchy / Hyprland](../linux.md)
 
@@ -38,9 +38,9 @@ De downloads voor macOS en Windows zijn digitaal ondertekend. Apple heeft de Mac
 
 ## Demonstratie
 
-[![Opensky winkelen via stem op Linux](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
+[![Flash winkelen via stem op Linux](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
-In de demo vindt Opensky een roze Instax Mini 13 bij JB Hi-Fi, opent het een recensie en voegt het de camera op verzoek toe aan het winkelmandje. De opname is gemaakt op Linux met ChatGPT en GPT-6.3 Astra in de stand Fast. De uitvoering duurde 73 seconden. In het filmpje van 33 seconden zijn pauzes weggeknipt en een synthetische voice-over en muziek toegevoegd. [Bekijk met ondertiteling](https://saadkamal.github.io/opensky/#demo) · [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
+In de demo vindt Flash een roze Instax Mini 13 bij JB Hi-Fi, opent het een recensie en voegt het de camera op verzoek toe aan het winkelmandje. De opname is gemaakt op Linux met ChatGPT en GPT-6.3 Astra in de stand Fast. De uitvoering duurde 73 seconden. In het filmpje van 33 seconden zijn pauzes weggeknipt en een synthetische voice-over en muziek toegevoegd. [Bekijk met ondertiteling](https://saadkamal.github.io/opensky/#demo) · [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
 [![Tweede demonstratie · 3:40 · 2048 → LibreOffice → Excalidraw → bureaubladachtergrond](../demo/stargazing-preview.jpg)](https://saadkamal.github.io/opensky/#stargazing)
 
@@ -50,16 +50,16 @@ In de demo vindt Opensky een roze Instax Mini 13 bij JB Hi-Fi, opent het een rec
 
 ## Eerste keer starten
 
-1. Open Opensky en volg de installatie. Die probeert je microfoon, helpt je een AI te kiezen en vraagt om de nodige toegang.
+1. Open Flash en volg de installatie. Die probeert je microfoon, helpt je een AI te kiezen en vraagt om de nodige toegang.
 2. Geen account? Kies **Decide later** en rond de installatie af. Typ daarna `label Hallo` in de balk en druk op <kbd>Enter</kbd>. Er verschijnt even een label. [`open downloads`](../commands.md) opent je downloadmap.
-3. Opensky vraagt het eerst voordat het iets verstuurt, koopt, verwijdert, verplaatst of opneemt. Druk op **Allow** of zeg het. Voor betalen of verwijderen moet je klikken of de toetsen gebruiken.
+3. Flash vraagt het eerst voordat het iets verstuurt, koopt, verwijdert, verplaatst of opneemt. Druk op **Allow** of zeg het. Voor betalen of verwijderen moet je klikken of de toetsen gebruiken.
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Flash**
 
 Spraak zit er op Mac en Windows al bij. Daar wordt wat je zegt standaard op je eigen computer omgezet in tekst. Bij een livegesprek gaat je stem naar die AI. Ook ChatGPT hoort je rechtstreeks als **Turn speech into text on this computer** uit staat, zoals in het begin op Linux. Kijk bij **Settings → Voice** voordat je praat. Staat de microfoon uit, open dan **Settings → Access**.
 
 > [!IMPORTANT]
-> **Stop** — Beëindig de sessie vanuit de balk of het systeemvak. Gemini Live en MiniCPM Live delen het microfoongeluid en het hoofdscherm ook als je niets zegt. MiniCPM verwerkt de stream lokaal. **Start listening when Opensky opens** — Met deze instelling begint het delen zodra je Opensky opent. Sluit privévensters en houd de acties in de gaten. [Privacy en gegevensstromen](../../SECURITY.md)
+> **Stop** — Beëindig de sessie vanuit de balk of het systeemvak. Gemini Live en MiniCPM Live delen het microfoongeluid en het hoofdscherm ook als je niets zegt. MiniCPM verwerkt de stream lokaal. **Start listening when Flash opens** — Met deze instelling begint het delen zodra je Flash opent. Sluit privévensters en houd de acties in de gaten. [Privacy en gegevensstromen](../../SECURITY.md)
 
 <kbd>Esc</kbd> — Druk tijdens een taak eenmaal om te stoppen en binnen één seconde nogmaals om de balk te verbergen. Gebruik op Omarchy de regels voor het zwevende venster en sneltoetsen uit de handleiding. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
 
@@ -86,9 +86,9 @@ Typ een commando rechtstreeks in de balk om het model te overslaan. Stop elke li
 
 Langere aanvragen zijn afhankelijk van het model. Voor offline spraak gebruik multilingual Whisper wanneer het de taal ondersteunt. Whisper kan spraak verkeerd horen en een erkende opdracht kan onmiddellijk handelen, dus blijf bij het toetsenbord. [Whisper](../benchmarks/whisper.md)
 
-| **Ask Opensky** | **Settings** |
+| **Ask Flash** | **Settings** |
 | --- | --- |
-| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| ![Ask Flash](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
 | **Your AI** | **Access** |
 | ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
@@ -96,9 +96,9 @@ Langere aanvragen zijn afhankelijk van het model. Voor offline spraak gebruik mu
 
 <a id="compare"></a>
 
-## Opensky en OpenAI Skydive vergeleken
+## Flash en OpenAI Skydive vergeleken
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Flash | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Downloaden en installeren | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Verbinding kiezen | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -108,9 +108,9 @@ Langere aanvragen zijn afhankelijk van het model. Voor offline spraak gebruik mu
 
 **Werkt stembediening ook offline?** Ja. **Keep it on this Mac** / **this PC** — Privé en gratis na één download van 1.9 GB. [Lokale modellen](#local)
 
-**Wat kan ik Opensky vragen?** “Wijs de knop aan waarmee ik mijn microfoon demp.”
+**Wat kan ik Flash vragen?** “Wijs de knop aan waarmee ik mijn microfoon demp.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Flash vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -156,7 +156,7 @@ npm run opensky -- whisper
 
 ## Vertraging en architectuur
 
-Opensky behandelt erkende lokale commando's rechtstreeks. Voor andere verzoeken neemt het het scherm vast wanneer de gekozen verbinding een afbeelding nodig heeft. Het ingenieursartikel legt de screenshot-beslissing uit, waarom verschillende modellen dezelfde checkbox bleken te missen en hoe de live audio- en video-tests werden uitgevoerd. [Binnen opensky](https://saadkamal.github.io/opensky/inside-opensky/)
+Flash behandelt erkende lokale commando's rechtstreeks. Voor andere verzoeken neemt het het scherm vast wanneer de gekozen verbinding een afbeelding nodig heeft. Het ingenieursartikel legt de screenshot-beslissing uit, waarom verschillende modellen dezelfde checkbox bleken te missen en hoe de live audio- en video-tests werden uitgevoerd. [Binnen opensky](https://saadkamal.github.io/opensky/inside-opensky/)
 
 Op een gesimuleerd bureaublad veranderde de achtergrond halverwege de spraakopname van blauw naar rood. Gemini Live antwoordde in alle acht pogingen rood, vier per model. De tabel geeft de medianen van echte API-aanroepen met synthetische spraak. De verbinding wordt eenmaal per sessie opgebouwd. De tweede meting loopt van het einde van de spraak tot het eerste actieverzoek, vóór een klik of toetsaanslag.
 
@@ -169,7 +169,7 @@ Google beperkt Gemini Live-video tot één beeld per seconde. In deze tests kwam
 
 Met Whisper al geladen op een M3 Max met 48 GB geheugen duurde de scrolopdracht 369 ms van het einde van de spraak tot het actieverzoek en 309 ms bij herhaling. Een schermafbeelding was niet nodig. In 20 tests met `label` op Apple Silicon en een geopende balk waren de mediaan en het 95e percentiel 7,7 en 10,1 ms tot het bijwerken van de overlay, vóór het verversen van het scherm.
 
-De onderstaande tests vroegen visie-modellen om naar zeven controles te wijzen. De timing begint met het beeld in het geheugen en eindigt nadat Opensky het voorgestelde teken heeft gecontroleerd. Ook mislukte pogingen tellen mee.
+De onderstaande tests vroegen visie-modellen om naar zeven controles te wijzen. De timing begint met het beeld in het geheugen en eindigt nadat Flash het voorgestelde teken heeft gecontroleerd. Ook mislukte pogingen tellen mee.
 
 | Visie-model | Median in seconden | Marken binnen het doelwit |
 | --- | ---: | ---: |
@@ -185,7 +185,7 @@ In een andere test herkende MiniCPM Live de nieuwe kleur in alle zes pogingen me
 
 ## Kosten
 
-Opensky is gratis. Ingebouwde opdrachten en lokale modellen hebben geen API-kosten. ChatGPT gebruikt je Codex-tegoed. De schattingen zijn in Amerikaanse dollars en gaan uit van 30 gesproken opdrachten van zes seconden per uur, één actie en één vervolgverzoek per opdracht, en een nieuwe sessie na drie opdrachten.
+Flash is gratis. Ingebouwde opdrachten en lokale modellen hebben geen API-kosten. ChatGPT gebruikt je Codex-tegoed. De schattingen zijn in Amerikaanse dollars en gaan uit van 30 gesproken opdrachten van zes seconden per uur, één actie en één vervolgverzoek per opdracht, en een nieuwe sessie na drie opdrachten.
 
 | Verbinding | 1 h | 5 h | 8 h |
 | --- | ---: | ---: | ---: |
@@ -201,7 +201,7 @@ De twee rijen voor Gemini Live gaan uit van dezelfde 30 opdrachten. De kosten ha
 ## Problemen oplossen en privacy
 
 - Als de balk niet opent, gebruik dan het menu in de bak om de toetsenbordverwijdering te controleren. Hyprland kan de standaard sleutels onderscheppen. Volg de Omarchy-gids en test de stop-verkorte weg voordat u desktopacties overlegt. [Linux gids](../linux.md)
-- Als klikken, typen of vastleggen mislukken, controleer je toestemming op macOS en de benodigde desktoptools op Linux. Testen tegen een leeg document en controleer de aanpassing van de aanwijzers als er gebruik wordt gemaakt van display scaling. Op Linux kan Opensky tijdens een taak de pointerbeweging detecteren, maar kan het niet betrouwbaar detecteren wanneer je begint te typen.
+- Als klikken, typen of vastleggen mislukken, controleer je toestemming op macOS en de benodigde desktoptools op Linux. Testen tegen een leeg document en controleer de aanpassing van de aanwijzers als er gebruik wordt gemaakt van display scaling. Op Linux kan Flash tijdens een taak de pointerbeweging detecteren, maar kan het niet betrouwbaar detecteren wanneer je begint te typen.
 - Cloudproviders kunnen schermopnamen, audio of transcripties ontvangen, afhankelijk van de verbinding. Lokale diensten gebruiken loopback adressen. Andere software op de computer kan zich voordoen als een lokale server, en een gestopt MiniCPM-proces kan tijdelijke mediabestanden achterlaten. [Veiligheid en privacy](../../SECURITY.md)
 
 <a name="build-from-source"></a>
@@ -234,6 +234,6 @@ Bij het melden van een fout, omvatten uw besturingssysteem, de input die u hebt 
 
 ## Licentie
 
-De MIT-licentie staat toe Opensky te gebruiken, te wijzigen en eigen versies te maken. Een Opensky-account of privéserver is niet nodig. Diensten en modellen van derden hebben eigen voorwaarden. [MIT](../../LICENSE) · [Referentiekredieten](../../demo/README.md#credits)
+De MIT-licentie staat toe Flash te gebruiken, te wijzigen en eigen versies te maken. Een Flash-account of privéserver is niet nodig. Diensten en modellen van derden hebben eigen voorwaarden. [MIT](../../LICENSE) · [Referentiekredieten](../../demo/README.md#credits)
 
-Copyright 2026 Saad Kamal and Opensky contributors.
+Copyright 2026 Saad Kamal and Flash contributors.
