@@ -23,6 +23,7 @@ fn allowed(name: &str, value: &Value) -> bool {
         "language" => text.is_some_and(language_code),
         "preferences" => text.is_some_and(|t| t.encode_utf16().count() <= 3000),
         "show" => matches!(text, Some("bar" | "dock" | "both")),
+        "callName" => text.is_some_and(|t| t.is_empty() || crate::commands::valid_name(t)),
         "setupStep" => text.is_some_and(|t| {
             (1..=20).contains(&t.len()) && t.bytes().all(|b| b.is_ascii_lowercase())
         }),
@@ -36,7 +37,12 @@ pub fn set_option(
     value: Value,
 ) -> Result<Map<String, Value>, String> {
     if !allowed(name, &value) {
-        return Err("That setting couldn’t be changed.".into());
+        return Err(if name == "callName" {
+            "Use up to 24 letters, numbers, spaces or hyphens, starting with a letter."
+        } else {
+            "That setting couldn’t be changed."
+        }
+        .into());
     }
     let mut next = config.clone();
     next.insert(name.to_string(), value);

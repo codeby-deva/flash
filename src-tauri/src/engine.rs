@@ -278,9 +278,13 @@ impl Engine {
     pub async fn run(self: Arc<Self>, input: String) {
         self.acted.store(false, Ordering::SeqCst);
         *self.request.lock().unwrap() = input.clone();
-        let language = crate::with_store(&self.app, |s| {
-            s.str("language").unwrap_or("auto").to_string()
+        let (language, name) = crate::with_store(&self.app, |s| {
+            (
+                s.str("language").unwrap_or("auto").to_string(),
+                crate::call_name(s),
+            )
         });
+        let input = flash_core::commands::without_name(&input, name.as_deref());
         let step =
             self.locals
                 .lock()
@@ -328,7 +332,7 @@ impl Engine {
         let (id, model, preferences) = crate::with_store(&self.app, |s| {
             let id = crate::provider_id(s);
             let model = providers::model(&s.config, &id);
-            (id, model, s.str("preferences").unwrap_or("").to_string())
+            (id, model, crate::ai_preferences(s))
         });
         if id == flash_core::connection::CHATGPT {
             return self.ask_chatgpt(text, token).await;

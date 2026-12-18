@@ -365,6 +365,40 @@ pub fn without_command_prefix(input: &str) -> String {
     c.replace(&t, "").into_owned()
 }
 
+/// What Flash answers to when it isn't "Flash": 1 to 24 letters, digits,
+/// spaces, hyphens or apostrophes, starting with a letter.
+pub fn valid_name(name: &str) -> bool {
+    let count = name.chars().count();
+    (1..=24).contains(&count)
+        && name == name.trim()
+        && name.chars().next().is_some_and(char::is_alphabetic)
+        && name
+            .chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, ' ' | '-' | '\'' | '’'))
+}
+
+/// Take the name off the start of a request: "Jarvis, open Safari" asks to
+/// open Safari. Flash and Open Sky always work too.
+pub fn without_name(input: &str, name: Option<&str>) -> String {
+    let trimmed = input.trim_start();
+    let Some(name) = name.filter(|n| valid_name(n)) else {
+        return trimmed.to_string();
+    };
+    let pattern = format!(r"(?i)^(?:hey,?\s+)?{},?[:!]?\s+", regex::escape(name));
+    match Regex::new(&pattern) {
+        Ok(re) => {
+            let rest = re.replace(trimmed, "");
+            // A request that is only the name stays as it was.
+            if rest.trim().is_empty() {
+                trimmed.to_string()
+            } else {
+                rest.into_owned()
+            }
+        }
+        Err(_) => trimmed.to_string(),
+    }
+}
+
 pub fn spoken(input: &str) -> String {
     static END: OnceLock<Regex> = OnceLock::new();
     static PLEASE: OnceLock<Regex> = OnceLock::new();
@@ -803,5 +837,51 @@ mod tests {
         );
         // Used once, then forgotten.
         assert_eq!(local.matches("a little more", "auto", true), None);
+    }
+
+    #[test]
+    fn a_custom_name_is_taken_off_the_request() {
+        assert_eq!(
+            without_name("Jarvis, open Safari", Some("Jarvis")),
+            "open Safari"
+        );
+        assert_eq!(
+            without_name("hey jarvis open safari", Some("Jarvis")),
+            "open safari"
+        );
+        assert_eq!(
+            without_name("Mr. Bean, scroll down", Some("Mr. Bean")),
+            "Mr. Bean, scroll down"
+        );
+        assert_eq!(
+            without_name("Ana-Lu: scroll down", Some("Ana-Lu")),
+            "scroll down"
+        );
+        assert_eq!(
+            without_name("Jarvisopen Safari", Some("Jarvis")),
+            "Jarvisopen Safari"
+        );
+        assert_eq!(without_name("Jarvis", Some("Jarvis")), "Jarvis");
+        assert_eq!(without_name("open Safari", None), "open Safari");
+        // A name can't smuggle a pattern in.
+        assert_eq!(without_name("x open", Some(".*")), "x open");
+    }
+
+    #[test]
+    fn names_are_short_plain_words() {
+        for good in ["Jarvis", "Ana-Lu", "Señor Bot", "O’Neil", "R2"] {
+            assert!(valid_name(good), "{good}");
+        }
+        for bad in [
+            "",
+            " Jarvis",
+            "2B",
+            ".*",
+            "a\nb",
+            "Mr. Bean",
+            "abcdefghijklmnopqrstuvwxy",
+        ] {
+            assert!(!valid_name(bad), "{bad}");
+        }
     }
 }

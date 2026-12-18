@@ -4,6 +4,9 @@
 //!
 //! Port of the window, tray, shortcut and settings parts of `app/main.js`.
 
+// The settings object passed to the pages is one large `json!` literal.
+#![recursion_limit = "256"]
+
 mod capture;
 mod codex;
 mod engine;
@@ -182,6 +185,25 @@ pub(crate) fn endpoint(app: &AppHandle, id: &str) -> Option<String> {
         });
     }
     providers::find(id).map(|p| p.endpoint.to_string())
+}
+
+/// The name the person gave Flash, if they changed it.
+pub(crate) fn call_name(store: &Store) -> Option<String> {
+    store
+        .str("callName")
+        .filter(|n| commands::valid_name(n))
+        .map(str::to_string)
+}
+
+/// The person's own instructions for the AI, with the name it answers to.
+pub(crate) fn ai_preferences(store: &Store) -> String {
+    let own = store.str("preferences").unwrap_or("").trim().to_string();
+    match call_name(store) {
+        Some(name) => format!("The user calls you {name}.\n{own}")
+            .trim()
+            .to_string(),
+        None => own,
+    }
 }
 
 pub(crate) fn slow(app: &AppHandle) -> bool {
@@ -589,6 +611,7 @@ fn settings(app: &AppHandle) -> Value {
                 { "id": "en", "label": "English", "native": "English", "whisper": false, "examples": null, "status": null },
             ],
             "preferences": s.str("preferences").unwrap_or(""),
+            "callName": s.str("callName").unwrap_or(""),
             "slow": s.flag("slow").unwrap_or(false),
             "reviewMode": flash_core::review::review_level(s.str("reviewMode")),
             "shareControls": false,

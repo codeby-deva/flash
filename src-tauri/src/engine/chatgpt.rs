@@ -91,7 +91,7 @@ impl Engine {
         let (model, preferences) = crate::with_store(&self.app, |s| {
             (
                 flash_core::providers::model(&s.config, "chatgpt"),
-                s.str("preferences").unwrap_or("").to_string(),
+                crate::ai_preferences(s),
             )
         });
         let mut slot = self.chatgpt.lock().await;

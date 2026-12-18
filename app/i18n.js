@@ -723,6 +723,16 @@ const korean = {
   "Connect your AI": "AI 연결하기",
   "Choose a service, or Other for any service that speaks the OpenAI API, like Ollama or LM Studio.":
     "서비스를 선택하거나, Ollama나 LM Studio처럼 OpenAI API를 지원하는 서비스라면 기타를 선택하세요.",
+  Address: "주소",
+  Service: "서비스",
+  Other: "기타",
+  Name: "이름",
+  "Start a request with it, like “{name}, open Safari”.":
+    "요청을 이 이름으로 시작하세요. 예: “{name}, Safari 열어줘”.",
+  Address: "주소",
+  Service: "서비스",
+  Other: "기타",
+  "Shortcut and name": "단축키와 이름",
 };
 
 const simplifiedChinese = {
@@ -1457,6 +1467,16 @@ const simplifiedChinese = {
   "Connect your AI": "连接你的 AI",
   "Choose a service, or Other for any service that speaks the OpenAI API, like Ollama or LM Studio.":
     "选择一个服务；如果是 Ollama、LM Studio 等支持 OpenAI API 的服务，请选“其他”。",
+  Address: "地址",
+  Service: "服务",
+  Other: "其他",
+  Name: "名字",
+  "Start a request with it, like “{name}, open Safari”.":
+    "请求时以它开头，例如“{name}，打开 Safari”。",
+  Address: "地址",
+  Service: "服务",
+  Other: "其他",
+  "Shortcut and name": "快捷键和名字",
 };
 
 const traditionalChinese = {
@@ -2192,6 +2212,16 @@ const traditionalChinese = {
   "Connect your AI": "連接你的 AI",
   "Choose a service, or Other for any service that speaks the OpenAI API, like Ollama or LM Studio.":
     "選擇一個服務；如果是 Ollama、LM Studio 等支援 OpenAI API 的服務，請選「其他」。",
+  Address: "位址",
+  Service: "服務",
+  Other: "其他",
+  Name: "名字",
+  "Start a request with it, like “{name}, open Safari”.":
+    "請求時以它開頭，例如「{name}，打開 Safari」。",
+  Address: "位址",
+  Service: "服務",
+  Other: "其他",
+  "Shortcut and name": "快速鍵和名字",
 };
 
 const translations = {

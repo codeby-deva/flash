@@ -171,7 +171,7 @@ const pages = {
       ),
       section(
         "shortcut",
-        tr("Shortcut"),
+        tr("Shortcut and name"),
         prefs.shortcutKeys.join(" ") || tr("Not set"),
         { warn: !prefs.shortcutKeys.length && !prefs.shortcutFixed },
       ),
@@ -469,6 +469,7 @@ const pages = {
       caps(prefs.shortcutKeys),
       tip(tr("Opens and hides Opensky from any app.")),
       two(btn("sec", tr("Change"), () => recordShortcut())),
+      ...nameField(),
     ];
   },
   more() {
@@ -614,6 +615,36 @@ function stopRecording() {
 }
 // Electron's names for the keys. The physical key counts, so the shortcut
 // stays the same on every keyboard layout.
+// The name Flash answers to, at the start of a request.
+function nameField() {
+  const field = h("input.find", {
+    "aria-label": tr("Name"),
+    placeholder: "Flash",
+    maxlength: 24,
+    autocomplete: "off",
+    spellcheck: "false",
+    dir: "auto",
+  });
+  field.value = prefs.callName || "";
+  const note = tip(
+    tr("Start a request with it, like “{name}, open Safari”.", {
+      name: prefs.callName || "Flash",
+    }),
+  );
+  const save = quietly(async () => {
+    await set("callName", field.value.trim());
+    go("shortcut");
+  });
+  field.onkeydown = (event) => {
+    if (event.key === "Enter") save();
+  };
+  return [
+    h(".lab", null, tr("Name")),
+    field,
+    note,
+    two(btn("pri", tr("Save"), save)),
+  ];
+}
 function keyOf({ code }) {
   if (code === "Space") return "Space";
   if (/^Key[A-Z]$/.test(code)) return code.slice(3);
