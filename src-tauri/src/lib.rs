@@ -593,10 +593,89 @@ fn register_shortcut(app: &AppHandle, shortcut: &str) -> Result<(), String> {
     app.global_shortcut()
         .on_shortcut(shortcut, |app, _, event| {
             if event.state == ShortcutState::Pressed {
-                open(app);
+                toggle(app);
             }
         })
-        .map_err(|_| "Another app already uses this shortcut. Press a different one.".to_string())
+        .map_err(|_| "taken".to_string())
+}
+
+/// The shortcut opens Flash, and hides it again when it's already in front.
+fn toggle(app: &AppHandle) {
+    let shown = app
+        .get_webview_window("bar")
+        .is_some_and(|bar| bar.is_visible().unwrap_or(false));
+    if shown && bar_focused(app) {
+        release(app);
+        hide_bar(app);
+    } else {
+        open(app);
+    }
+}
+
+fn current_shortcut(app: &AppHandle) -> String {
+    with_store(app, |s| {
+        s.str("shortcut").unwrap_or(DEFAULT_SHORTCUT).to_string()
+    })
+}
+
+/// A shortcut needs Control, Option or Command, plus one other key. Shift
+/// alone would steal ordinary typing.
+fn suitable(value: &str) -> bool {
+    let parts: Vec<&str> = value.split('+').collect();
+    let Some((key, held)) = parts.split_last() else {
+        return false;
+    };
+    !key.is_empty()
+        && !["Command", "Super", "Control", "Alt", "Shift"].contains(key)
+        && held
+            .iter()
+            .any(|m| ["Command", "Super", "Control", "Alt"].contains(m))
+        && held
+            .iter()
+            .all(|m| ["Command", "Super", "Control", "Alt", "Shift"].contains(m))
+}
+
+/// Port of `hotkey.js`: pause while new keys are pressed, so the old ones
+/// don't hide the window, and keep the old keys if the new ones fail.
+fn shortcut_action(app: &AppHandle, action: &str, value: Option<&str>) -> Value {
+    let shortcuts = app.global_shortcut();
+    let current = current_shortcut(app);
+    let resume = || {
+        if !shortcuts.is_registered(current.as_str()) {
+            let _ = register_shortcut(app, &current);
+        }
+    };
+    match action {
+        "record" => {
+            let _ = shortcuts.unregister(current.as_str());
+            Value::Null
+        }
+        "cancel" => {
+            resume();
+            Value::Null
+        }
+        "change" => {
+            let Some(value) = value.filter(|v| suitable(v)) else {
+                resume();
+                return json!({ "error": "unsuitable", "keys": shortcut_keys(value.unwrap_or("")) });
+            };
+            let _ = shortcuts.unregister(current.as_str());
+            if register_shortcut(app, value).is_err() {
+                resume();
+                return json!({ "error": "taken", "keys": shortcut_keys(value) });
+            }
+            let mut next = config(app);
+            next.insert("shortcut".into(), json!(value));
+            if write_store(app, next).is_err() {
+                let _ = shortcuts.unregister(value);
+                resume();
+                return json!({ "error": "taken", "keys": shortcut_keys(value) });
+            }
+            refresh(app);
+            json!({ "value": value })
+        }
+        _ => Value::Null,
+    }
 }
 
 fn refresh(app: &AppHandle) {
@@ -788,29 +867,11 @@ async fn bar_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Value
             Ok(permission_state())
         }
         "models" => Ok(json!([])),
-        "shortcut" => {
-            if arg(args, 0).as_str() != Some("change") {
-                return Ok(Value::Null);
-            }
-            let value = arg(args, 1)
-                .as_str()
-                .ok_or("Press a shortcut.")?
-                .to_string();
-            let old = with_store(app, |s| {
-                s.str("shortcut").unwrap_or(DEFAULT_SHORTCUT).to_string()
-            });
-            if let Err(error) = register_shortcut(app, &value) {
-                return Ok(json!({ "error": error, "keys": shortcut_keys(&value) }));
-            }
-            if old != value {
-                let _ = app.global_shortcut().unregister(old.as_str());
-            }
-            let mut next = config(app);
-            next.insert("shortcut".into(), json!(value));
-            write_store(app, next)?;
-            refresh(app);
-            Ok(json!({ "value": value }))
-        }
+        "shortcut" => Ok(shortcut_action(
+            app,
+            arg(args, 0).as_str().unwrap_or(""),
+            arg(args, 1).as_str(),
+        )),
         "checkUpdates" => {
             engine(app).end(
                 "notice",
@@ -1088,9 +1149,7 @@ pub fn run() {
             app.manage(Arc::new(Engine::new(handle.clone())));
             build_windows(&handle)?;
             tray(&handle)?;
-            let shortcut = with_store(&handle, |s| {
-                s.str("shortcut").unwrap_or(DEFAULT_SHORTCUT).to_string()
-            });
+            let shortcut = current_shortcut(&handle);
             if register_shortcut(&handle, &shortcut).is_err() && shortcut != DEFAULT_SHORTCUT {
                 let _ = register_shortcut(&handle, DEFAULT_SHORTCUT);
             }
