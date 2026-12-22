@@ -58,7 +58,7 @@ A Claude or SuperGrok subscription can't be used here, because their terms don't
 
 ### Shortcut and moving the bar
 
-Settings → Shortcut and name → Change, then press the keys. A shortcut can be a modifier key with another key (⌃Space, ⌥⌘K), or modifier keys tapped on their own: fn, ⌃, ⌥, ⌘, or several together such as ⌃⌥. A tap means pressing and letting go within a second with no other key in between, so ⌘C never opens Flash. A modifier pressed while you are typing (less than 0.4 seconds after another key, such as Shift for a capital letter) never counts, and Caps Lock never does. Taps in other apps are only seen once Accessibility is allowed. When the shortcut fires, `cargo tauri dev` prints `flash: … tapped` or `flash: shortcut pressed`, which helps find what opened or hid the bar.
+Settings → Shortcut and name → Change, then press the keys. A shortcut can be a modifier key with another key (⌃Space, ⌥⌘K), or modifier keys tapped on their own: fn, ⌃, ⌥, ⌘, or several together such as ⌃⌥. A tap means pressing and letting go within half a second with no other key or click in between, so ⌘C, ⌘Tab and ⌘-click never open Flash. A modifier pressed while you are typing never counts: not within 1.5 seconds after another key (0.4 in Flash itself), and not when another key follows within 0.15 seconds. Caps Lock never does. To notice keys that macOS hides from apps, Flash reads how many keys and buttons were pressed, never which. Taps in other apps are only seen once Accessibility is allowed. When the shortcut fires, `cargo tauri dev` prints `flash: … tapped` or `flash: shortcut pressed`, which helps find what opened or hid the bar.
 
 If you choose fn, set System Settings → Keyboard → "Press 🌐 key to" to "Do Nothing", or macOS will also open its own emoji or dictation panel.
 
@@ -155,7 +155,7 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 63 passed.
+- `cargo test` in `core`: 65 passed.
 - Prettier on the changed pages and bridges: clean.
 - The Linux build, run in a virtual display: the setup screen, the bar and its icon, typing in the bar, dragging the bar by its text field (the text is kept and the bar stays put while typing, hiding and opening again), and the voice check screen with a simulated missing speech model. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
 

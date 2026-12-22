@@ -57,3 +57,9 @@ pub fn running(_: &str) -> Option<FrontApp> {
 pub fn activate(_: i32) -> bool {
     false
 }
+pub fn presses() -> u64 {
+    0
+}
+pub fn since_key() -> std::time::Duration {
+    std::time::Duration::MAX
+}

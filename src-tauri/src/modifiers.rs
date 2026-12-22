@@ -4,10 +4,13 @@
 
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::Mutex;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
-use flash_core::taps::Taps;
+use flash_core::taps::{Seen, Taps};
 use tauri::{AppHandle, Manager};
+
+/// How long nothing else may be pressed after a tap in another app.
+const SETTLE: Duration = Duration::from_millis(150);
 
 #[derive(Default)]
 pub struct Modifiers {
@@ -43,7 +46,12 @@ fn key(app: &AppHandle) {
 /// keyboard; other apps' keys are only seen with Accessibility allowed.
 fn flags(app: &AppHandle, held: u8, own: bool) {
     let s = state(app);
-    let Some(tapped) = s.taps.lock().unwrap().flags(held, Instant::now()) else {
+    let seen = Seen {
+        presses: crate::platform::presses(),
+        last_key: crate::platform::since_key(),
+        own,
+    };
+    let Some(tapped) = s.taps.lock().unwrap().flags(held, Instant::now(), seen) else {
         return;
     };
     let app = app.clone();
@@ -56,8 +64,18 @@ fn flags(app: &AppHandle, held: u8, own: bool) {
     // Without Accessibility macOS hides other apps' keys, so ⌘C would look
     // like a tap of ⌘. Only Flash's own windows count then.
     if tapped == s.target.load(Ordering::SeqCst) && (own || crate::platform::trusted()) {
-        eprintln!("flash: {} tapped", flash_core::taps::name(tapped));
-        tauri::async_runtime::spawn(async move { crate::toggle(&app) });
+        tauri::async_runtime::spawn(async move {
+            // Someone who goes on typing didn't mean to open Flash. Opening
+            // would take the rest of their words.
+            if !own {
+                tokio::time::sleep(SETTLE).await;
+                if crate::platform::presses() != seen.presses {
+                    return;
+                }
+            }
+            eprintln!("flash: {} tapped", flash_core::taps::name(tapped));
+            crate::toggle(&app)
+        });
     }
 }
 

@@ -15,6 +15,7 @@ use std::ffi::c_void;
 extern "C" {
     fn AXIsProcessTrusted() -> bool;
     fn CGEventSourceSecondsSinceLastEventType(state: i32, event_type: u32) -> f64;
+    fn CGEventSourceCounterForEventType(state: i32, event_type: u32) -> u32;
     fn CGEventSourceButtonState(state: i32, button: u32) -> bool;
     fn CGPreflightScreenCaptureAccess() -> bool;
     fn CGRequestScreenCaptureAccess() -> bool;
@@ -36,6 +37,8 @@ const TAP_HID: u32 = 0;
 
 const HID_STATE: i32 = 1;
 const KEY_DOWN: u32 = 10;
+/// Left, right and other mouse buttons going down.
+const BUTTONS_DOWN: [u32; 3] = [1, 3, 25];
 
 fn source() -> Result<CGEventSource, String> {
     CGEventSource::new(CGEventSourceStateID::HIDSystemState)
@@ -70,6 +73,21 @@ pub fn request_screen() -> bool {
 /// A key went down in the last 32 ms: the person is typing.
 pub fn typing() -> bool {
     unsafe { CGEventSourceSecondsSinceLastEventType(HID_STATE, KEY_DOWN) < 0.032 }
+}
+
+/// Key and mouse button presses since the Mac started, also those macOS keeps
+/// from apps. Only how many, never which. Modifier keys don't count.
+pub fn presses() -> u64 {
+    std::iter::once(KEY_DOWN)
+        .chain(BUTTONS_DOWN)
+        .map(|kind| u64::from(unsafe { CGEventSourceCounterForEventType(HID_STATE, kind) }))
+        .sum()
+}
+
+/// Time since any key but a modifier went down.
+pub fn since_key() -> std::time::Duration {
+    let seconds = unsafe { CGEventSourceSecondsSinceLastEventType(HID_STATE, KEY_DOWN) };
+    std::time::Duration::try_from_secs_f64(seconds).unwrap_or(std::time::Duration::MAX)
 }
 
 /// A mouse button is held: never click in the middle of a drag.
