@@ -27,7 +27,7 @@ To build `Flash.app` and a `.dmg` in `src-tauri/target/release/bundle/`:
 cd src-tauri && cargo tauri build
 ```
 
-The first time it runs, macOS asks for Accessibility and Screen Recording. Allow both in System Settings → Privacy & Security, then quit and reopen Flash. The default shortcut is ⌃Space.
+The first time it runs, macOS asks for Accessibility and Screen Recording. Allow both in System Settings → Privacy & Security, then quit and reopen Flash. The default shortcut is a tap of fn.
 
 Flash has no Dock icon. To quit it, click its icon in the menu bar and choose **Quit Flash**, or run `pkill -x flash`.
 
@@ -60,7 +60,7 @@ A Claude or SuperGrok subscription can't be used here, because their terms don't
 
 Settings → Shortcut and name → Change, then press the keys. A shortcut can be a modifier key with another key (⌃Space, ⌥⌘K), or modifier keys tapped on their own: fn, ⌃, ⌥, ⌘, or several together such as ⌃⌥. A tap means pressing and letting go within half a second with no other key or click in between, so ⌘C, ⌘Tab and ⌘-click never open Flash. A modifier pressed while you are typing never counts: not within 1.5 seconds after another key (0.4 in Flash itself), and not when another key follows within 0.15 seconds. Caps Lock never does. To notice keys that macOS hides from apps, Flash reads how many keys and buttons were pressed, never which. Taps in other apps are only seen once Accessibility is allowed. When the shortcut fires, `cargo tauri dev` prints `flash: … tapped` or `flash: shortcut pressed`, which helps find what opened or hid the bar.
 
-If you choose fn, set System Settings → Keyboard → "Press 🌐 key to" to "Do Nothing", or macOS will also open its own emoji or dictation panel.
+fn is the default. If you chose another shortcut before, Flash keeps it. For fn, set System Settings → Keyboard → "Press 🌐 key to" to "Do Nothing", or macOS will also open its own emoji or dictation panel.
 
 Drag the bar from anywhere to move it: its icon, its edges, or the text field (the field moves the bar once the pointer travels a few points while held, so a click still places the cursor). Buttons and Settings stay clickable. The bar stays where you put it until Flash quits, also when it grows, hides or opens again.
 

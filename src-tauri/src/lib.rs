@@ -32,7 +32,8 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 use tauri_plugin_opener::OpenerExt;
 
 const BRIDGE: &str = include_str!("../bridge/sky.js");
-const DEFAULT_SHORTCUT: &str = "Control+Space";
+/// A tap of fn on its own.
+const DEFAULT_SHORTCUT: &str = "Fn";
 const LOGIN_FLAG: &str = "--login";
 const BAR: (f64, f64) = (240.0, 42.0);
 const SETUP: (f64, f64) = (720.0, 596.0);

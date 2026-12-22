@@ -687,7 +687,9 @@ const screens = {
       h(".keys.in", null, ...caps),
       copy(
         tr("Call it from anywhere"),
-        tr("Press {keys} together.", { keys: spelled(keys) }),
+        keys.length > 1
+          ? tr("Press {keys} together.", { keys: spelled(keys) })
+          : tr("Tap {keys} on its own.", { keys: spelled(keys) }),
       ),
       foot(link(tr("Skip"), after)),
     );
