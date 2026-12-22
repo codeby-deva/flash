@@ -51,4 +51,9 @@ pub fn press(_: &str) -> Result<(), String> {
 pub fn front_app() -> Option<FrontApp> {
     None
 }
-pub fn activate(_: i32) {}
+pub fn running(_: &str) -> Option<FrontApp> {
+    None
+}
+pub fn activate(_: i32) -> bool {
+    false
+}

@@ -3,7 +3,7 @@
 //! content protection, so macOS leaves them out of these pictures.
 
 use base64::Engine;
-use image::{imageops::FilterType, DynamicImage, GenericImageView};
+use image::{DynamicImage, GenericImageView};
 
 /// The primary display in points: where 0–1000 positions land.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -52,11 +52,9 @@ pub fn frame() -> Result<String, String> {
     let mut image = grab()?;
     let (w, h) = image.dimensions();
     if w.max(h) > 1440 {
-        image = if w >= h {
-            image.resize(1440, u32::MAX, FilterType::Triangle)
-        } else {
-            image.resize(u32::MAX, 1440, FilterType::Triangle)
-        };
+        // Averages the pixels it merges. About four times as fast as a
+        // filtered resize, and a click needs several pictures.
+        image = image.thumbnail(1440, 1440);
     }
     let rgb = DynamicImage::ImageRgb8(image.to_rgb8());
     let mut out = std::io::Cursor::new(Vec::new());

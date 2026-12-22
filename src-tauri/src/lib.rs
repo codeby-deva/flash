@@ -449,6 +449,9 @@ pub(crate) fn watch_escape(app: &AppHandle, on: bool) {
 }
 
 fn hide_bar(app: &AppHandle) {
+    if holds_keyboard(app) {
+        give_back(app);
+    }
     if let Some(bar) = app.get_webview_window("bar") {
         let _ = bar.hide();
     }
@@ -470,7 +473,7 @@ fn show(app: &AppHandle) {
     };
     let opened = !bar.is_visible().unwrap_or(false);
     if !bar.is_focused().unwrap_or(false) {
-        *engine(app).previous.lock().unwrap() = platform::front_app();
+        remember_front(app);
     }
     let _ = bar.show();
     // Back where the person left it, whatever the window manager thinks.
@@ -484,13 +487,63 @@ fn show(app: &AppHandle) {
     }
 }
 
-/// Hand the keyboard back to the app the person came from.
-pub(crate) fn release(app: &AppHandle) {
-    if !bar_focused(app) {
+/// Always running on a Mac, and nothing happens there by itself.
+const NEUTRAL: &str = "com.apple.finder";
+
+/// Remember which app gets the keyboard back.
+fn remember_front(app: &AppHandle) {
+    use flash_core::focus::{came_from, CameFrom};
+    // `cargo tauri dev` inherits this from the terminal it runs in.
+    let launcher = tauri::is_dev()
+        .then(|| std::env::var("__CFBundleIdentifier").ok())
+        .flatten();
+    let front = platform::front_app();
+    let seen = front.as_ref().map(|f| (f.pid, f.id.as_str()));
+    let engine = engine(app);
+    let mut previous = engine.previous.lock().unwrap();
+    match came_from(seen, own_pid(), launcher.as_deref()) {
+        CameFrom::Remember => *previous = front,
+        CameFrom::Launcher if previous.is_none() => *previous = platform::running(NEUTRAL),
+        CameFrom::Launcher | CameFrom::Keep => {}
+    }
+}
+
+fn own_pid() -> i32 {
+    std::process::id() as i32
+}
+
+/// Flash itself is the app in front.
+pub(crate) fn in_front() -> bool {
+    platform::front_app().is_some_and(|f| f.pid == own_pid())
+}
+
+/// The bar has the keyboard, or Flash is in front with nothing to type into.
+/// Setup is a window people use, so it keeps the keyboard.
+fn holds_keyboard(app: &AppHandle) -> bool {
+    bar_focused(app) || (in_front() && app.get_webview_window("setup").is_none())
+}
+
+fn give_back(app: &AppHandle) {
+    let previous = engine(app).previous.lock().unwrap().clone();
+    if !previous.is_some_and(|p| platform::activate(p.pid)) {
+        if let Some(finder) = platform::running(NEUTRAL) {
+            platform::activate(finder.pid);
+        }
+    }
+}
+
+/// Hand the keyboard back to the app the person came from, and wait until it
+/// has it. Until then the bar would look as if the person had taken over.
+pub(crate) async fn release(app: &AppHandle) {
+    if !holds_keyboard(app) {
         return;
     }
-    if let Some(previous) = engine(app).previous.lock().unwrap().clone() {
-        platform::activate(previous.pid);
+    give_back(app);
+    for _ in 0..25 {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        if !holds_keyboard(app) {
+            return;
+        }
     }
 }
 
@@ -768,10 +821,14 @@ pub(crate) fn toggle(app: &AppHandle) {
         .get_webview_window("bar")
         .is_some_and(|bar| bar.is_visible().unwrap_or(false));
     if shown && bar_focused(app) {
-        release(app);
         hide_bar(app);
     } else {
+        // After a request the bar stays, without the keyboard. The shortcut
+        // means “I want to talk” there too, not only when the bar is hidden.
         open(app);
+        if shown && !engine(app).busy.load(Ordering::SeqCst) {
+            ui(app, "opened", Value::Null);
+        }
     }
 }
 

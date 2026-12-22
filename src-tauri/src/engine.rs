@@ -320,7 +320,10 @@ impl Engine {
         self.busy.store(true, Ordering::SeqCst);
         ui(&self.app, "busy", json!(true));
         let result = async {
-            crate::release(&self.app);
+            crate::release(&self.app).await;
+            if token != self.current() {
+                return Ok(());
+            }
             if let Some(step) = step {
                 if !["label", "open", "record"].contains(&step.action.as_str()) {
                     sleep(Duration::from_millis(35)).await;
@@ -584,6 +587,10 @@ impl Engine {
             }
             // Bind each key step to one app before any question.
             let target = if a == "type" || a == "press" {
+                // Never into Flash's own windows.
+                if crate::in_front() {
+                    return Err("Paused · Click the window you want to use, then try again.".into());
+                }
                 Some(platform::front_app().ok_or(STALE)?.pid)
             } else {
                 None

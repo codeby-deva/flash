@@ -43,6 +43,7 @@ A Claude or SuperGrok subscription can't be used here, because their terms don't
 
 - Every request to an OpenAI-compatible service asks for `reasoning_effort: "low"`, so models that think before answering (such as Claude Haiku 5.5) answer sooner. A service that refuses the field gets the request again without it, and Flash leaves it out for that address until it quits.
 - When a batch of steps surely finishes the request (opening an app, a shortcut, typing, scrolling), the model can mark it `done` and Flash ends without another screenshot and another answer. Clicks, and anything that sends, pays, deletes, moves, runs or agrees, are always checked on a new screenshot.
+- Flash compares several pictures of the screen around each click. Development builds are optimized too (`profile.dev` in `Cargo.toml`), because without that one picture took almost three seconds to prepare in a test. The first `cargo tauri dev` after this change takes a few minutes to compile.
 - `cargo tauri dev` prints how long each part took: `flash: screen in … ms`, `flash: <service> answered in … ms` and `flash: acted in … ms`.
 
 ### Shortcut and moving the bar
@@ -53,6 +54,14 @@ If you choose fn, set System Settings → Keyboard → "Press 🌐 key to" to "D
 
 Drag the bar from anywhere to move it: its icon, its edges, or the text field (the field moves the bar once the pointer travels a few points while held, so a click still places the cursor). Buttons and Settings stay clickable. The bar stays where you put it until Flash quits, also when it grows, hides or opens again.
 
+### Which app gets the keyboard back
+
+Opening the bar takes the keyboard. Flash gives it back to the app you were using when a request starts and when the bar hides, and waits up to half a second for that app to have it. If that app has quit, the Finder comes to the front.
+
+Under `cargo tauri dev`, the terminal it was started from never counts as the app you were using. Flash goes back to the last other app, or to the Finder. In a built `Flash.app`, a terminal is an app like any other.
+
+If the bar is still showing after a request, the shortcut gives it the keyboard and, with "Start listening when Flash opens" on, starts listening.
+
 ### Name
 
 Settings → Shortcut and name lets you give Flash a name, such as "Jarvis". Start a request with it ("Jarvis, open Safari") and the name is left out of the request. The AI is also told what you call it.
@@ -61,7 +70,7 @@ Settings → Shortcut and name lets you give Flash a name, such as "Jarvis". Sta
 
 Press the microphone in the bar, or turn on "Start listening when Flash opens". Flash records the microphone itself (AVAudioEngine), not in a web page, so it keeps listening while the bar is hidden. Your Mac turns speech into text by itself (Apple's on-device speech recognition), and the sound is never saved.
 
-Flash keeps listening after each request, also when one fails, so the next one can just be said. Words said while "Done" or a note is showing start the next request. Press Stop or Esc to stop listening. If macOS stops the microphone (for example when headphones are plugged in), Flash starts it again within 3 seconds.
+Flash keeps listening after each request, also when one fails, so the next one can just be said. Words said while "Done" or a note is showing start the next request. Press Stop or Esc to stop listening. A request ends after half a second of quiet. Flash measures how loud the room is, so a fan or an air conditioner counts as quiet too. If macOS stops the microphone (for example when headphones are plugged in), Flash starts it again within 3 seconds.
 
 By default Flash refuses a language that has no on-device model, so the sound is never sent anywhere. Settings → Voice → "Use Apple's online recognition" (off by default) lets Apple's servers do it for such a language: the sound then goes to Apple while Flash listens. When the Mac has the model, Flash always uses it, even with this on.
 
@@ -88,6 +97,7 @@ cd src-tauri/core && cargo test
 | `core/src/presets.rs` | Services on the "API key" screen | `providers.js` |
 | `core/src/chatgpt.rs` | ChatGPT model list, sign-in check, unpacking Codex | `codex.js`, `connector.js` |
 | `core/src/speech.rs` | Where a spoken request starts and ends, resampling to 16 kHz | `speech.js` |
+| `core/src/focus.rs` | Which app gets the keyboard back | new |
 | `core/src/taps.rs` | Shortcuts made only of modifier keys | new |
 | `core/src/agent.rs` | Instructions, messages, replies, the `desktop` tool | `openai.js`, `chat-completions.js`, `conversation.js` |
 | `src/engine.rs` | The ask → check → act loop, stop and takeover | `main.js` (execute) |
@@ -135,7 +145,7 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 55 passed.
+- `cargo test` in `core`: 60 passed.
 - Prettier on the changed pages and bridges: clean.
 - The Linux build, run in a virtual display: the setup screen, the bar and its icon, typing in the bar, dragging the bar by its text field (the text is kept and the bar stays put while typing, hiding and opening again), and the voice check screen with a simulated missing speech model. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
 

@@ -8,7 +8,7 @@ use core_graphics::event::{
 };
 use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 use core_graphics::geometry::CGPoint;
-use objc2_app_kit::{NSApplicationActivationOptions, NSWorkspace};
+use objc2_app_kit::{NSApplicationActivationOptions, NSRunningApplication, NSWorkspace};
 use std::ffi::c_void;
 
 #[link(name = "ApplicationServices", kind = "framework")]
@@ -249,8 +249,17 @@ pub struct FrontApp {
 }
 
 pub fn front_app() -> Option<FrontApp> {
-    let workspace = NSWorkspace::sharedWorkspace();
-    let app = workspace.frontmostApplication()?;
+    describe(&*NSWorkspace::sharedWorkspace().frontmostApplication()?)
+}
+
+/// A running app by its bundle id, such as the Finder.
+pub fn running(id: &str) -> Option<FrontApp> {
+    let apps = NSWorkspace::sharedWorkspace().runningApplications();
+    let found = apps.iter().filter_map(|app| describe(&app));
+    found.into_iter().find(|app| app.id == id)
+}
+
+fn describe(app: &NSRunningApplication) -> Option<FrontApp> {
     let id = app
         .bundleIdentifier()
         .map(|s| s.to_string())
@@ -266,15 +275,17 @@ pub fn front_app() -> Option<FrontApp> {
     })
 }
 
-/// Give the keyboard back to the app the person came from.
-pub fn activate(pid: i32) {
+/// Give the keyboard back to the app the person came from. False if that app
+/// isn't running any more.
+pub fn activate(pid: i32) -> bool {
     let workspace = NSWorkspace::sharedWorkspace();
     let apps = workspace.runningApplications();
     for app in apps.iter() {
         if app.processIdentifier() == pid {
             #[allow(deprecated)]
             app.activateWithOptions(NSApplicationActivationOptions::empty());
-            return;
+            return true;
         }
     }
+    false
 }

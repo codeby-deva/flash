@@ -7,6 +7,7 @@ pub mod chatgpt;
 pub mod commands;
 pub mod connection;
 pub mod cost;
+pub mod focus;
 pub mod options;
 pub mod presets;
 pub mod providers;

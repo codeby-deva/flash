@@ -334,6 +334,12 @@ fn work(
                         finishing.push(u);
                     }
                 }
+                Event::Noise => {
+                    if let Some(u) = current.take() {
+                        u.cancel();
+                    }
+                    heard(Heard::Partial(String::new()));
+                }
                 Event::Waiting | Event::Invalid => {}
             }
         }

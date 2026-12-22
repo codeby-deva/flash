@@ -30,19 +30,33 @@ pub enum Event {
     Speech,
     /// Part of the request, and the last block of it.
     End,
+    /// What began was only the noise of the room. Forget it.
+    Noise,
 }
 
-/// Louder than background noise.
-pub fn is_loud(block: &[u8]) -> bool {
+/// Sound above this level (RMS) counts as speech in a silent room.
+const LOUD: f64 = 380.0;
+/// Blocks that show how loud the room is: the last two seconds.
+const ROOM: usize = 100;
+/// Blocks to hear before that says anything.
+const KNOWN: usize = 25;
+
+/// The average strength (RMS) of a block.
+fn strength(block: &[u8]) -> f64 {
     let samples = block.len() / 2;
     if samples == 0 {
-        return false;
+        return 0.0;
     }
     let power: f64 = block
         .chunks_exact(2)
         .map(|s| f64::from(i16::from_le_bytes([s[0], s[1]])).powi(2))
         .sum();
-    power > samples as f64 * 380.0 * 380.0
+    (power / samples as f64).sqrt()
+}
+
+/// Louder than background noise in a quiet room.
+pub fn is_loud(block: &[u8]) -> bool {
+    strength(block) > LOUD
 }
 
 /// The block as samples between -1 and 1.
@@ -132,6 +146,10 @@ pub struct Detector {
     quiet: u32,
     blocks: usize,
     active: bool,
+    /// How loud each block of this request was.
+    levels: Vec<f64>,
+    /// How loud the last two seconds were, speaking or not.
+    room: VecDeque<f64>,
 }
 
 impl Detector {
@@ -139,17 +157,41 @@ impl Detector {
         Self::default()
     }
 
-    /// Forget any request in progress.
+    /// Forget any request in progress. The room stays as loud as it was.
     pub fn reset(&mut self) {
-        *self = Self::default();
+        *self = Self {
+            room: std::mem::take(&mut self.room),
+            ..Self::default()
+        };
+    }
+
+    /// Speech has gaps, so the quietest moment of the last two seconds is the
+    /// room itself, such as a fan. Speech has to be clearly louder. The limit
+    /// keeps one long, loud sound from passing for the room.
+    fn threshold(&self) -> f64 {
+        if self.room.len() < KNOWN {
+            return LOUD;
+        }
+        let floor = self.room.iter().copied().fold(f64::INFINITY, f64::min);
+        (floor * 2.0).clamp(LOUD, 2000.0)
     }
 
     pub fn push(&mut self, block: &[u8]) -> Event {
         if block.len() != BLOCK {
             return Event::Invalid;
         }
-        let loud = is_loud(block);
+        let strength = strength(block);
+        self.room.push_back(strength);
+        if self.room.len() > ROOM {
+            self.room.pop_front();
+        }
+        let threshold = self.threshold();
+        let loud = strength > threshold;
+        self.levels.push(strength);
         if !self.active {
+            if self.levels.len() > BEFORE {
+                self.levels.remove(0);
+            }
             self.before.push_back(block.to_vec());
             if self.before.len() > BEFORE {
                 self.before.pop_front();
@@ -166,8 +208,14 @@ impl Detector {
         self.blocks += 1;
         self.quiet = if loud { 0 } else { self.quiet + 1 };
         if self.quiet >= PAUSE || self.blocks >= LONGEST {
+            // Noise can start a request before the room's own level is known.
+            let spoken = self.levels.iter().filter(|l| **l > threshold).count();
             self.reset();
-            return Event::End;
+            return if spoken < START as usize {
+                Event::Noise
+            } else {
+                Event::End
+            };
         }
         Event::Speech
     }
@@ -320,6 +368,42 @@ mod tests {
         assert_eq!(d.push(&block(0)), Event::End);
         // Then it waits for the next one.
         assert_eq!(d.push(&block(0)), Event::Waiting);
+    }
+
+    /// Ends of requests in a run of blocks: (level, how many).
+    fn hear(d: &mut Detector, parts: &[(i16, usize)]) -> Vec<Event> {
+        let mut events = Vec::new();
+        for (level, count) in parts {
+            for _ in 0..*count {
+                let event = d.push(&block(*level));
+                if matches!(event, Event::End | Event::Noise) {
+                    events.push(event);
+                }
+            }
+        }
+        events
+    }
+
+    #[test]
+    fn a_request_ends_with_a_fan_running() {
+        let mut d = Detector::new();
+        hear(&mut d, &[(600, 60)]);
+        let pause = PAUSE as usize;
+        assert_eq!(hear(&mut d, &[(4000, 40), (600, pause)]), [Event::End]);
+        assert_eq!(hear(&mut d, &[(4000, 40), (600, pause)]), [Event::End]);
+    }
+
+    #[test]
+    fn a_noisy_room_alone_is_never_a_request() {
+        let mut d = Detector::new();
+        assert!(!hear(&mut d, &[(600, 2000)]).contains(&Event::End));
+    }
+
+    #[test]
+    fn a_quiet_voice_over_a_little_noise_is_heard() {
+        let mut d = Detector::new();
+        let parts = [(300, 60), (800, 20), (300, PAUSE as usize)];
+        assert_eq!(hear(&mut d, &parts), [Event::End]);
     }
 
     #[test]
