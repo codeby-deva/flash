@@ -129,3 +129,35 @@ test("the hidden window behind the Windows taskbar button lets Opensky quit", ()
   assert.equal(close(), false);
   assert.deepEqual(chosen, ["quit"]);
 });
+
+test("a Dock icon that's already there is left alone", () => {
+  const file = require.resolve("../app/presence");
+  const load = createRequire(file);
+  for (const visible of [true, false]) {
+    const calls = [];
+    const app = new EventEmitter();
+    app.dock = {
+      isVisible: () => visible,
+      show: async () => calls.push("show"),
+      hide: () => calls.push("hide"),
+    };
+    const module = { exports: {} };
+    compileFunction(
+      readFileSync(file, "utf8"),
+      ["require", "module", "process", "__dirname"],
+      { filename: file },
+    )(
+      (name) =>
+        name === "electron" ? { app, ipcMain: new EventEmitter() } : load(name),
+      module,
+      { platform: "darwin" },
+      path.dirname(file),
+    );
+    const { Presence: Mac } = module.exports;
+    const presence = { tray: { destroy() {} }, refresh() {} };
+    Mac.prototype.apply.call(presence, "both");
+    assert.deepEqual(calls, visible ? [] : ["show"]);
+    Mac.prototype.apply.call(presence, "bar");
+    assert.equal(calls.at(-1), "hide");
+  }
+});

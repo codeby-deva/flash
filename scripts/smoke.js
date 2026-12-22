@@ -11,6 +11,7 @@ const {
   BrowserWindow,
   clipboard,
   desktopCapturer,
+  globalShortcut,
   ipcMain,
   nativeImage,
   safeStorage,
@@ -138,6 +139,13 @@ app.whenReady().then(() => {
     });
   };
 });
+// The keys can't be pressed here, so keep what they would do.
+let pressShortcut;
+const registerShortcut = globalShortcut.register.bind(globalShortcut);
+globalShortcut.register = (keys, action) => {
+  if (keys.includes("Space")) pressShortcut = action;
+  return registerShortcut(keys, action);
+};
 require("../app/main");
 assert.equal(process.env.OPENSKY_CUSTOM_API_KEY, undefined);
 app
@@ -1173,6 +1181,15 @@ app
     secondLaunch([], false);
     await wait(300);
     assert.equal(voiceCalls, callsSoFar);
+    // The shortcut does. People press it to talk, not to move the keyboard.
+    await run('prefs.permissions.mic = "ready"; prefs.configured = true');
+    bar.blur();
+    await until(() => !bar.isFocused(), "the bar to let go");
+    pressShortcut();
+    await check('voice && audioReady && mode === "listening"');
+    assert.ok(voiceCalls > callsSoFar);
+    await run('$("stop").click()');
+    await check("!voice && !stream && !context");
     await run(
       'prefs.permissions.mic = "ready"; prefs.configured = true; prefs.autoListen = true',
     );

@@ -15,10 +15,26 @@ function wave(data, rate = 24000) {
   h.writeUInt32LE(data.length, 40);
   return "data:audio/wav;base64," + Buffer.concat([h, data]).toString("base64");
 }
-function isLoud(data) {
+function level(data) {
   let power = 0;
   for (let i = 0; i < data.length; i += 2) power += data.readInt16LE(i) ** 2;
-  return power > (data.length / 2) * 380 ** 2;
+  return Math.sqrt(power / (data.length / 2));
+}
+const isLoud = (data) => level(data) > 380;
+// A fan or a street can be louder than a quiet voice in a silent room. Speech
+// has gaps, so the quietest moment of the last two seconds is the room itself.
+class Room {
+  constructor() {
+    this.levels = [];
+  }
+  hear(value) {
+    this.levels.push(value);
+    if (this.levels.length > 100) this.levels.shift();
+    const floor = this.levels.length < 25 ? 0 : Math.min(...this.levels);
+    // The limit keeps one long, loud sound from passing for the room.
+    this.threshold = Math.max(380, Math.min(2000, floor * 2));
+    return value > this.threshold;
+  }
 }
 function noTranscript(client) {
   // Clear any provisional words so they don't look like an accepted command.
@@ -34,6 +50,7 @@ class Speech {
     this.prepare = prepare;
     this.start = start;
     this.submit = submit;
+    this.room = new Room();
     this.reset();
   }
   useLocalTranscription(recognize, onPartial) {
@@ -83,6 +100,7 @@ class Speech {
     this.partialBlocks = 0;
     this.attempts = 0;
     this.parts = [];
+    this.levels = [];
     this.loud = 0;
     this.quiet = 0;
     this.active = false;
@@ -90,15 +108,20 @@ class Speech {
   push(bytes) {
     const data = Buffer.from(bytes);
     if (data.length !== this.rate / 25) return;
-    const loud = isLoud(data);
+    const volume = level(data);
+    const loud = this.room.hear(volume);
     this.parts.push(data);
+    this.levels.push(volume);
     if (!this.active) {
-      if (this.parts.length > 14) this.parts.shift();
+      if (this.parts.length > 14) {
+        this.parts.shift();
+        this.levels.shift();
+      }
       this.loud = loud ? this.loud + 1 : 0;
       if (this.loud >= 4) {
-        const prefix = this.parts;
+        const { parts, levels } = this;
         this.start();
-        this.parts = prefix;
+        Object.assign(this, { parts, levels });
         this.active = true;
         this.partialBlocks = 0;
       }
@@ -113,14 +136,15 @@ class Speech {
         }
       }
       this.quiet = loud ? 0 : this.quiet + 1;
-      // Hide the bar while waiting for the end of speech. The screenshot itself
-      // is still acquired at submission so a resumed sentence gets a fresh view.
       if (this.quiet === this.pauseBlocks - 7) {
-        this.prepare?.();
+        // A model that hears this clip also gets a picture, so hide the bar
+        // now. With local speech the words come first. Hiding it here would
+        // make it vanish at every short pause, even for a built-in command.
+        if (!this.recognize) this.prepare?.();
         // Only Whisper can start early. Keep every action, screenshot and
         // remote request behind the normal end-of-speech boundary.
         // Limit repeat work on the local server during longer dictation.
-        if (this.recognize && this.parts.length <= 150 && this.attempts < 2) {
+        if (this.recognize && this.parts.length <= 500 && this.attempts < 4) {
           this.attempts++;
           const controller = new AbortController();
           const clip = wave(Buffer.concat(this.parts), this.rate);
@@ -137,6 +161,13 @@ class Speech {
         }
       }
       if (this.quiet >= this.pauseBlocks || this.parts.length >= 1500) {
+        // The room was mistaken for a voice before its level was known.
+        const { threshold } = this.room;
+        if (this.levels.filter((value) => value > threshold).length < 4) {
+          this.reset();
+          this.onPartial?.("");
+          return;
+        }
         // The submitted turn now owns cancellation of the local request.
         const pending = this.pending;
         this.pending = null;

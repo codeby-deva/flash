@@ -221,18 +221,18 @@ test("a failed early request retries only the completed clip", async () => {
 test("long speech and repeated pauses bound the amount of early local work", async () => {
   for (const long of [true, false]) {
     const { input, signals, actions } = setup(LocalVision, () => "Scroll up.");
-    if (long) input(150, true);
-    for (let pause = 0; pause < 4; pause++) {
+    if (long) input(500, true);
+    for (let pause = 0; pause < 6; pause++) {
       input(8);
       input(4, true);
     }
     await tick();
-    assert.equal(signals.length, long ? 0 : 2);
+    assert.equal(signals.length, long ? 0 : 4);
     assert(signals.every((s) => s.aborted));
     assert.deepEqual(actions, []);
     input(13);
     await tick();
-    assert.equal(signals.length, long ? 1 : 3);
+    assert.equal(signals.length, long ? 1 : 5);
     assert.deepEqual(actions, [{ action: "scroll", dy: -600 }]);
   }
 });
@@ -263,4 +263,59 @@ test("a remote audio provider gets no speculative request", async () => {
   client.close();
   assert.equal(signals.length, 0);
   assert.deepEqual(actions, []);
+});
+
+// A steady tone at one level, like a fan. Real rooms are never all zeros.
+const block = (level) => {
+  const data = Buffer.alloc(16000 / 25);
+  for (let i = 0; i < data.length; i += 2)
+    data.writeInt16LE(i % 4 ? level : -level, i);
+  return data;
+};
+function room() {
+  const { Speech } = require("../app/speech");
+  const events = [];
+  const speech = new Speech(
+    () => events.push("start"),
+    () => events.push("submit"),
+    () => events.push("hide"),
+    16000,
+  );
+  speech.useLocalTranscription(async () => "scroll down");
+  const hear = (level, blocks) => {
+    for (let i = 0; i < blocks; i++) speech.push(block(level));
+  };
+  return { events, hear };
+}
+
+test("a short pause in a sentence doesn't hide the bar", () => {
+  const { events, hear } = room();
+  hear(4000, 20);
+  hear(0, 8);
+  hear(4000, 20);
+  hear(0, 13);
+  assert.deepEqual(events, ["start", "submit"]);
+});
+
+test("a sentence ends in a room with a fan running", () => {
+  const { events, hear } = room();
+  hear(600, 60);
+  events.length = 0;
+  hear(4000, 40);
+  hear(600, 13);
+  assert.deepEqual(events, ["start", "submit"]);
+});
+
+test("a noisy room alone is never sent as a sentence", () => {
+  const { events, hear } = room();
+  hear(600, 400);
+  assert(!events.includes("submit"));
+});
+
+test("a quiet voice over a little noise is still heard", () => {
+  const { events, hear } = room();
+  hear(300, 60);
+  hear(800, 20);
+  hear(300, 13);
+  assert.deepEqual(events, ["start", "submit"]);
 });

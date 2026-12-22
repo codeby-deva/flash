@@ -1,5 +1,5 @@
 const ChatCompletions = require("./chat-completions");
-const { WhisperGateway } = require("./vercel");
+const { WhisperGateway, quick } = require("./vercel");
 const { routerModels } = require("./providers");
 
 async function catalog(request = fetch) {
@@ -10,13 +10,6 @@ async function catalog(request = fetch) {
   if (!response.ok) throw Error("OpenRouter model list unavailable.");
   return routerModels((await response.json()).data);
 }
-
-// Short answers matter more than long thinking for one click at a time.
-const quick = (model) =>
-  ["google/gemini-3.5-flash", "google/gemini-4-neon"].includes(model) ||
-  model.startsWith("openai/gpt-6")
-    ? { reasoning: { effort: "low" } }
-    : {};
 
 class OpenRouter extends ChatCompletions {
   static stream = true;

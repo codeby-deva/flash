@@ -291,3 +291,14 @@ test("a custom provider uses its own base URL and optional API key", async () =>
     assert.deepEqual(answers, ["Custom model response"]);
   }
 });
+
+test("the quick models are asked to think briefly", () => {
+  for (const [model, effort] of [
+    ["openai/gpt-6.1-terra", "low"],
+    ["google/gemini-4-neon", "low"],
+    ["anthropic/claude-haiku-5.5", undefined],
+  ]) {
+    const { reasoning } = client(assert.fail, { model }).payload([]);
+    assert.equal(reasoning?.effort, effort);
+  }
+});

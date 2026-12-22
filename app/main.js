@@ -96,7 +96,12 @@ const {
 const { Pointer, Unseen } = require("./pointer");
 const { Guard, needsReview } = require("./controls/guard");
 const { Answer } = require("./controls/answer");
-const { frontApp, frontWindow, settledWindow } = require("./controls/front");
+const {
+  CameFrom,
+  frontApp,
+  frontWindow,
+  settledWindow,
+} = require("./controls/front");
 const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
 const { pointTarget } = require("./controls/map");
@@ -195,6 +200,7 @@ let bar,
   busy = false,
   epoch = 0,
   previous,
+  cameFrom,
   escapeTime = 0,
   escapeTimer,
   idleTimer,
@@ -219,6 +225,13 @@ function packagedWhisper() {
   if (server.incomplete && !app.isPackaged) return;
   whisper = server;
   usePackagedWhisper(server);
+}
+// Loading speech takes a moment. Do it while Opensky opens instead of after
+// somebody wants to speak. This never touches the microphone.
+function warmWhisper() {
+  if (!whisper || whisper.incomplete || !config.onboarded) return;
+  if (config.voice === false || hearsDirectly()) return;
+  if (whisperLanguage(config.language)) whisper.start().catch(() => {});
 }
 let config = {},
   configPath,
@@ -434,7 +447,7 @@ const updates = new Updates({
   beforeRestart: () => stop(),
   // The bar asks, so the answer is one of its two buttons.
   ask: async ({ title, text, action }) => {
-    await show();
+    await show({ listen: false });
     confirmUpdate?.(false);
     return new Promise((resolve) => {
       confirmUpdate = resolve;
@@ -963,6 +976,16 @@ async function show({ listen = true } = {}) {
   tellNews();
   if (opened && !busy && !voice) ui("opened");
 }
+function returnFocus() {
+  if (mac) return void (setup?.active || cameFrom?.restore());
+  if (previous) driver.focus?.(previous);
+}
+const letGoOfBar = () => letGo(bar, mac || previous, returnFocus);
+// Hiding the bar on a Mac would otherwise leave Opensky in front of nothing.
+function hideBar() {
+  bar.hide();
+  if (mac) returnFocus();
+}
 // The bar stays above other windows, so it would cover GNOME's dialog.
 async function share() {
   if (!driver.gnome) return;
@@ -998,7 +1021,7 @@ function handBack() {
   if (!holding) return;
   holding = false;
   if (!bar || bar.isDestroyed() || !bar.isFocused()) return;
-  letGo(bar, previous, driver.focus);
+  letGoOfBar();
 }
 async function release() {
   await share();
@@ -1017,7 +1040,7 @@ async function release() {
     if (driver.gnome) await driver.release();
     return;
   }
-  return letGo(bar, previous, driver.focus);
+  return letGoOfBar();
 }
 function watchEscape() {
   if (!globalShortcut.isRegistered("Escape"))
@@ -1025,7 +1048,7 @@ function watchEscape() {
       const now = Date.now();
       if (now - escapeTime < 1000) {
         stop();
-        bar.hide();
+        hideBar();
       } else {
         stop();
         watchEscape();
@@ -1343,8 +1366,14 @@ async function keyboardTarget(signal, expected) {
   signal.throwIfAborted();
   let target;
   if (process.platform === "win32") target = driver.active();
-  else if (mac) target = await settledWindow(frontWindow, expected, delay);
-  else if (driver.keyboardTarget) target = await driver.keyboardTarget(signal);
+  else if (mac) {
+    // Keys must never go to Opensky's own windows, or to nobody.
+    if (cameFrom && !(await cameFrom.left(delay)))
+      throw Error(tr("Focus a window before opening Opensky."));
+    signal.throwIfAborted();
+    target = await settledWindow(frontWindow, expected, delay);
+  } else if (driver.keyboardTarget)
+    target = await driver.keyboardTarget(signal);
   else return null;
   signal.throwIfAborted();
   if (!target) throw Error(tr("Paused · The target changed. Ask again."));
@@ -1438,6 +1467,8 @@ async function execute(steps, localOnly, resolveStep) {
       continue;
     }
     if (a === "copy_region") {
+      // Opensky's own bar doesn't belong in the picture.
+      if (visibility.park()) await delay(55);
       const data = await media("crop", s);
       await check();
       const prefix = "data:image/png;base64,";
@@ -1673,7 +1704,9 @@ function connect() {
     workflow: (text) => {
       request = text;
       acted = false;
-      return isWorkflow(text) ? runWorkflow(text, true) : undefined;
+      if (!isWorkflow(text)) return;
+      prepare();
+      return runWorkflow(text, true);
     },
     observe: (frame, share = true) =>
       guard.observe(frame, share && config.shareControls === true),
@@ -1757,7 +1790,7 @@ ipcMain.on("quit", (event) => {
 });
 ipcMain.on("hide", () => {
   stop();
-  if (!bar.isDestroyed()) bar.hide();
+  if (!bar.isDestroyed()) hideBar();
 });
 ipcMain.on("audio", (_, bytes) => {
   if (setup?.trial) return setup.audio(bytes);
@@ -1813,12 +1846,17 @@ async function startListening(requested, automatic) {
   if (client.voiceReady) {
     watchEscape();
     busy = true;
-    ui("busy", true);
-    status(
-      hearsDirectly()
-        ? tr("Connecting to {service}", { service: serviceName(provider()) })
-        : tr("Starting voice…"),
-    );
+    // Usually it's ready at once. Then the bar goes straight to listening
+    // instead of flashing a message and changing its width twice.
+    const slow = setTimeout(() => {
+      if (requested !== epoch) return;
+      ui("busy", true);
+      status(
+        hearsDirectly()
+          ? tr("Connecting to {service}", { service: serviceName(provider()) })
+          : tr("Starting voice…"),
+      );
+    }, 200);
     try {
       await client.voiceReady();
     } catch (error) {
@@ -1832,6 +1870,8 @@ async function startListening(requested, automatic) {
         right: { label: tr("Try again"), act: "listen" },
       });
       return;
+    } finally {
+      clearTimeout(slow);
     }
     busy = false;
   }
@@ -2175,6 +2215,16 @@ else
     useConnectorFolder(path.join(app.getPath("userData"), "connector"));
     // Voice works with every model here. Keep the choice of anyone who made one.
     if (whisper) config = { localVoice: true, ...config };
+    warmWhisper();
+    if (mac) {
+      cameFrom = new CameFrom({
+        launcher: app.isPackaged ? undefined : process.env.__CFBundleIdentifier,
+      });
+      systemPreferences.subscribeWorkspaceNotification(
+        "NSWorkspaceDidActivateApplicationNotification",
+        () => cameFrom.note(),
+      );
+    }
     session.defaultSession.setDisplayMediaRequestHandler((req, callback) => {
       if (waylandOnly || req.frame !== bar.webContents.mainFrame)
         return callback(null);
@@ -2234,9 +2284,14 @@ else
       if (!bar.isVisible() && setup?.pressed()) return;
       if (bar.isVisible() && bar.isFocused()) {
         stop();
-        bar.hide();
+        hideBar();
       } else {
+        // After a request the bar stays, without the keyboard. The shortcut
+        // means “I want to talk” there too, not only when the bar is hidden.
+        const resting =
+          bar.isVisible() && !busy && !voice && !reviewing() && !setup?.active;
         open();
+        if (resting) ui("opened");
       }
     };
     hotkey = new Hotkey(globalShortcut, toggle);
@@ -2259,7 +2314,7 @@ else
     app.on("second-instance", (_, argv, _cwd, data) => {
       if (argv.includes("--stop")) {
         stop();
-        if (!bar.isDestroyed()) bar.hide();
+        if (!bar.isDestroyed()) hideBar();
       } else if (argv.includes("--settings") && !waylandOnly)
         choose("settings");
       else if (

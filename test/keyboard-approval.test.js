@@ -8,8 +8,9 @@ const { linux } = require("../app/linux");
 
 // Run the real batch dispatcher and Guard on a desktop with two windows.
 // The screen image is identical when only the keyboard focus changes.
-function desktop(platform) {
+function desktop(platform, cameFrom) {
   const state = {
+    cameFrom,
     focus: "editor",
     frame: 1,
     keys: [],
@@ -77,6 +78,7 @@ function desktop(platform) {
       visibility = { park: () => false, restore() {} };
       guard.read = async () => String(state.frame);
       guard.delay = async () => {};
+      cameFrom = state.cameFrom;
       return { act, cancel, stop: () => ipcMain.emit("stop", { sender: bar.webContents }) };`,
     ["require", "process", "state"],
     { filename },
@@ -285,4 +287,14 @@ test("linux still stops when the mouse moves, because there is only one", async 
   const tab = { action: "press", text: "tab" };
   await assert.rejects(desk.act([tab, tab]), /You took control/);
   assert.equal(desk.keys.length, 1);
+});
+
+test("a Mac never types into Opensky's own window", async () => {
+  for (const left of [false, true]) {
+    const desk = desktop("darwin", { left: async () => left });
+    const typing = desk.act([type]);
+    if (left) await typing;
+    else await assert.rejects(typing, /Focus a window/);
+    assert.equal(desk.keys.length, left ? 1 : 0);
+  }
 });

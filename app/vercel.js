@@ -42,10 +42,19 @@ class WhisperGateway extends ChatCompletions {
     return ready("whisper", this.request);
   }
 }
+// Short answers matter more than long thinking for one click at a time.
+const quick = (model) =>
+  ["google/gemini-3.5-flash", "google/gemini-4-neon"].includes(model) ||
+  model?.startsWith("openai/gpt-6")
+    ? { reasoning: { effort: "low" } }
+    : {};
 class Vercel extends WhisperGateway {
   static stream = true;
   static label = "Vercel AI Gateway";
   static endpoint = base + "/chat/completions";
+  options() {
+    return quick(this.model);
+  }
 }
 
 class CustomGateway extends WhisperGateway {
@@ -58,4 +67,10 @@ class CustomGateway extends WhisperGateway {
   }
 }
 
-module.exports = { Vercel, CustomGateway, WhisperGateway, gatewayModels };
+module.exports = {
+  Vercel,
+  CustomGateway,
+  WhisperGateway,
+  gatewayModels,
+  quick,
+};

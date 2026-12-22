@@ -58,7 +58,7 @@ Setup builds whisper.cpp and downloads the multilingual `base` weights (148 MB).
 
 The [speech detector](../app/speech.js) works in 20 ms blocks. On the local speech path it needs 13 quiet blocks to end a command. Six blocks in, it can start Whisper. That gives transcription **140 ms** to run while the detector waits for the rest of the pause.
 
-If you keep talking, Opensky discards that early attempt. It tries at most twice per utterance, only on clips up to three seconds long. Stop cancels pending work. Once the pause ends, a [recognized command](commands.md) goes straight to the desktop controller. Anything else takes the model route. Whisper can still mishear a command, so stay at the keyboard.
+If you keep talking, Opensky discards that early attempt. It tries at most four times per utterance, only on clips up to ten seconds long. (The timings below were measured when that was two times and three seconds.) Stop cancels pending work. Once the pause ends, a [recognized command](commands.md) goes straight to the desktop controller. Anything else takes the model route. Whisper can still mishear a command, so stay at the keyboard.
 
 [OpenAI’s Skydive](https://openai.com/index/meet-skydive/) streams voice and screen video while it acts. In Opensky, [Gemini Live](../app/gemini.js) comes closest. The microphone stays live, background samples go out about once a second when the screen changes, and tool feedback can include a fresh image. The [ChatGPT route](../app/codex.js) uses a screenshot when the model needs one. A change between samples can cost time. The local scrolling shortcut avoids that wait entirely.
 

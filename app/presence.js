@@ -95,8 +95,10 @@ class Presence {
       this.tray = null;
     }
     if (mac) {
-      if (dock) app.dock.show()?.catch(() => {});
-      else app.dock.hide();
+      // Asking for an icon that's already there sends the keyboard to the Dock
+      // and back, which flickers just as the bar opens.
+      if (!dock) app.dock.hide();
+      else if (!app.dock.isVisible()) app.dock.show()?.catch(() => {});
     }
     if (win) {
       this.taskbar(dock);

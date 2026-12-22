@@ -4,6 +4,7 @@ const { setTimeout: delay } = require("node:timers/promises");
 const { EventEmitter } = require("node:events");
 const fs = require("node:fs");
 const path = require("node:path");
+const { CameFrom } = require("../app/controls/front");
 const {
   Visibility,
   everywhere,
@@ -226,4 +227,42 @@ test("what the app says before the bar can listen arrives once it can", () => {
     ["ui", "opened"],
     ["ui", "busy", true],
   ]);
+});
+
+test("a Mac goes back to the app people came from, not the terminal", async () => {
+  const [opensky, terminal, notes, mail] = [1, 2, 3, 4].map((pid) => ({
+    pid,
+    id: "app." + pid,
+  }));
+  const went = [];
+  let front = terminal;
+  const from = new CameFrom({
+    front: () => front,
+    activate: (pid) => went.push(pid) > 0,
+    self: opensky.pid,
+    launcher: terminal.id,
+  });
+  const see = (app) => ((front = app), from.note());
+  // “npm start” in a terminal, and Opensky comes to the front.
+  see(opensky);
+  assert.equal(from.restore(), false);
+  assert.equal(await from.left(async () => {}), false);
+  see(notes);
+  // Somebody working in Notes keeps it. There's nothing to give back.
+  assert.equal(from.restore(), false);
+  assert.deepEqual(went, []);
+  see(opensky);
+  assert.equal(from.restore(), true);
+  assert.deepEqual(went, [notes.pid]);
+  // It takes a moment before the other app is in front.
+  let waits = 0;
+  assert.equal(
+    await from.left(async () => ++waits === 2 && (front = notes)),
+    true,
+  );
+  assert.equal(waits, 2);
+  // They moved on by themselves. Don't pull them back.
+  see(mail);
+  assert.equal(from.restore(), false);
+  assert.deepEqual(went, [notes.pid]);
 });

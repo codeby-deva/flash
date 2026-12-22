@@ -97,6 +97,68 @@ function macWindow() {
     }
   };
 }
+// Brings another app forward without touching its windows.
+function macActivate() {
+  const ffi = require("koffi");
+  const lib = ffi.load("/usr/lib/libobjc.A.dylib");
+  const find = lib.func("void *objc_getClass(const char *)");
+  const name = lib.func("void *sel_registerName(const char *)");
+  const byPid = lib.func("objc_msgSend", "void *", ["void *", "void *", "int"]);
+  const activate = lib.func("objc_msgSend", "bool", [
+    "void *",
+    "void *",
+    "uint64_t",
+  ]);
+  const kind = find("NSRunningApplication");
+  const lookup = name("runningApplicationWithProcessIdentifier:");
+  const go = name("activateWithOptions:");
+  return (pid) => {
+    const app = byPid(kind, lookup, pid);
+    // 2 is “ignoring other apps”, which older versions of macOS need.
+    return !!app && activate(app, go, 2);
+  };
+}
+let bring;
+function activateApp(pid) {
+  try {
+    return (bring ??= macActivate())(pid);
+  } catch {
+    return false;
+  }
+}
+// A click on the Dock icon, or a launch, puts Opensky itself in front on a Mac.
+// Letting go of the bar then leaves the keyboard with nobody. Remember the app
+// people came from, and go back to it. `launcher` is the terminal that started
+// a development copy. People came from there only to start it.
+class CameFrom {
+  constructor({
+    front = frontApp,
+    activate = activateApp,
+    self = process.pid,
+    launcher,
+  } = {}) {
+    Object.assign(this, { front, activate, self, launcher });
+    this.note();
+  }
+  note() {
+    const app = this.front();
+    if (app?.pid && app.pid !== this.self && app.id !== this.launcher)
+      this.app = app;
+  }
+  // Is Opensky itself in front?
+  here() {
+    return this.front()?.pid === this.self;
+  }
+  // Never takes the front from an app the person moved to since.
+  restore() {
+    return !!this.app && this.here() && this.activate(this.app.pid);
+  }
+  // Changing apps takes a moment. False if Opensky is still in front after it.
+  async left(delay) {
+    for (let i = 0; i < 10 && this.here(); i++) await delay(30);
+    return !this.here();
+  }
+}
 let window;
 // Null when nothing is in front. An app that won't name its window still
 // counts as one target.
@@ -131,4 +193,4 @@ function frontApp(platform = process.platform) {
     return null;
   }
 }
-module.exports = { frontApp, frontWindow, settledWindow };
+module.exports = { CameFrom, frontApp, frontWindow, settledWindow };
