@@ -660,27 +660,8 @@
       .ask1::placeholder {
         color: var(--color-text-3);
       }
-      #dock > .bar.idle:hover,
       #dock > .bar.idle:focus-within {
         --w: 400 !important;
-      }
-      .gearb {
-        transition:
-          width 0.3s var(--ease-out),
-          margin 0.3s var(--ease-out),
-          opacity 0.2s;
-      }
-      #dock > .bar .gearb {
-        width: 0;
-        margin-left: -9px;
-        opacity: 0;
-        overflow: hidden;
-      }
-      #dock > .bar:hover .gearb,
-      #dock > .bar:focus-within .gearb {
-        width: 30px;
-        margin-left: 0;
-        opacity: 1;
       }
       #dock .sheet {
         border-radius: var(--radius-sheet);
@@ -5625,13 +5606,13 @@
             [
               "bar",
               "Idle",
-              "240 by 42. Widens when pointed at.",
+              "240 by 42. Stays that size when pointed at.",
               () => mode("idle"),
             ],
             [
               "bar-typing",
               "Typing",
-              "Settings appears only now.",
+              "Wider while there are words in it.",
               () => {
                 mode("idle");
                 $("#dock .bar").style.setProperty("--w", "400", "important");

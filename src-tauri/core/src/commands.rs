@@ -29,7 +29,7 @@ pub const ACTIONS: [&str; 14] = [
 pub const FOLDERS: [&str; 5] = ["desktop", "downloads", "documents", "pictures", "videos"];
 
 /// Program name → (macOS app name, Windows target).
-pub const PROGRAMS: [(&str, &str, &str); 14] = [
+pub const PROGRAMS: [(&str, &str, &str); 15] = [
     ("calendar", "Calendar", "outlookcal:"),
     ("mail", "Mail", "mailto:"),
     ("calculator", "Calculator", "calc.exe"),
@@ -42,11 +42,52 @@ pub const PROGRAMS: [(&str, &str, &str); 14] = [
     ("spotify", "Spotify", "spotify:"),
     ("chrome", "Google Chrome", "chrome.exe"),
     ("slack", "Slack", "slack:"),
+    ("claude", "Claude", "claude:"),
     ("textedit", "TextEdit", "notepad.exe"),
     ("notepad", "TextEdit", "notepad.exe"),
 ];
 
-const ALIASES: [(&str, &str); 16] = [
+/// Websites people ask for by name.
+const SITES: [(&str, &str); 24] = [
+    ("youtube", "youtube.com"),
+    ("google", "google.com"),
+    ("gmail", "mail.google.com"),
+    ("google drive", "drive.google.com"),
+    ("google docs", "docs.google.com"),
+    ("google maps", "maps.google.com"),
+    ("google calendar", "calendar.google.com"),
+    ("discord", "discord.com"),
+    ("github", "github.com"),
+    ("reddit", "reddit.com"),
+    ("twitter", "x.com"),
+    ("instagram", "instagram.com"),
+    ("facebook", "facebook.com"),
+    ("whatsapp", "web.whatsapp.com"),
+    ("linkedin", "linkedin.com"),
+    ("tiktok", "tiktok.com"),
+    ("twitch", "twitch.tv"),
+    ("netflix", "netflix.com"),
+    ("amazon", "amazon.com"),
+    ("wikipedia", "wikipedia.org"),
+    ("chatgpt", "chatgpt.com"),
+    ("claude", "claude.ai"),
+    ("notion", "notion.so"),
+    ("figma", "figma.com"),
+];
+
+/// Endings of a spoken or typed address. Others could be a file, such as
+/// notes.md or report.zip.
+const ENDINGS: [&str; 17] = [
+    "com", "org", "net", "io", "ai", "dev", "co", "gov", "edu", "tv", "me", "app", "es", "uk",
+    "de", "fr", "eu",
+];
+
+const ALIASES: [(&str, &str); 20] = [
+    ("claude code", "claude"),
+    ("claude desktop", "claude"),
+    // What speech recognition often makes of it.
+    ("cloud code", "claude"),
+    ("claud code", "claude"),
     ("safari", "browser"),
     ("web browser", "browser"),
     ("default browser", "browser"),
@@ -240,6 +281,50 @@ pub fn program(name: &str) -> Option<(&'static str, &'static str)> {
         .map(|(_, mac, other)| (*mac, *other))
 }
 
+/// The address of a well-known website, by its name.
+pub fn named_site(name: &str) -> Option<String> {
+    SITES
+        .iter()
+        .find(|(id, _)| *id == name)
+        .map(|(_, host)| format!("https://{host}"))
+}
+
+/// A website as an https address: only its name, such as youtube.com. Pages,
+/// searches, sign-ins, ports, numbers and names on a home or office network
+/// are refused, so opening one can't carry anything along.
+pub fn site(text: &str) -> Option<String> {
+    static R: OnceLock<Regex> = OnceLock::new();
+    let host = R.get_or_init(|| {
+        Regex::new(r"^(?:[a-z0-9](?:[a-z0-9-]{0,40}[a-z0-9])?\.){1,3}[a-z]{2,24}$").unwrap()
+    });
+    const PRIVATE: [&str; 9] = [
+        "local",
+        "localhost",
+        "internal",
+        "intranet",
+        "lan",
+        "home",
+        "corp",
+        "private",
+        "test",
+    ];
+    let text = text.trim().to_lowercase();
+    let name = text.strip_prefix("https://").unwrap_or(&text);
+    let name = name.strip_suffix('/').unwrap_or(name);
+    let ending = name.rsplit('.').next().unwrap_or("");
+    (name.len() <= 64 && host.is_match(name) && !PRIVATE.contains(&ending))
+        .then(|| format!("https://{name}"))
+}
+
+/// What `open` may open: a listed app or folder, or a website.
+fn openable(text: &str) -> Option<String> {
+    let name = app_name(text);
+    if app_names().contains(&name.as_str()) {
+        return Some(name);
+    }
+    named_site(&name).or_else(|| site(text))
+}
+
 fn whitespace() -> &'static Regex {
     static R: OnceLock<Regex> = OnceLock::new();
     R.get_or_init(|| Regex::new(r"\s+").unwrap())
@@ -297,7 +382,6 @@ pub fn validate(steps: &mut [Step]) -> Result<(), String> {
     if steps.is_empty() || steps.len() > MAX_STEPS {
         return Err(format!("Expected 1–{MAX_STEPS} actions"));
     }
-    let names = app_names();
     for s in steps.iter_mut() {
         if !ACTIONS.contains(&s.action.as_str()) {
             return Err("Unsupported action".into());
@@ -310,11 +394,7 @@ pub fn validate(steps: &mut [Step]) -> Result<(), String> {
             }
         }
         if a == "open" {
-            let name = app_name(s.text());
-            if !names.contains(&name.as_str()) {
-                return Err("Unsupported app".into());
-            }
-            s.text = Some(name);
+            s.text = Some(openable(s.text()).ok_or("Unsupported app")?);
         }
         if a == "press" {
             let chord = normalize_shortcut(s.text());
@@ -322,6 +402,11 @@ pub fn validate(steps: &mut [Step]) -> Result<(), String> {
                 return Err("Unsupported shortcut".into());
             }
             s.text = Some(chord);
+        }
+        // Models fill in fields an action doesn't use, such as x for a key.
+        if ["open", "type", "press", "record", "wait"].contains(&s.action.as_str()) {
+            s.x = None;
+            s.y = None;
         }
         let a = s.action.as_str();
         if a == "scroll" && !matches!(integer(s.dy), Some(dy) if dy.abs() <= 3000) {
@@ -355,7 +440,7 @@ pub fn without_command_prefix(input: &str) -> String {
     static R: OnceLock<[Regex; 3]> = OnceLock::new();
     let [a, b, c] = R.get_or_init(|| {
         [
-            Regex::new(r"(?i)^(?:hey,?\s+)?flash,?\s+").unwrap(),
+            Regex::new(r"(?i)^(?:(?:hey|hi|okay|ok),?\s+(?:flash,?\s+)?|flash,?\s+)").unwrap(),
             Regex::new(r"(?i)^(?:please,?\s+)?(?:can|could)\s+you\s+").unwrap(),
             Regex::new(r"(?i)^please,?\s+").unwrap(),
         ]
@@ -546,7 +631,7 @@ pub fn local(input: &str, language: &str, mac: bool) -> Option<Step> {
             Regex::new(r"(?is)^label (.+)$").unwrap(),
             Regex::new(r"(?i)^(?:打开|打開|开启|開啟) *(?:Google +)?Chrome[。！.!]?$").unwrap(),
             Regex::new(r"^按下?向([左右上下])[键鍵][。！.!]?$").unwrap(),
-            Regex::new(r"^open (?:up )?(?:(?:my|the) )?([a-z ]+?)(?: (app|folder))?$").unwrap(),
+            Regex::new(r"^(?:open|go to|take me to) (?:up )?(?:(?:my|the) )?([a-z ]+?|[a-z0-9.-]+\.[a-z]+)(?: (app|folder|website|site))?(?: for me)?(?: in (?:a|my) (?:new )?(?:tab|browser))?(?: for me)?$").unwrap(),
             Regex::new(r"(?is)^press (.+)$").unwrap(),
             Regex::new(r"^record (\d+)(?: seconds?)?$").unwrap(),
         ]
@@ -581,10 +666,28 @@ pub fn local(input: &str, language: &str, mac: bool) -> Option<Step> {
     if let Some(c) = open.captures(&text) {
         let name = app_name(&c[1]);
         let kind = c.get(2).map(|m| m.as_str());
+        let web = matches!(kind, Some("website" | "site"));
+        let address = || {
+            let known = ENDINGS.contains(&c[1].rsplit('.').next().unwrap_or(""));
+            named_site(&name).or_else(|| known.then(|| site(&c[1])).flatten())
+        };
+        if web || c[1].contains('.') {
+            if let Some(url) = address() {
+                return Some(Step::with_text("open", &url));
+            }
+        }
+        if web {
+            return None;
+        }
         if (kind != Some("app") && FOLDERS.contains(&name.as_str()))
             || (kind != Some("folder") && program(&name).is_some())
         {
             return Some(Step::with_text("open", &name));
+        }
+        if kind.is_none() {
+            if let Some(url) = address() {
+                return Some(Step::with_text("open", &url));
+            }
         }
     }
     if let Some(step) = shortcut(&text, mac) {
@@ -684,7 +787,7 @@ pub fn tool_parameters() -> Value {
                         "x": number, "y": number, "w": number, "h": number,
                         "text": {
                             "type": "string",
-                            "description": format!("Literal typing, label, shortcut or app name: {}", app_names().join(", ")),
+                            "description": format!("Literal typing, label or shortcut. For open: a website such as youtube.com, or one of these apps and folders: {}", app_names().join(", ")),
                         },
                         "dy": { "type": "integer", "description": "Scroll amount. Positive down." },
                         "seconds": { "type": "number", "description": "Recording length, 1–15 seconds" },
@@ -727,6 +830,77 @@ mod tests {
         let mut list = parse_steps(&value)?;
         validate(&mut list)?;
         Ok(list)
+    }
+
+    #[test]
+    fn opens_websites_in_a_new_tab() {
+        let opens = |said: &str| {
+            local(said, "en", true)
+                .filter(|s| s.action == "open")
+                .and_then(|s| s.text)
+        };
+        for said in [
+            "Hey, can you open YouTube for me?",
+            "open youtube",
+            "Go to YouTube.",
+            "Open youtube.com in a new tab",
+            "hey flash, take me to the youtube website",
+        ] {
+            assert_eq!(
+                opens(said).as_deref(),
+                Some("https://youtube.com"),
+                "{said}"
+            );
+        }
+        // The app comes first, and speech often hears "cloud".
+        for said in ["Hey, can you open Claude Code?", "open cloud code"] {
+            assert_eq!(opens(said).as_deref(), Some("claude"), "{said}");
+        }
+        assert_eq!(opens("open safari").as_deref(), Some("browser"));
+        // A file, an unknown name and a longer request stay with the AI.
+        for said in [
+            "open notes.md",
+            "open report.zip",
+            "open the blue folder",
+            "open youtube and play music",
+        ] {
+            assert_eq!(opens(said), None, "{said}");
+        }
+    }
+
+    #[test]
+    fn a_website_is_only_its_name() {
+        assert_eq!(site("YouTube.com/").as_deref(), Some("https://youtube.com"));
+        assert_eq!(
+            site("https://docs.google.com").as_deref(),
+            Some("https://docs.google.com")
+        );
+        for bad in [
+            "http://youtube.com",
+            "https://evil.com/?q=secret",
+            "evil.com/path",
+            "user@evil.com",
+            "evil.com:8080",
+            "127.0.0.1",
+            "localhost",
+            "printer.local",
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+            "-a.com",
+            "youtube",
+            "a.com b.com",
+            "",
+        ] {
+            assert_eq!(site(bad), None, "{bad}");
+        }
+        let list = steps(json!([{"action": "open", "text": "youtube.com"}])).unwrap();
+        assert_eq!(list[0].text(), "https://youtube.com");
+    }
+
+    #[test]
+    fn unused_positions_are_ignored() {
+        let list = steps(json!([{"action": "press", "text": "primary+t", "x": 0}])).unwrap();
+        assert_eq!((list[0].x, list[0].y), (None, None));
     }
 
     #[test]

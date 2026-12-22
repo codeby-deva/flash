@@ -22,6 +22,7 @@ use tokio::time::sleep;
 use tokio_util::sync::CancellationToken;
 
 pub const PAUSED_TAKEOVER: &str = "Paused · You took control";
+use flash_core::agent::MOVED;
 const STALE: &str = "Paused · The target changed. Ask again.";
 const UNCERTAIN: &str =
     "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -82,7 +83,7 @@ fn signature(step: &Step) -> String {
 
 fn doing(step: &Step) -> String {
     if step.action == "open" {
-        let mut name = step.text().to_string();
+        let mut name = step.text().trim_start_matches("https://").to_string();
         if let Some(first) = name.get(0..1) {
             name.replace_range(0..1, &first.to_uppercase());
         }
@@ -297,12 +298,8 @@ impl Engine {
     pub async fn run(self: Arc<Self>, input: String) {
         self.acted.store(false, Ordering::SeqCst);
         *self.request.lock().unwrap() = input.clone();
-        let (language, name) = crate::with_store(&self.app, |s| {
-            (
-                s.str("language").unwrap_or("auto").to_string(),
-                crate::call_name(s),
-            )
-        });
+        let (language, name) =
+            crate::with_store(&self.app, |s| (crate::language(s), crate::call_name(s)));
         let input = flash_core::commands::without_name(&input, name.as_deref());
         let step =
             self.locals
@@ -386,6 +383,7 @@ impl Engine {
         let mut messages = dialogue.unwrap_or_else(|| agent::start(&history, &preferences));
         let (extra, headers) = providers::extras(&id);
         let mut seen = Vec::new();
+        let mut replans = 0;
         for i in 0..MAX_TURNS {
             self.arm();
             if !talking {
@@ -485,14 +483,24 @@ impl Engine {
             let call_id = call.id;
             self.disarm();
             let acting = Instant::now();
-            let result = self.act(call.steps, false).await?;
+            let acted = match &call.problem {
+                Some(problem) => Err(problem.clone()),
+                None => self.act(call.steps, false).await,
+            };
+            let (result, again) = match acted {
+                Ok(result) => (result, false),
+                Err(message) => {
+                    let told = replan(&message, call.problem.is_some(), &mut replans)?;
+                    (told, true)
+                }
+            };
             eprintln!("flash: acted in {} ms", acting.elapsed().as_millis());
             if token != self.current() {
                 return Ok(());
             }
             // The model said this finishes it, and the steps were predictable:
             // no need for another screenshot and another answer.
-            if call.done {
+            if call.done && !again {
                 {
                     let mut history = self.history.lock().unwrap();
                     history.push(json!({ "role": "user", "content": text }));
@@ -679,7 +687,10 @@ impl Engine {
                 }
                 match place {
                     Some(p) if pointer_input => {
-                        self.borrow(p, token, &s).await?;
+                        crate::click_through(&self.app, true);
+                        let sent = self.borrow(p, token, &s).await;
+                        crate::click_through(&self.app, false);
+                        sent?;
                         arrived = true;
                     }
                     Some(p) => platform::move_to(p)?,
@@ -871,7 +882,7 @@ impl Engine {
         // The target must still look as it did in the proposal.
         let now = read_screen().await?;
         if !patch_matches(&frame, &now, step) {
-            return Err(STALE.into());
+            return Err(MOVED.into());
         }
         self.check(token)?;
         Ok(Some(frame))
@@ -881,7 +892,7 @@ impl Engine {
         if let Some(frame) = frame {
             let now = read_screen().await?;
             if !patch_matches(frame, &now, step) {
-                return Err(STALE.into());
+                return Err(MOVED.into());
             }
         }
         Ok(())
@@ -988,6 +999,29 @@ impl Engine {
             *session = None;
         }
     }
+}
+
+/// After steps that made no sense, or a target that moved, nothing was sent for
+/// them. The model may look again and decide anew, a few times at most. Any
+/// other problem, such as a takeover or another app in front, ends the request.
+pub(super) fn replan(message: &str, refused: bool, replans: &mut usize) -> Result<String, String> {
+    if !refused && message != MOVED {
+        return Err(message.to_string());
+    }
+    eprintln!("flash: planning again: {message}");
+    *replans += 1;
+    if *replans > agent::MAX_REPLANS {
+        return Err(if refused {
+            "The AI’s answer didn’t make sense. Try again.".to_string()
+        } else {
+            STALE.to_string()
+        });
+    }
+    Ok(if refused {
+        agent::refused(message)
+    } else {
+        MOVED.to_string()
+    })
 }
 
 fn append(result: &mut String, feedback: &str) {

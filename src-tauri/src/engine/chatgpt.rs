@@ -6,7 +6,7 @@ use super::Engine;
 use crate::codex::{self, Server};
 use flash_core::{
     agent::{INSTRUCTIONS, MAX_TURNS},
-    commands::{parse_steps, tool_description, tool_parameters, MAX_STEPS, TOOL_NAME},
+    commands::{parse_steps, tool_description, tool_parameters, validate, MAX_STEPS, TOOL_NAME},
 };
 use serde_json::{json, Value};
 use std::sync::atomic::Ordering;
@@ -167,6 +167,7 @@ impl Engine {
         let mut reply = String::new();
         let mut rounds = 0;
         let mut replanned = false;
+        let mut replans = 0;
         let mut seen = Vec::new();
         loop {
             let signal = self.signal();
@@ -219,10 +220,17 @@ impl Engine {
                         continue;
                     }
                     self.disarm();
-                    let acted = match parse_steps(steps) {
+                    let checked = parse_steps(steps).and_then(|mut steps| {
+                        validate(&mut steps)?;
+                        Ok(steps)
+                    });
+                    let refused = checked.is_err();
+                    let acted = match checked {
                         Ok(steps) => self.act(steps, false).await,
                         Err(e) => Err(e),
                     };
+                    let acted =
+                        acted.or_else(|message| super::replan(&message, refused, &mut replans));
                     let result = match acted {
                         Ok(result) => result,
                         Err(message) => {

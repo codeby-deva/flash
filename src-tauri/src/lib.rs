@@ -216,6 +216,14 @@ pub(crate) fn ai_preferences(store: &Store) -> String {
     }
 }
 
+/// The language people speak and type to Flash.
+pub(crate) fn language(store: &Store) -> String {
+    store
+        .str("language")
+        .unwrap_or(options::DEFAULT_LANGUAGE)
+        .to_string()
+}
+
 pub(crate) fn slow(app: &AppHandle) -> bool {
     with_store(app, |s| s.flag("slow").unwrap_or(false))
 }
@@ -412,6 +420,15 @@ pub(crate) fn clear_overlay(app: &AppHandle) {
     if let Some(overlay) = app.get_webview_window("overlay") {
         let _ = overlay.hide();
         let _ = app.emit_to("overlay", "clear", json!([]));
+    }
+}
+
+/// While Flash clicks, the click goes through the bar to what's under it.
+pub(crate) fn click_through(app: &AppHandle, on: bool) {
+    if let Some(bar) = app.get_webview_window("bar") {
+        let _ = bar.set_ignore_cursor_events(on);
+        // Waits for the answer, so the change above has been made too.
+        let _ = bar.is_visible();
     }
 }
 
@@ -620,8 +637,9 @@ pub(crate) fn copy_image(app: &AppHandle, image: image::RgbaImage) -> Result<(),
         .map_err(|_| "Couldn’t copy the screenshot.".to_string())
 }
 
-/// Open a listed folder or app. Names were validated against fixed lists, and
-/// no shell is involved.
+/// Open a listed folder or app, or a website in a new tab of the browser the
+/// person uses. Names were validated against fixed lists, an address is only a
+/// site's name, and no shell is involved.
 pub(crate) fn open_program(name: &str) -> Result<(), String> {
     let folder = match name {
         "desktop" => dirs::desktop_dir(),
@@ -632,7 +650,10 @@ pub(crate) fn open_program(name: &str) -> Result<(), String> {
         _ => None,
     };
     let mut command = std::process::Command::new("/usr/bin/open");
-    if let Some(dir) = folder {
+    if name.starts_with("https://") {
+        // Checked again here, right before it leaves Flash.
+        command.arg(commands::site(name).ok_or("Unsupported app")?);
+    } else if let Some(dir) = folder {
         command.arg(dir);
     } else {
         let (mac, _) = commands::program(name).ok_or("Unsupported app")?;
@@ -646,6 +667,9 @@ pub(crate) fn open_program(name: &str) -> Result<(), String> {
         .map_err(|_| format!("Could not open {name}."))?;
     if status.success() {
         Ok(())
+    } else if let Some(url) = commands::named_site(name) {
+        // The app isn't installed, but it has a website.
+        open_program(&url)
     } else {
         Err(format!("Could not open {name}."))
     }
@@ -732,9 +756,9 @@ fn settings(app: &AppHandle) -> Value {
                 .and_then(presets::for_root)
                 .map(|p| p.name),
             "hears": "here",
-            "language": s.str("language").unwrap_or("auto"),
+            "language": language(s),
+            "languageDefault": options::DEFAULT_LANGUAGE,
             "languages": [
-                { "id": "auto", "label": "Automatic", "native": "", "whisper": false, "examples": null, "status": null },
                 { "id": "en", "label": "English", "native": "English", "whisper": true, "examples": null, "status": null },
                 { "id": "es", "label": "Spanish", "native": "Español", "whisper": true, "examples": ["Desplázate hacia abajo"], "status": null },
             ],

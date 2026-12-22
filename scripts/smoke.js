@@ -757,7 +757,7 @@ app
 
     // The renderer and the frameless native window must agree on the size.
     // An invisible larger window could still intercept desktop clicks.
-    await run('over = false; closeSheet(); show("idle")');
+    await run('closeSheet(); show("idle")');
     await check("innerWidth === 240 && innerHeight === 42");
     assert.deepEqual(
       [bar.getBounds().width, bar.getBounds().height],

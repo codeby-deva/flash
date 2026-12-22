@@ -11,7 +11,6 @@ let prefs,
   mode = "idle",
   said = "",
   hint = "",
-  over = false,
   voice = false,
   audioReady = false,
   busy = false,
@@ -35,8 +34,7 @@ let size = { width: 240, height: 42 },
 const measure = document.createElement("canvas").getContext("2d");
 function wantedWidth() {
   if (!$("sheet").hidden || !$("settings").hidden) return 352;
-  if (mode === "idle" && (!hint || input.value))
-    return over || input.value ? 320 : 240;
+  if (mode === "idle" && (!hint || input.value)) return input.value ? 320 : 240;
   if (mode === "listening" && !said) return 190;
   const style = getComputedStyle(input);
   measure.font = style.font || style.fontSize + " sans-serif";
@@ -80,10 +78,6 @@ function refresh() {
   const idle = mode === "idle";
   const running = voice || busy || ["listening", "working"].includes(mode);
   const recording = mode === "recording";
-  panel.classList.toggle(
-    "wide",
-    idle && (over || typed || !$("settings").hidden),
-  );
   panel.classList.toggle("listening", mode === "listening");
   panel.classList.toggle("heard", mode === "listening" && !!said);
   input.hidden = !idle;
@@ -310,14 +304,6 @@ function finish({ kind, text, notice: problem }) {
   );
 }
 
-panel.onmouseenter = () => {
-  over = true;
-  refresh();
-};
-panel.onmouseleave = () => {
-  over = false;
-  refresh();
-};
 // The whole bar moves when dragged. The text field still takes a click, so
 // it only moves the bar once the pointer travels a few points while held.
 input.onmousedown = (down) => {
@@ -345,14 +331,6 @@ input.onmousedown = (down) => {
 input.oninput = () => {
   refresh();
   if (!prefs?.wayland && input.value.length === 1) sky.send("warm");
-};
-$("gear").onfocus = () => {
-  over = true;
-  refresh();
-};
-$("gear").onblur = () => {
-  over = panel.matches(":hover");
-  refresh();
 };
 function release() {
   version++;

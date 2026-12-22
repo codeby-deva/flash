@@ -39,6 +39,16 @@ Flash has no Dock icon. To quit it, click its icon in the menu bar and choose **
 
 A Claude or SuperGrok subscription can't be used here, because their terms don't allow third-party apps. Use an API key for those services instead.
 
+### Opening apps and websites
+
+"Open YouTube", "go to github.com" and "hey, can you open Claude Code?" run at once, without the AI. A website opens in a new tab of your usual browser and never replaces the page you're on. The AI can do the same. Flash only accepts a site's name over https (no pages, searches, sign-ins or ports, and nothing on your own network). The apps and well-known sites are fixed lists in `core/src/commands.rs`. "Claude Code" opens the Claude app, or claude.ai if the app isn't installed.
+
+### When the AI's plan doesn't fit
+
+- Flash's own windows are left out of every picture, and a click under the bar goes through it.
+- If the target changed before a click, nothing is clicked. The AI gets a new picture and decides again, with the same checks and questions. After the second time in one request, Flash pauses.
+- If the AI names a place outside the screen or an unknown action, nothing runs. It's told why and can try again twice.
+
 ### Speed
 
 - Every request to an OpenAI-compatible service asks for `reasoning_effort: "low"`, so models that think before answering (such as Claude Haiku 5.5) answer sooner. A service that refuses the field gets the request again without it, and Flash leaves it out for that address until it quits.
@@ -76,7 +86,7 @@ By default Flash refuses a language that has no on-device model, so the sound is
 
 macOS asks twice: once for the microphone, then once for speech recognition.
 
-When voice can't start, the bar says what's missing and offers "Fix it". That opens a check in setup (also at Settings → Voice → "Fix voice problems") that goes through the microphone permission, speech recognition, a connected microphone and the speech model for your language. Each problem has a button that fixes it: allow, open the right System Settings page (Microphone, Speech Recognition, Sound or Keyboard), switch to a language the Mac already has, or use Apple's online recognition. Flash checks again every 1.5 seconds, so it carries on by itself once Dictation's download ends or a switch is turned on. When Flash opens by itself and voice can't start, it stays quiet. In Settings → Voice → Language, "Automatic" follows your Mac's language; English and Spanish can also be chosen.
+When voice can't start, the bar says what's missing and offers "Fix it". That opens a check in setup (also at Settings → Voice → "Fix voice problems") that goes through the microphone permission, speech recognition, a connected microphone and the speech model for your language. Each problem has a button that fixes it: allow, open the right System Settings page (Microphone, Speech Recognition, Sound or Keyboard), switch to a language the Mac already has, or use Apple's online recognition. Flash checks again every 1.5 seconds, so it carries on by itself once Dictation's download ends or a switch is turned on. When Flash opens by itself and voice can't start, it stays quiet. In Settings → Voice → Language, Flash listens for English until you choose Spanish or "Automatic", which follows your Mac's language.
 
 Tests for the logic that doesn't need a screen (commands, costs, review rules, providers, settings) run on any system:
 
@@ -121,7 +131,7 @@ cd src-tauri/core && cargo test
   - Keys live in the macOS Keychain (service `app.flash.desktop`), and `preferences.json` only notes that one exists.
   - At start, Flash removes `*_API_KEY` variables from its own environment, so apps it opens don't inherit them.
   - A key for your own server only works with the address it was saved for.
-- **No shell.** Apps and folders open through `/usr/bin/open` with fixed names. Screen text and model replies never reach a command line.
+- **No shell.** Apps, folders and websites open through `/usr/bin/open`, with fixed names or a checked site name. Other screen text and model replies never reach a command line.
 - **No page can use the microphone or camera.** Voice records in Rust; every window refuses a page's request.
 - **Sound goes to Apple only if you turn on "Use Apple's online recognition"**, and only for a language the Mac has no speech model for. System Settings pages that setup can open are a fixed list in Rust.
 
@@ -145,7 +155,7 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 60 passed.
+- `cargo test` in `core`: 63 passed.
 - Prettier on the changed pages and bridges: clean.
 - The Linux build, run in a virtual display: the setup screen, the bar and its icon, typing in the bar, dragging the bar by its text field (the text is kept and the bar stays put while typing, hiding and opening again), and the voice check screen with a simulated missing speech model. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
 

@@ -125,7 +125,7 @@ An AI has one tool, called `desktop`, and these are the only things it can do wi
 
 | Action | What it does | Limits |
 | --- | --- | --- |
-| `open` | Opens an app or one of five folders | Only names on [the list](app/commands.js). Nothing else can be started |
+| `open` | Opens an app or one of five folders. In the Rust build, also a website in a new tab | Only names on [the list](app/commands.js), and a site’s name such as `youtube.com`. Never a longer address |
 | `move` | Points the mouse somewhere, for menus that open on hover | Inside the main screen |
 | `click`, `double_click`, `right_click` | Clicks | Inside the main screen |
 | `scroll` | Scrolls up or down | 3,000 at most |
@@ -368,7 +368,7 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 | **BAR-1** | **Stop** is in the same place whenever Flash is listening, working, recording or waiting. |
 | **BAR-2** | The bar says what it’s doing, but never shows the words it’s typing. |
 | **BAR-3** | It gives the keyboard back to the window you came from before it acts there. |
-| **BAR-4** | It hides itself while Flash looks at the screen or clicks below it, and then comes back. If you hid it, it stays hidden. |
+| **BAR-4** | It hides itself while Flash looks at the screen or clicks below it, and then comes back. If you hid it, it stays hidden. In the Rust build it stays where it is: it’s left out of the picture, and the click goes through it. |
 | **BAR-5** | The bar can’t approve anything. Questions have their own window. |
 | **BAR-6** | If something goes wrong, your request is kept, so you don’t have to say it again. |
 | **BAR-7** | Everything in it works with the keyboard and has a name for screen readers. |
@@ -462,7 +462,7 @@ Flash understands many short requests by itself. They run at once, don’t need 
 | **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that. |
 | **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command. |
 | **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way. |
-| **CMD-6** | `open` only starts apps on a fixed list. Flash never searches for a program by a name it was given. |
+| **CMD-6** | `open` only starts apps on a fixed list. Flash never searches for a program by a name it was given. In the Rust build it also opens websites: well-known ones by name, others by their address. Only the site’s name, over https, and never one on your own network. |
 
 ### Screens
 
@@ -505,7 +505,7 @@ On Linux there’s only one pointer, so Flash moves yours.
 | Rule | What must stay true |
 | --- | --- |
 | **ACT-1** | A click or key press is sent at most once. Flash never repeats one by itself, even if it can’t tell whether it worked. |
-| **ACT-2** | The target is checked again right before the click. If it moved or changed, Flash stops. |
+| **ACT-2** | The target is checked again right before the click. If it moved or changed, Flash doesn’t click. The Rust build then lets the AI look at the new screen and decide again, twice at most, with the same checks and questions. |
 | **ACT-3** | Typing and keys only go to the window they were meant for. If another window is in front, Flash stops. It can check this on a Mac, on Windows and on X11, but not on Wayland. |
 | **ACT-4** | If nothing visibly changed, Flash says that it isn’t sure. It never claims that something worked just because it clicked. |
 | **ACT-5** | If you’re holding a mouse button, Flash waits up to 5 seconds for you to let go, and then pauses. It never clicks in the middle of your drag. |
@@ -920,7 +920,7 @@ There are four different things here, and it helps to keep them apart.
 | --- | --- |
 | The app itself: menus, setup, settings | English, Korean, Simplified Chinese and Traditional Chinese. It follows your system, and uses English for the rest |
 | Built-in commands | Full in English, more in Chinese, and [the most common phrases](app/phrases.json) in many others |
-| What you say and what the AI answers | **Settings → Voice → Language**, or automatic. It depends on the speech program and your AI |
+| What you say and what the AI answers | **Settings → Voice → Language**, or automatic. The Rust build starts in English. It depends on the speech program and your AI |
 | The guides | The README in [74 languages](docs/languages/README.md) |
 
 ### Rules

@@ -380,8 +380,9 @@ const pages = {
       {
         value: "auto",
         title: tr("Automatic"),
-        detail: tr("Switches as you do"),
-        badge: tr("Suggested"),
+        // The Rust build starts in English and doesn't switch by itself.
+        detail: prefs.languageDefault ? "" : tr("Switches as you do"),
+        badge: !prefs.languageDefault && tr("Suggested"),
       },
       ...prefs.languages.map((l) => ({
         value: l.id,

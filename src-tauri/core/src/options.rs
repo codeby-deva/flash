@@ -3,6 +3,9 @@
 
 use serde_json::{Map, Value};
 
+/// The language people speak and type, until they choose another in Settings.
+pub const DEFAULT_LANGUAGE: &str = "en";
+
 fn language_code(value: &str) -> bool {
     value == "auto"
         || regex::Regex::new(r"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2})?$")

@@ -31,7 +31,7 @@ Flash’s home. Everything in daily use grows out of it and returns to it.
 | Property | Value |
 | --- | --- |
 | Height | 42 |
-| Width | 240 idle, 320 pointed at or typing, otherwise fitted to its words, 400 at most |
+| Width | 240 idle, also when pointed at, 320 with words in it, otherwise fitted to its words, 400 at most |
 | Corner | `sheet` |
 | Fill | `surface-top` to `surface-bottom`, edge `line` |
 | Text | `label`, cut with … only as a last resort |

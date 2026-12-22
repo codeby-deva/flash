@@ -60,23 +60,6 @@
   margin: 0 2px;
   width: 9px;
 }
-/* Always in the Tab order, but it takes no room until it’s needed. */
-#gear {
-  margin-left: -9px;
-  opacity: 0;
-  overflow: hidden;
-  transition:
-    margin var(--motion-quick) var(--ease-out),
-    opacity var(--motion-quick),
-    width var(--motion-quick) var(--ease-out);
-  width: 0;
-}
-.wide #gear,
-#gear:focus-visible {
-  margin-left: 0;
-  opacity: 1;
-  width: 30px;
-}
 #carry {
   white-space: nowrap;
 }

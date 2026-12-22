@@ -233,13 +233,13 @@
 
 ### Idle
 
-`bar` · 240 by 42. Widens when pointed at.
+`bar` · 240 by 42. Stays that size when pointed at.
 
 <img src="screens/bar.jpg" width="500" alt="Idle" />
 
 ### Typing
 
-`bar-typing` · Settings appears only now.
+`bar-typing` · Wider while there are words in it.
 
 <img src="screens/bar-typing.jpg" width="500" alt="Typing" />
 

@@ -181,10 +181,7 @@ const LANGUAGES: [(&str, &str); 2] = [("en", "en-US"), ("es", "es-ES")];
 #[cfg(target_os = "macos")]
 pub async fn check(app: &AppHandle) -> Value {
     let (language, online) = crate::with_store(app, |s| {
-        (
-            s.str("language").unwrap_or("auto").to_string(),
-            s.flag("voiceOnline").unwrap_or(false),
-        )
+        (crate::language(s), s.flag("voiceOnline").unwrap_or(false))
     });
     let (mic, speech) = (apple::mic(), apple::speech());
     let wanted = locale(&language);
@@ -284,13 +281,17 @@ pub async fn start(app: &AppHandle, automatic: bool) -> Result<Value, String> {
     stop(app);
     let (language, online, name) = crate::with_store(app, |s| {
         (
-            s.str("language").unwrap_or("auto").to_string(),
+            crate::language(s),
             s.flag("voiceOnline").unwrap_or(false),
             crate::call_name(s),
         )
     });
     let id = v.count.fetch_add(1, Ordering::SeqCst) + 1;
-    let hints = name.into_iter().collect();
+    // Names that speech recognition often gets wrong.
+    let mut hints: Vec<String> = ["Flash", "Claude", "Claude Code", "YouTube", "Discord"]
+        .map(String::from)
+        .into();
+    hints.extend(name);
     let handle = app.clone();
     let heard: Arc<dyn Fn(Heard) + Send + Sync> =
         Arc::new(move |words| on_heard(&handle, id, trial, words));
@@ -348,8 +349,7 @@ fn on_heard(app: &AppHandle, id: u64, trial: bool, words: Heard) {
         match words {
             Heard::Final(text) => {
                 let text = flash_core::speech::tidy(&text);
-                let language =
-                    crate::with_store(app, |s| s.str("language").unwrap_or("auto").to_string());
+                let language = crate::with_store(app, crate::language);
                 let scroll = flash_core::commands::local(&text, &language, true)
                     .is_some_and(|step| step.action == "scroll")
                     || flash_core::speech::asks_to_scroll_down(&text);
