@@ -269,6 +269,12 @@ impl Engine {
         Ok(())
     }
 
+    /// The person takes over. Nothing more is sent.
+    pub fn pause(&self) {
+        self.cancel();
+        self.finish("Paused. You took over.", "paused");
+    }
+
     /// Watch for a takeover while a model decides. Typing or focusing the bar
     /// interrupts the request.
     fn arm(self: &Arc<Self>) {
@@ -282,8 +288,7 @@ impl Engine {
                     return;
                 }
                 if me.taken_over() {
-                    me.cancel();
-                    me.finish("Paused. You took over.", "paused");
+                    me.pause();
                     return;
                 }
             }

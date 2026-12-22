@@ -367,7 +367,7 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 | --- | --- |
 | **BAR-1** | **Stop** is in the same place whenever Flash is listening, working, recording or waiting. |
 | **BAR-2** | The bar says what it’s doing, but never shows the words it’s typing. |
-| **BAR-3** | It gives the keyboard back to the window you came from before it acts there. |
+| **BAR-3** | It gives the keyboard back to the window you came from before it acts there. In the Rust build, opening the bar never takes the keyboard. Only a click in its text field or Settings does. |
 | **BAR-4** | It hides itself while Flash looks at the screen or clicks below it, and then comes back. If you hid it, it stays hidden. In the Rust build it stays where it is: it’s left out of the picture, and the click goes through it. |
 | **BAR-5** | The bar can’t approve anything. Questions have their own window. |
 | **BAR-6** | If something goes wrong, your request is kept, so you don’t have to say it again. |

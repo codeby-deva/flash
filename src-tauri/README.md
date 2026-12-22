@@ -64,13 +64,13 @@ fn is the default. If you chose another shortcut before, Flash keeps it. For fn,
 
 Drag the bar from anywhere to move it: its icon, its edges, or the text field (the field moves the bar once the pointer travels a few points while held, so a click still places the cursor). Buttons and Settings stay clickable. The bar stays where you put it until Flash quits, also when it grows, hides or opens again.
 
-### Which app gets the keyboard back
+### Who has the keyboard
 
-Opening the bar takes the keyboard. Flash gives it back to the app you were using when a request starts and when the bar hides, and waits up to half a second for that app to have it. If that app has quit, the Finder comes to the front.
+The app you're using keeps the keyboard. Opening Flash, talking to it and its answers never take it, so what you type always goes where you were typing. To type to Flash, click its text field. Settings also takes the keyboard, because it has fields to fill in. Click anywhere else, send the request or hide the bar, and Flash can't get the keyboard until you click its field again.
 
-Under `cargo tauri dev`, the terminal it was started from never counts as the app you were using. Flash goes back to the last other app, or to the Finder. In a built `Flash.app`, a terminal is an app like any other.
+macOS brings Flash to the front when it starts, and when you click one of its buttons or drag it. Flash then goes straight back to the app you used last. If that app has quit, it's the Finder. Under `cargo tauri dev`, the terminal it was started from never counts as that app. In a built `Flash.app`, a terminal is an app like any other.
 
-If the bar is still showing after a request, the shortcut gives it the keyboard and, with "Start listening when Flash opens" on, starts listening.
+The shortcut opens the bar. Pressed again, it hides the bar and stops listening. During a request it pauses it. If the bar is still showing after a request and "Start listening when Flash opens" is on, it starts listening.
 
 ### Name
 
@@ -78,7 +78,7 @@ Settings → Shortcut and name lets you give Flash a name, such as "Jarvis". Sta
 
 ### Voice
 
-Press the microphone in the bar, or turn on "Start listening when Flash opens". Flash records the microphone itself (AVAudioEngine), not in a web page, so it keeps listening while the bar is hidden. Your Mac turns speech into text by itself (Apple's on-device speech recognition), and the sound is never saved.
+Press the microphone in the bar, or turn on "Start listening when Flash opens". Flash records the microphone itself (AVAudioEngine), not in a web page. Hiding the bar stops listening. Your Mac turns speech into text by itself (Apple's on-device speech recognition), and the sound is never saved.
 
 Flash keeps listening after each request, also when one fails, so the next one can just be said. Words said while "Done" or a note is showing start the next request. Press Stop or Esc to stop listening. A request ends after half a second of quiet. Flash measures how loud the room is, so a fan or an air conditioner counts as quiet too. If macOS stops the microphone (for example when headphones are plugged in), Flash starts it again within 3 seconds.
 
@@ -107,7 +107,7 @@ cd src-tauri/core && cargo test
 | `core/src/presets.rs` | Services on the "API key" screen | `providers.js` |
 | `core/src/chatgpt.rs` | ChatGPT model list, sign-in check, unpacking Codex | `codex.js`, `connector.js` |
 | `core/src/speech.rs` | Where a spoken request starts and ends, resampling to 16 kHz | `speech.js` |
-| `core/src/focus.rs` | Which app gets the keyboard back | new |
+| `core/src/focus.rs` | Who has the keyboard, and what the shortcut does | new |
 | `core/src/taps.rs` | Shortcuts made only of modifier keys | new |
 | `core/src/agent.rs` | Instructions, messages, replies, the `desktop` tool | `openai.js`, `chat-completions.js`, `conversation.js` |
 | `src/engine.rs` | The ask → check → act loop, stop and takeover | `main.js` (execute) |
@@ -155,7 +155,7 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 65 passed.
+- `cargo test` in `core`: 66 passed.
 - Prettier on the changed pages and bridges: clean.
 - The Linux build, run in a virtual display: the setup screen, the bar and its icon, typing in the bar, dragging the bar by its text field (the text is kept and the bar stays put while typing, hiding and opening again), and the voice check screen with a simulated missing speech model. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
 

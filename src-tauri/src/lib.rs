@@ -43,8 +43,8 @@ const SETUP_STEPS: [&str; 10] = [
 
 /// What each window may send and ask for. Mirrors the allowlists in Electron's
 /// `preload.js` and `setup-preload.js`; anything else is refused in Rust.
-const BAR_SEND: [&str; 7] = [
-    "resize", "stop", "hide", "result", "command", "next", "warm",
+const BAR_SEND: [&str; 8] = [
+    "resize", "stop", "hide", "result", "command", "next", "warm", "keyboard",
 ];
 const BAR_INVOKE: [&str; 12] = [
     "voice",
@@ -347,6 +347,9 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
         .always_on_top(true)
         .visible_on_all_workspaces(true)
         .skip_taskbar(true)
+        // The keyboard stays with the app people are using. See `take_keyboard`.
+        .focusable(false)
+        .focused(false)
         .visible(false)
         .initialization_script(bridge("bar"))
         .on_permission_request(no_media)
@@ -498,11 +501,49 @@ fn show(app: &AppHandle) {
     if let (Ok(size), Ok(scale)) = (bar.outer_size(), bar.scale_factor()) {
         place_bar(app, size.width as f64 / scale, size.height as f64 / scale);
     }
-    let _ = bar.set_focus();
-    ui(app, "focus", Value::Null);
+    // It never takes the keyboard: people may be typing somewhere else.
     if opened && !engine(app).busy.load(Ordering::SeqCst) {
         ui(app, "opened", Value::Null);
     }
+}
+
+/// Someone clicked the text field, or opened Settings.
+fn take_keyboard(app: &AppHandle) {
+    let Some(bar) = app.get_webview_window("bar") else {
+        return;
+    };
+    let _ = bar.set_focusable(true);
+    let _ = bar.set_focus();
+    let _ = AsRef::<tauri::Webview>::as_ref(&bar).set_focus();
+    ui(app, "focus", Value::Null);
+}
+
+/// The bar can't get the keyboard again until someone clicks its text field.
+fn refuse_keyboard(app: &AppHandle) {
+    if let Some(bar) = app.get_webview_window("bar") {
+        let _ = bar.set_focusable(false);
+    }
+}
+
+/// Another app came to the front, or Flash itself did. macOS also does that
+/// at launch, and for a click on one of the bar's buttons or a drag. Unless
+/// someone is typing in Flash, the app they were using gets the keyboard back.
+fn front_changed(app: &AppHandle) {
+    remember_front(app);
+    if !in_front() {
+        return;
+    }
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        // Wait for the end of the click, and for the page to say what it was.
+        while platform::pressing() {
+            tokio::time::sleep(Duration::from_millis(40)).await;
+        }
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        if !bar_focused(&app) {
+            release(&app).await;
+        }
+    });
 }
 
 /// Always running on a Mac, and nothing happens there by itself.
@@ -556,6 +597,7 @@ pub(crate) async fn release(app: &AppHandle) {
     if !holds_keyboard(app) {
         return;
     }
+    refuse_keyboard(app);
     give_back(app);
     for _ in 0..25 {
         tokio::time::sleep(Duration::from_millis(20)).await;
@@ -831,7 +873,7 @@ pub(crate) fn tapped_while_recording(app: &AppHandle, keys: u8) {
     ui(app, "open", json!("shortcut"));
 }
 
-/// The shortcut opens Flash, and hides it again when it's already in front.
+/// The shortcut opens Flash and hides it again. It never moves the keyboard.
 pub(crate) fn toggle(app: &AppHandle) {
     // A key that bounces, or two ways of noticing one press, is one press.
     static LAST: Mutex<Option<Instant>> = Mutex::new(None);
@@ -842,17 +884,28 @@ pub(crate) fn toggle(app: &AppHandle) {
         }
         *last = Some(Instant::now());
     }
-    let shown = app
-        .get_webview_window("bar")
-        .is_some_and(|bar| bar.is_visible().unwrap_or(false));
-    if shown && bar_focused(app) {
-        hide_bar(app);
-    } else {
-        // After a request the bar stays, without the keyboard. The shortcut
-        // means “I want to talk” there too, not only when the bar is hidden.
-        open(app);
-        if shown && !engine(app).busy.load(Ordering::SeqCst) {
-            ui(app, "opened", Value::Null);
+    use flash_core::focus::{press, Bar, Press};
+    let engine = engine(app);
+    let listening = voice::active(app);
+    let bar = Bar {
+        shown: app
+            .get_webview_window("bar")
+            .is_some_and(|bar| bar.is_visible().unwrap_or(false)),
+        busy: engine.busy.load(Ordering::SeqCst),
+        listening,
+        focused: bar_focused(app),
+        listens: with_store(app, |s| s.flag("autoListen").unwrap_or(false)),
+    };
+    match press(bar) {
+        Press::Open => open(app),
+        Press::Pause => engine.pause(),
+        Press::Listen => ui(app, "opened", Value::Null),
+        Press::Hide => {
+            // Hiding also stops the microphone.
+            if listening {
+                engine.stop("");
+            }
+            hide_bar(app);
         }
     }
 }
@@ -1304,6 +1357,14 @@ fn bar_send(app: &AppHandle, name: &str, args: &[Value]) {
             }
         }
         "stop" => engine.stop(""),
+        "keyboard" => {
+            if arg(args, 0).as_bool() == Some(true) {
+                take_keyboard(app);
+            } else {
+                let app = app.clone();
+                tauri::async_runtime::spawn(async move { release(&app).await });
+            }
+        }
         "hide" => {
             engine.stop("");
             hide_bar(app);
@@ -1457,6 +1518,9 @@ pub fn run() {
             if window.label() == "bar" && matches!(event, tauri::WindowEvent::Moved(_)) {
                 bar_moved(window.app_handle());
             }
+            if window.label() == "bar" && matches!(event, tauri::WindowEvent::Focused(false)) {
+                refuse_keyboard(window.app_handle());
+            }
         })
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
@@ -1489,6 +1553,8 @@ pub fn run() {
                 let _ = register_shortcut(&handle, DEFAULT_SHORTCUT);
             }
             modifiers::watch(&handle);
+            let watched = handle.clone();
+            platform::on_front_change(move || front_changed(&watched));
             // A login launch waits in the menu bar.
             if !std::env::args().any(|a| a == LOGIN_FLAG) {
                 open(&handle);

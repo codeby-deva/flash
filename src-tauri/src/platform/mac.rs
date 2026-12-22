@@ -8,7 +8,11 @@ use core_graphics::event::{
 };
 use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 use core_graphics::geometry::CGPoint;
-use objc2_app_kit::{NSApplicationActivationOptions, NSRunningApplication, NSWorkspace};
+use objc2_app_kit::{
+    NSApplicationActivationOptions, NSRunningApplication, NSWorkspace,
+    NSWorkspaceDidActivateApplicationNotification,
+};
+use objc2_foundation::NSNotification;
 use std::ffi::c_void;
 
 #[link(name = "ApplicationServices", kind = "framework")]
@@ -291,6 +295,23 @@ fn describe(app: &NSRunningApplication) -> Option<FrontApp> {
         name,
         pid: app.processIdentifier(),
     })
+}
+
+/// Calls `changed` on the main thread whenever another app comes to the front.
+pub fn on_front_change(changed: impl Fn() + 'static) {
+    let block = block2::RcBlock::new(move |_: std::ptr::NonNull<NSNotification>| changed());
+    let observer = unsafe {
+        NSWorkspace::sharedWorkspace()
+            .notificationCenter()
+            .addObserverForName_object_queue_usingBlock(
+                Some(NSWorkspaceDidActivateApplicationNotification),
+                None,
+                None,
+                &block,
+            )
+    };
+    // It lasts as long as Flash does.
+    std::mem::forget(observer);
 }
 
 /// Give the keyboard back to the app the person came from. False if that app

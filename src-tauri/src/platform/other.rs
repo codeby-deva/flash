@@ -63,3 +63,4 @@ pub fn presses() -> u64 {
 pub fn since_key() -> std::time::Duration {
     std::time::Duration::MAX
 }
+pub fn on_front_change(_: impl Fn() + 'static) {}

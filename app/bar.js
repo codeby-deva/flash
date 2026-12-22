@@ -304,6 +304,14 @@ function finish({ kind, text, notice: problem }) {
   );
 }
 
+// In the Rust build the keyboard stays with the app people are using. The bar
+// asks for it only when they click its text field, or for Settings.
+function keyboard(on) {
+  if (window.__TAURI_INTERNALS__) sky.send("keyboard", on);
+}
+panel.onclick = (e) => {
+  keyboard(!$("settings").hidden || !!e.target.closest?.("input, .reply"));
+};
 // The whole bar moves when dragged. The text field still takes a click, so
 // it only moves the bar once the pointer travels a few points while held.
 input.onmousedown = (down) => {

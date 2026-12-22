@@ -794,6 +794,7 @@ function openSettings(next = "main") {
   positions.clear();
   page = "";
   $("settings").hidden = false;
+  keyboard(true);
   go(Object.hasOwn(pages, next) ? next : "main");
 }
 function closeSettings() {
@@ -805,6 +806,7 @@ function closeSettings() {
   page = "";
   refresh();
   input.focus();
+  keyboard(false);
 }
 function settingsBack() {
   const back = titles[page]?.[1];

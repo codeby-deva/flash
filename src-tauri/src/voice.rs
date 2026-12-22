@@ -310,6 +310,10 @@ pub async fn start(app: &AppHandle, automatic: bool) -> Result<Value, String> {
         trial,
         commands,
     });
+    // People who talk keep typing in their own app.
+    if !trial {
+        crate::release(app).await;
+    }
     // The page doesn't record: Flash already is.
     Ok(json!({ "capture": false, "native": true }))
 }
@@ -325,6 +329,11 @@ fn trouble(app: &AppHandle, trial: bool, automatic: bool, problem: String) -> Va
         return Value::Null;
     }
     json!({ "problem": problem })
+}
+
+/// Flash is listening right now.
+pub fn active(app: &AppHandle) -> bool {
+    voice(app).session.lock().unwrap().is_some()
 }
 
 /// Stop listening. Words still on their way are dropped.
