@@ -217,3 +217,50 @@ test("a local gateway gets the transcript, tools and updated image, and cannot r
   assert.equal(requests.length, 3);
   assert.equal(requests.at(-1).path, "/redirect/chat/completions");
 });
+
+test("only Arena is asked to send its answer while it's being written", async () => {
+  for (const [baseUrl, stream] of [
+    ["https://api.arena.ai/v1", true],
+    [root, undefined],
+    ["https://api.arena.ai.example.com/v1", undefined],
+  ]) {
+    const seen = [];
+    const client = new CustomGateway(
+      "sample",
+      {
+        baseUrl,
+        model: "vision",
+        preferences: "",
+        arm() {},
+        cancel() {},
+        status: (text) => seen.push(text),
+        frame: async () => "image",
+        act: assert.fail,
+        done: (text) => seen.push(text),
+        error: assert.fail,
+      },
+      async (url, init) => {
+        assert.equal(url, baseUrl + "/chat/completions");
+        assert.equal(JSON.parse(init.body).stream, stream);
+        if (!stream)
+          return Response.json({
+            choices: [{ message: { role: "assistant", content: "Hello" } }],
+          });
+        const parts = [
+          { delta: { content: "Hel" } },
+          { delta: { content: "lo" } },
+          { delta: {}, finish_reason: "stop" },
+        ];
+        return new Response(
+          parts
+            .map((p) => `data: ${JSON.stringify({ choices: [p] })}\n\n`)
+            .join(""),
+          { headers: { "Content-Type": "text/event-stream" } },
+        );
+      },
+    );
+    await client.ask("What is this?");
+    assert.equal(seen.at(-1), "Hello");
+    assert.equal(seen.includes("Hel"), !!stream);
+  }
+});

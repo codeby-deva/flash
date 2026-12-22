@@ -64,6 +64,12 @@ class CustomGateway extends WhisperGateway {
     super(key, options, request);
     const root = normalizeBaseUrl(options.baseUrl);
     this.endpoint = root + chatCompletionsPath(root);
+    // Arena documents streaming, so its answers can appear as they're written.
+    // Other servers may not support it, and there's no way to tell.
+    this.streams = new URL(root).hostname === "api.arena.ai";
+  }
+  options() {
+    return this.streams ? { stream: true } : {};
   }
 }
 
