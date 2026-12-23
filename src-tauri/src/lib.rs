@@ -19,7 +19,7 @@ mod voice;
 use engine::{engine, Engine};
 use flash_core::{commands, connection, options, presets, providers};
 use serde_json::{json, Map, Value};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use store::{keychain, Store};
@@ -79,6 +79,8 @@ const SETUP_INVOKE: [&str; 11] = [
 
 struct Marks {
     generation: AtomicU64,
+    /// The last mark was Flash's own pointer.
+    pointer: AtomicBool,
 }
 
 struct Escape {
@@ -394,20 +396,48 @@ fn build_windows(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-pub(crate) fn mark(app: &AppHandle, data: Value) {
-    let Some(overlay) = app.get_webview_window("overlay") else {
+/// Marks are placed on the overlay window. macOS doesn't always put that window
+/// exactly over the screen, and then every mark would be off by as much.
+fn on_overlay(overlay: &tauri::WebviewWindow, data: &mut Value) {
+    use flash_core::picture::onto;
+    let (Ok(screen), Ok(place), Ok(size), Ok(factor)) = (
+        capture::bounds(),
+        overlay.inner_position(),
+        overlay.inner_size(),
+        overlay.scale_factor(),
+    ) else {
         return;
     };
-    let _ = overlay.show();
-    let _ = app.emit_to("overlay", "mark", json!([data]));
+    let (place, size) = (
+        place.to_logical::<f64>(factor),
+        size.to_logical::<f64>(factor),
+    );
+    if size.width < 1.0 || size.height < 1.0 {
+        return;
+    }
+    let across = ((screen.x, screen.width), (place.x, size.width));
+    let down = ((screen.y, screen.height), (place.y, size.height));
+    for (at, long, (from, to)) in [("x", "w", across), ("y", "h", down)] {
+        if let Some(v) = data[at].as_f64() {
+            data[at] = json!(onto(v, from, to));
+        }
+        if let Some(v) = data[long].as_f64() {
+            data[long] = json!(v * from.1 / to.1);
+        }
+    }
+}
+
+/// The request is over. Flash's own pointer leaves a moment later.
+pub(crate) fn pointer_leaves(app: &AppHandle) {
     let marks = app.state::<Marks>();
-    let generation = marks.generation.fetch_add(1, Ordering::SeqCst) + 1;
-    let action = data["action"].as_str().unwrap_or("");
-    let wait = if matches!(action, "pointer" | "tap") {
-        900
-    } else {
-        7000
-    };
+    if !marks.pointer.load(Ordering::SeqCst) {
+        return;
+    }
+    let generation = marks.generation.load(Ordering::SeqCst);
+    clear_after(app, generation, 900);
+}
+
+fn clear_after(app: &AppHandle, generation: u64, wait: u64) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(Duration::from_millis(wait)).await;
@@ -415,6 +445,22 @@ pub(crate) fn mark(app: &AppHandle, data: Value) {
             clear_overlay(&app);
         }
     });
+}
+
+pub(crate) fn mark(app: &AppHandle, mut data: Value) {
+    let Some(overlay) = app.get_webview_window("overlay") else {
+        return;
+    };
+    let _ = overlay.show();
+    on_overlay(&overlay, &mut data);
+    let _ = app.emit_to("overlay", "mark", json!([data]));
+    let marks = app.state::<Marks>();
+    let generation = marks.generation.fetch_add(1, Ordering::SeqCst) + 1;
+    let action = data["action"].as_str().unwrap_or("");
+    // The pointer stays between steps, until the request is over.
+    let pointer = matches!(action, "pointer" | "tap");
+    marks.pointer.store(pointer, Ordering::SeqCst);
+    clear_after(app, generation, if pointer { 60_000 } else { 7000 });
 }
 
 pub(crate) fn clear_overlay(app: &AppHandle) {
@@ -1521,6 +1567,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(Marks {
             generation: AtomicU64::new(0),
+            pointer: AtomicBool::new(false),
         })
         .manage(Escape {
             last: Mutex::new(None),

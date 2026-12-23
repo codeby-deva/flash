@@ -31,15 +31,15 @@ function drawLine(el, x, y, w, h) {
   svg.innerHTML = '<line x2="100%" y2="100%"/>';
   el.append(svg);
 }
-// Flash's own pointer, the peak of its logo. The tip is the exact place. It
-// glides there from where it last was, and dips as it presses.
+// Flash's own pointer. The tip is the exact place. It glides there from where
+// it last was, dips as it presses and sends out a ring.
 let peak;
 function movePointer({ x, y, slow }) {
   const at = `translate(${(x * innerWidth) / 1000}px, ${(y * innerHeight) / 1000}px)`;
   if (!peak?.isConnected) {
     peak = document.createElement("div");
     peak.innerHTML =
-      '<svg viewBox="12 20 102 80"><path d="M18 87 65 29q4-5 7 1l37 57-38-24z"/></svg>';
+      '<svg viewBox="0 0 34 34"><path d="M6 5 28 13.5 18 18 13.5 28Z"/></svg>';
     peak.className = "pointer";
     document.body.append(peak);
     // The first time, it comes up from a little below.

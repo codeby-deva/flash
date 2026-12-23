@@ -65,8 +65,8 @@ impl Engine {
                     "dynamicTools": [{
                         "type": "function",
                         "name": TOOL_NAME,
-                        "description": tool_description(),
-                        "inputSchema": tool_parameters(),
+                        "description": tool_description(false),
+                        "inputSchema": tool_parameters(false),
                     }],
                 }),
             )
@@ -229,8 +229,8 @@ impl Engine {
                         Ok(steps) => self.act(steps, false).await,
                         Err(e) => Err(e),
                     };
-                    let acted =
-                        acted.or_else(|message| super::replan(&message, refused, &mut replans));
+                    let acted = acted
+                        .or_else(|message| super::replan(&message, refused, &mut replans, false));
                     let result = match acted {
                         Ok(result) => result,
                         Err(message) => {

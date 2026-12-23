@@ -356,7 +356,7 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 | Listening | It opens, or you press the microphone | You stop talking or start typing |
 | Working | It’s doing what you asked | It’s done, has a question or is stopped |
 | Asking | The next step could cost you something | You answer, or 24 seconds pass |
-| Paused | You typed, or opened the bar, while it worked | **Carry on** or Stop |
+| Paused | You typed, or opened the bar, while it worked. The Rust build stops without saying so | **Carry on** or Stop |
 | Recording | You asked it to record the screen | Time’s up or Stop |
 | Done | It worked and there’s nothing to add | 2 seconds later |
 | Reply | There’s an answer to read | You ask something else or hide it |

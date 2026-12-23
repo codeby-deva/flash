@@ -14,6 +14,8 @@ use objc2_app_kit::{
 };
 use objc2_foundation::NSNotification;
 use std::ffi::c_void;
+use std::sync::Mutex;
+use std::time::Instant;
 
 #[link(name = "ApplicationServices", kind = "framework")]
 extern "C" {
@@ -74,9 +76,17 @@ pub fn request_screen() -> bool {
     unsafe { CGRequestScreenCaptureAccess() }
 }
 
-/// A key went down in the last 32 ms: the person is typing.
+/// When Flash itself last sent a key.
+static SENT: Mutex<Option<Instant>> = Mutex::new(None);
+
+fn sending_key() {
+    *SENT.lock().unwrap() = Some(Instant::now());
+}
+
+/// The person pressed a key in the last 32 ms. Keys from Flash don't count.
 pub fn typing() -> bool {
-    unsafe { CGEventSourceSecondsSinceLastEventType(HID_STATE, KEY_DOWN) < 0.032 }
+    let sent = SENT.lock().unwrap().map(|at| at.elapsed());
+    flash_core::focus::person_typed(since_key(), sent)
 }
 
 /// Key and mouse button presses since the Mac started, also those macOS keeps
@@ -157,6 +167,7 @@ fn key(code: CGKeyCode, down: bool, flags: CGEventFlags) -> Result<(), String> {
         .map_err(|_| "macOS refused to create input events.".to_string())?;
     event.set_flags(flags);
     event.post(CGEventTapLocation::HID);
+    sending_key();
     Ok(())
 }
 
@@ -171,6 +182,7 @@ pub fn type_text(value: &str) -> Result<(), String> {
             event.set_flags(CGEventFlags::empty());
             event.set_string(&text);
             event.post(CGEventTapLocation::HID);
+            sending_key();
         }
     }
     Ok(())

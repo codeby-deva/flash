@@ -51,6 +51,9 @@ A Claude or SuperGrok subscription can't be used here, because their terms don't
 
 ### Speed
 
+- Claude models (any service, by the model's name) are asked for places in the screenshot's own pixels, because they point poorly from 0 to 1000. Other models keep 0 to 1000. The screenshot has one pixel per point of the screen, at most 1920.
+- If a service refuses a request, the message in the bar includes the reason the service gave, without your key.
+- Typing while Flash works stops it, quietly. Keys that Flash sends itself don't count.
 - Every request to an OpenAI-compatible service asks for `reasoning_effort: "low"`, so models that think before answering (such as Claude Haiku 5.5) answer sooner. A service that refuses a request (400 or 422) did nothing with it, so Flash asks again without that field, and then once more with only the most common fields. If leaving out the field helped, Flash leaves it out for that address until it quits. The reason the service gave is printed by `cargo tauri dev`, without your key.
 - When a batch of steps surely finishes the request (opening an app, a shortcut, typing, scrolling), the model can mark it `done` and Flash ends without another screenshot and another answer. Clicks, and anything that sends, pays, deletes, moves, runs or agrees, are always checked on a new screenshot.
 - Flash compares several pictures of the screen around each click. Development builds are optimized too (`profile.dev` in `Cargo.toml`), because without that one picture took almost three seconds to prepare in a test. The first `cargo tauri dev` after this change takes a few minutes to compile.
@@ -155,7 +158,7 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 70 passed.
+- `cargo test` in `core`: 79 passed.
 - Prettier on the changed pages and bridges: clean.
 - The Linux build, run in a virtual display: the setup screen, the bar and its icon, typing in the bar, dragging the bar by its text field (the text is kept and the bar stays put while typing, hiding and opening again), and the voice check screen with a simulated missing speech model. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
 

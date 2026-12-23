@@ -6,6 +6,7 @@
 mod chatgpt;
 
 use crate::{capture, platform, review_window, ui};
+use flash_core::picture::{self, Scale};
 use flash_core::{
     agent::{self, MAX_TURNS},
     commands::{validate, Step},
@@ -62,8 +63,8 @@ pub struct Engine {
     http: reqwest::Client,
     /// The ChatGPT conversation through Codex, kept between requests.
     chatgpt: tokio::sync::Mutex<Option<chatgpt::Session>>,
-    /// Addresses that refused `reasoning_effort`, so it isn't sent again.
-    plain: Mutex<std::collections::HashSet<String>>,
+    /// How simply to ask each address and model, from what it refused before.
+    plain: Mutex<std::collections::HashMap<String, u8>>,
 }
 
 fn signature(step: &Step) -> String {
@@ -204,7 +205,8 @@ impl Engine {
             );
         }
         if message == PAUSED_TAKEOVER {
-            return self.end("paused", json!("Paused. You took over."));
+            // They know, so there's nothing to say.
+            return ui(&self.app, "reset", Value::Null);
         }
         if let Some(rest) = message.strip_prefix("Paused · ") {
             return self.end(
@@ -252,6 +254,7 @@ impl Engine {
         ui(&self.app, "busy", json!(false));
         crate::watch_escape(&self.app, false);
         ui(&self.app, "release", Value::Null);
+        crate::pointer_leaves(&self.app);
     }
 
     /// The person is back in charge: the bar has focus, or they are typing.
@@ -269,10 +272,9 @@ impl Engine {
         Ok(())
     }
 
-    /// The person takes over. Nothing more is sent.
+    /// The person takes over. Nothing more is sent, and the bar is as before.
     pub fn pause(&self) {
-        self.cancel();
-        self.finish("Paused. You took over.", "paused");
+        self.failed(PAUSED_TAKEOVER);
     }
 
     /// Watch for a takeover while a model decides. Typing or focusing the bar
@@ -385,8 +387,12 @@ impl Engine {
         let history = self.history.lock().unwrap().clone();
         let dialogue = agent::conversation(text, &history, &preferences);
         let talking = dialogue.is_some();
-        let mut messages = dialogue.unwrap_or_else(|| agent::start(&history, &preferences));
+        // The size is filled in from each picture.
+        let pixels = picture::scale(&model, 1, 1).pixels();
+        let mut scale = Scale::Thousand;
+        let mut messages = dialogue.unwrap_or_else(|| agent::start(&history, &preferences, pixels));
         let (extra, headers) = providers::extras(&id);
+        let asked = format!("{endpoint} {model}");
         let mut seen = Vec::new();
         let mut replans = 0;
         for i in 0..MAX_TURNS {
@@ -400,32 +406,45 @@ impl Engine {
                     return Ok(());
                 }
                 self.observe(&frame);
-                messages.push(agent::screen_turn(i == 0, text, None, &frame));
+                let hint = if pixels {
+                    let (width, height) =
+                        flash_core::review::size(&frame).ok_or("Flash couldn’t see the screen.")?;
+                    scale = picture::scale(&model, width, height);
+                    match scale {
+                        Scale::Pixels(w, h) => Some(format!("The screenshot is {w} x {h} pixels.")),
+                        Scale::Thousand => None,
+                    }
+                } else {
+                    None
+                };
+                messages.push(agent::screen_turn(i == 0, text, hint.as_deref(), &frame));
             }
             self.status("Thinking");
             let thinking = Instant::now();
-            // Ask for quick answers. Gateways that don't know the field may
-            // refuse it; then it's left out from now on.
-            let quick = provider.format == flash_core::providers::Format::Chat
-                && extra.get("reasoning_effort").is_none()
-                && !self.plain.lock().unwrap().contains(&endpoint);
-            let mut attempt_quick = quick;
-            // A refused request did nothing, so it can be asked more simply.
-            let mut simple = false;
+            // Ask for quick answers. A refused request did nothing, so it can be
+            // asked more simply: 1 leaves that out, 2 sends only common fields.
+            // What helped is used from now on.
+            let chat = provider.format == flash_core::providers::Format::Chat;
+            let known = self.plain.lock().unwrap().get(&asked).copied();
+            let mut level = known.unwrap_or(0);
             let reply: Value = loop {
-                let plain = simple.then(|| agent::plain_messages(&messages));
+                let simple = level > 1;
+                // Claude's thoughts are only valid in an unchanged
+                // conversation, and old pictures are left out of this one.
+                let plain = (chat && (simple || pixels)).then(|| agent::plain_messages(&messages));
                 let mut body = agent::payload(
                     provider.format,
                     &model,
                     plain.as_deref().unwrap_or(&messages),
                     talking,
+                    pixels,
                     &extra,
                 );
                 if simple {
                     // Some services want to know the most an answer can cost.
                     body["max_tokens"] = json!(4096);
                 }
-                if attempt_quick {
+                if chat && level == 0 && extra.get("reasoning_effort").is_none() {
                     body["reasoning_effort"] = json!("low");
                 }
                 let mut request = self.http.post(&endpoint).json(&body);
@@ -457,23 +476,17 @@ impl Engine {
                     };
                     let reason = agent::refusal(&reason, key.as_deref());
                     eprintln!("flash: {label} refused with {status}: {reason}");
-                    if matches!(status, 400 | 422)
-                        && provider.format == flash_core::providers::Format::Chat
-                    {
-                        if attempt_quick {
-                            attempt_quick = false;
+                    if matches!(status, 400 | 422) {
+                        if chat && level < 2 {
+                            level += 1;
                             continue;
                         }
-                        if !simple {
-                            simple = true;
-                            continue;
-                        }
+                        return Err(agent::refused_request(status, label, &reason));
                     }
                     return Err(agent::status_failure(status, label));
                 }
-                // Only what helped is remembered.
-                if quick && !attempt_quick && !simple {
-                    self.plain.lock().unwrap().insert(endpoint.clone());
+                if level > 0 {
+                    self.plain.lock().unwrap().insert(asked.clone(), level);
                 }
                 break tokio::select! {
                     _ = signal.cancelled() => return Ok(()),
@@ -513,7 +526,7 @@ impl Engine {
                 self.finish(&shown, if acted && short { "done" } else { "reply" });
                 return Ok(());
             }
-            let call = agent::accept_call(&reply, talking, &mut seen, label)?;
+            let call = agent::accept_call(&reply, talking, &mut seen, label, scale)?;
             let call_id = call.id;
             self.disarm();
             let acting = Instant::now();
@@ -524,7 +537,7 @@ impl Engine {
             let (result, again) = match acted {
                 Ok(result) => (result, false),
                 Err(message) => {
-                    let told = replan(&message, call.problem.is_some(), &mut replans)?;
+                    let told = replan(&message, call.problem.is_some(), &mut replans, pixels)?;
                     (told, true)
                 }
             };
@@ -1038,7 +1051,12 @@ impl Engine {
 /// After steps that made no sense, or a target that moved, nothing was sent for
 /// them. The model may look again and decide anew, a few times at most. Any
 /// other problem, such as a takeover or another app in front, ends the request.
-pub(super) fn replan(message: &str, refused: bool, replans: &mut usize) -> Result<String, String> {
+pub(super) fn replan(
+    message: &str,
+    refused: bool,
+    replans: &mut usize,
+    pixels: bool,
+) -> Result<String, String> {
     if !refused && message != MOVED {
         return Err(message.to_string());
     }
@@ -1052,7 +1070,7 @@ pub(super) fn replan(message: &str, refused: bool, replans: &mut usize) -> Resul
         });
     }
     Ok(if refused {
-        agent::refused(message)
+        agent::refused(message, pixels)
     } else {
         MOVED.to_string()
     })

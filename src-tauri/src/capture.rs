@@ -120,14 +120,16 @@ fn without_flash(sharp: bool) -> Option<image::RgbaImage> {
     image::RgbaImage::from_raw(width as u32, height as u32, pixels)
 }
 
-/// A frame for the model and the approval checks: JPEG, at most 1440 px.
+/// A frame for the model and the approval checks: JPEG, one pixel per
+/// point of the screen and at most 1920. Text gets hard to read, and small
+/// buttons hard to hit, in a smaller picture.
 pub fn frame() -> Result<String, String> {
     let mut image = grab(false)?;
     let (w, h) = image.dimensions();
-    if w.max(h) > 1440 {
+    if w.max(h) > 1920 {
         // Averages the pixels it merges. About four times as fast as a
         // filtered resize, and a click needs several pictures.
-        image = image.thumbnail(1440, 1440);
+        image = image.thumbnail(1920, 1920);
     }
     let rgb = DynamicImage::ImageRgb8(image.to_rgb8());
     let mut out = std::io::Cursor::new(Vec::new());

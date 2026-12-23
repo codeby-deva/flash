@@ -1505,8 +1505,7 @@
         width: 34px;
         height: 34px;
         pointer-events: none;
-        filter: drop-shadow(0 0 7px var(--color-glow))
-          drop-shadow(0 0 18px var(--color-glow));
+        filter: drop-shadow(0 2px 4px var(--color-shadow));
         transition:
           transform 0.95s cubic-bezier(0.45, 0.05, 0.15, 1),
           opacity 0.3s;
@@ -1517,13 +1516,13 @@
       }
       @keyframes tap {
         50% {
-          transform: rotate(-38deg) scale(0.78);
+          transform: scale(0.8);
         }
       }
       #cur svg {
-        transform: rotate(-38deg);
+        display: block;
         width: 34px;
-        transform-origin: 50% 20%;
+        transform-origin: 6px 5px;
       }
       .ring {
         position: absolute;
@@ -2998,7 +2997,7 @@
           '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2.500"/><path d="M12 15V9m-3 2.500L12 8.500l3 3"/></svg>',
         end: '<svg class="i" viewBox="0 0 24 24"><path d="M4 14c0-6 16-6 16 0l-1 2-4-1v-2.500a12 12 0 0 0-6 0V15l-4 1z" fill="currentColor"/></svg>',
         send: '<svg class="i" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>',
-        cur: '<svg viewBox="12 20 102 80"><path fill="var(--color-accent)" fill-opacity=".82" stroke="#fff" stroke-width="7" stroke-linejoin="round" d="M18 87 65 29q4-5 7 1l37 57-38-24z"/></svg>',
+        cur: '<svg viewBox="0 0 34 34"><path fill="var(--color-accent)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" d="M6 5 28 13.5 18 18 13.5 28Z"/></svg>',
       };
       $("#tb").innerHTML = img;
       const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -3326,7 +3325,7 @@
           r = el.getBoundingClientRect();
         c.innerHTML = c.innerHTML || I.cur;
         c.style.opacity = 1;
-        c.style.transform = `translate(${(r.left - w.left + r.width * dx) / scale - 10}px,${(r.top - w.top + r.height * dy) / scale - 3}px)`;
+        c.style.transform = `translate(${(r.left - w.left + r.width * dx) / scale - 6}px,${(r.top - w.top + r.height * dy) / scale - 5}px)`;
         return sleep(1000);
       }
       const tap = () => {

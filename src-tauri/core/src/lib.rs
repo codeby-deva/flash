@@ -9,6 +9,7 @@ pub mod connection;
 pub mod cost;
 pub mod focus;
 pub mod options;
+pub mod picture;
 pub mod presets;
 pub mod providers;
 pub mod review;

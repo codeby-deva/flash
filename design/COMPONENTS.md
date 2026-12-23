@@ -45,7 +45,7 @@ Flash’s home. Everything in daily use grows out of it and returns to it.
 | Working | What it’s doing, such as “Reading your budget” | Spinner, stop |
 | Waiting | “Waiting for you” | Small voice shape, stop |
 | Recording | Red dot, “Recording, 0:04 of 0:10” | Stop |
-| Paused | “Paused. You took over.” | **Carry on** |
+| Paused | “Paused. You took over.” The Rust build says nothing and goes back to idle | **Carry on** |
 | Done | What it did | Green tick, gone in 2 seconds |
 
 **Behavior.** Width changes in `move` from the center, so the middle never jumps. The settings button has no size until it’s needed, but is always in the Tab order. The stop button replaces the microphone in the same spot, so a second click there always stops.
@@ -297,7 +297,7 @@ They appear in 500 ms, take no clicks and are left out of Flash’s own screensh
 
 `#cur` · see `practice-1`, `bar-pointer`
 
-The logo’s peak as a pointer, 34 across. Blue and slightly see-through with a glow, so nobody mistakes it for their own. It shows where Flash is about to act, glides there before the click, and dips as it presses.
+An arrow like the one people know, but blue with a white edge, 34 across, so nobody mistakes it for their own. Its tip is the exact place. It shows where Flash is about to act and glides there before the click. As it presses, it dips and a ring spreads from the tip.
 
 People keep their own pointer and can use it while Flash works. Moving the mouse never stops anything. The pointer stays between steps and leaves just after the last one. It’s left out of screenshots. With Reduce Motion it appears in place.
 

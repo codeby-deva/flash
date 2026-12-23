@@ -765,8 +765,12 @@ impl LocalCommands {
 pub const EFFECTS: [&str; 7] = ["none", "pay", "delete", "run", "send", "move", "agree"];
 
 /// The desktop tool, in the Chat Completions shape (`function` nested).
-pub fn tool_parameters() -> Value {
-    let number = json!({ "type": "number", "minimum": 0, "maximum": 1000 });
+pub fn tool_parameters(pixels: bool) -> Value {
+    let number = if pixels {
+        json!({ "type": "number", "minimum": 0, "description": "Pixels in the latest screenshot" })
+    } else {
+        json!({ "type": "number", "minimum": 0, "maximum": 1000 })
+    };
     json!({
         "type": "object",
         "required": ["steps"],
@@ -818,8 +822,13 @@ pub fn finishes_safely(steps: &[Step]) -> bool {
         })
 }
 
-pub fn tool_description() -> String {
-    format!("Perform 1–{MAX_STEPS} ordered actions per call, including waits. All positions and dimensions use 0 to 1000 on each axis. Inspect the new screen before the next batch.")
+pub fn tool_description(pixels: bool) -> String {
+    let scale = if pixels {
+        "are absolute pixels in the latest screenshot"
+    } else {
+        "use 0 to 1000 on each axis"
+    };
+    format!("Perform 1–{MAX_STEPS} ordered actions per call, including waits. All positions and dimensions {scale}. Inspect the new screen before the next batch.")
 }
 
 #[cfg(test)]

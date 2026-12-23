@@ -275,6 +275,19 @@ pub fn decode(frame: &str) -> Option<DynamicImage> {
     (image.width() > 0 && image.height() > 0).then_some(image)
 }
 
+/// The width and height of a picture, without reading all of it.
+pub fn size(frame: &str) -> Option<(u32, u32)> {
+    let (_, data) = frame.split_once(";base64,")?;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(data)
+        .ok()?;
+    image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?
+        .into_dimensions()
+        .ok()
+}
+
 pub fn png_url(image: &DynamicImage) -> String {
     let mut out = std::io::Cursor::new(Vec::new());
     image
@@ -460,6 +473,12 @@ mod tests {
         let far = click(950.0, 950.0);
         assert!(patch_matches(&a, &moved, &far));
         assert!(!patch_matches("data:image/png;base64,AAAA", &a, &step));
+    }
+
+    #[test]
+    fn reads_the_size_of_a_picture() {
+        assert_eq!(size(&frame([0, 0, 0, 255], None)), Some((400, 300)));
+        assert_eq!(size("data:image/png;base64,AAAA"), None);
     }
 
     #[test]
