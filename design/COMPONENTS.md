@@ -41,7 +41,7 @@ Flash’s home. Everything in daily use grows out of it and returns to it.
 | --- | --- | --- |
 | Idle | “Ask Flash…” in `text-3` | Microphone |
 | Pointed at or typing | Their words | Settings, microphone |
-| Listening | Voice shape | Stop |
+| Listening | Voice shape, then their words. No logo | Stop |
 | Working | What it’s doing, such as “Reading your budget” | Spinner, stop |
 | Waiting | “Waiting for you” | Small voice shape, stop |
 | Recording | Red dot, “Recording, 0:04 of 0:10” | Stop |

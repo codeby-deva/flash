@@ -475,6 +475,8 @@ fn hide_bar(app: &AppHandle) {
     }
     if let Some(bar) = app.get_webview_window("bar") {
         let _ = bar.hide();
+        // Next time it opens fresh, without an old message in the way.
+        ui(app, "hidden", Value::Null);
     }
 }
 
@@ -822,7 +824,7 @@ fn settings(app: &AppHandle) -> Value {
             "startAtLoginError": null,
             "startedAtLogin": std::env::args().any(|a| a == LOGIN_FLAG),
             "voice": s.flag("voice") != Some(false),
-            "autoListen": s.flag("autoListen").unwrap_or(false),
+            "autoListen": s.flag("autoListen").unwrap_or(true),
             "voiceOnline": s.flag("voiceOnline").unwrap_or(false),
             // The Mac turns speech into text itself; nothing to install.
             "packagedVoice": cfg!(target_os = "macos"),
@@ -873,7 +875,8 @@ pub(crate) fn tapped_while_recording(app: &AppHandle, keys: u8) {
     ui(app, "open", json!("shortcut"));
 }
 
-/// The shortcut opens Flash and hides it again. It never moves the keyboard.
+/// The shortcut opens Flash, and closes it again whatever it's doing. It never
+/// moves the keyboard.
 pub(crate) fn toggle(app: &AppHandle) {
     // A key that bounces, or two ways of noticing one press, is one press.
     static LAST: Mutex<Option<Instant>> = Mutex::new(None);
@@ -884,30 +887,18 @@ pub(crate) fn toggle(app: &AppHandle) {
         }
         *last = Some(Instant::now());
     }
-    use flash_core::focus::{press, Bar, Press};
-    let engine = engine(app);
-    let listening = voice::active(app);
-    let bar = Bar {
-        shown: app
-            .get_webview_window("bar")
-            .is_some_and(|bar| bar.is_visible().unwrap_or(false)),
-        busy: engine.busy.load(Ordering::SeqCst),
-        listening,
-        focused: bar_focused(app),
-        listens: with_store(app, |s| s.flag("autoListen").unwrap_or(false)),
-    };
-    match press(bar) {
-        Press::Open => open(app),
-        Press::Pause => engine.pause(),
-        Press::Listen => ui(app, "opened", Value::Null),
-        Press::Hide => {
-            // Hiding also stops the microphone.
-            if listening {
-                engine.stop("");
-            }
-            hide_bar(app);
-        }
+    let shown = app
+        .get_webview_window("bar")
+        .is_some_and(|bar| bar.is_visible().unwrap_or(false));
+    if !shown {
+        return open(app);
     }
+    // Nothing goes on behind a hidden bar: no microphone and no clicks.
+    let engine = engine(app);
+    if voice::active(app) || engine.busy.load(Ordering::SeqCst) {
+        engine.stop("");
+    }
+    hide_bar(app);
 }
 
 fn current_shortcut(app: &AppHandle) -> String {
@@ -1555,10 +1546,17 @@ pub fn run() {
             modifiers::watch(&handle);
             let watched = handle.clone();
             platform::on_front_change(move || front_changed(&watched));
-            // A login launch waits in the menu bar.
-            if !std::env::args().any(|a| a == LOGIN_FLAG) {
+            // Flash waits in the menu bar until the shortcut. Only setup opens
+            // by itself, or the bar when macOS can't show Flash the shortcut.
+            let ready = with_store(&handle, |s| s.flag("onboarded").unwrap_or(false));
+            let deaf = modifiers::target(&handle) != 0 && !platform::trusted();
+            if !std::env::args().any(|a| a == LOGIN_FLAG) && (!ready || deaf) {
                 open(&handle);
             }
+            eprintln!(
+                "flash: running in the menu bar, {} opens and closes it",
+                current_shortcut(&handle)
+            );
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![sky, review])

@@ -412,7 +412,7 @@ On a Mac and on Windows, voice works as soon as you install Flash. A speech prog
 | --- | --- |
 | **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Flash names the company. |
 | **VOICE-2** | If speech is turned into text here and that fails, voice stops. Your sound is never sent to an AI instead. |
-| **VOICE-3** | Opening the bar starts listening. Hiding it stops listening. You can turn the first part off. |
+| **VOICE-3** | Opening the bar starts listening. Hiding it stops listening. You can turn the first part off. The Rust build shows nothing until the shortcut, and waits for two seconds of quiet before it answers. |
 | **VOICE-4** | When an AI hears you directly, opening the bar doesn’t start listening, unless you turned that on yourself. |
 | **VOICE-5** | Opening at login never turns on the microphone. |
 | **VOICE-6** | Flash never saves your voice. |

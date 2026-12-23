@@ -245,7 +245,7 @@
 
 ### Listening
 
-`bar-listening` · The ridge follows the voice.
+`bar-listening` · Only the voice and Stop. The ridge follows the voice.
 
 <img src="screens/bar-listening.jpg" width="500" alt="Listening" />
 

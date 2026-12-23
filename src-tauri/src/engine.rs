@@ -410,8 +410,21 @@ impl Engine {
                 && extra.get("reasoning_effort").is_none()
                 && !self.plain.lock().unwrap().contains(&endpoint);
             let mut attempt_quick = quick;
+            // A refused request did nothing, so it can be asked more simply.
+            let mut simple = false;
             let reply: Value = loop {
-                let mut body = agent::payload(provider.format, &model, &messages, talking, &extra);
+                let plain = simple.then(|| agent::plain_messages(&messages));
+                let mut body = agent::payload(
+                    provider.format,
+                    &model,
+                    plain.as_deref().unwrap_or(&messages),
+                    talking,
+                    &extra,
+                );
+                if simple {
+                    // Some services want to know the most an answer can cost.
+                    body["max_tokens"] = json!(4096);
+                }
                 if attempt_quick {
                     body["reasoning_effort"] = json!("low");
                 }
@@ -437,14 +450,30 @@ impl Engine {
                     }
                 })?;
                 let status = response.status().as_u16();
-                if attempt_quick && matches!(status, 400 | 422) {
-                    eprintln!("flash: {label} refused reasoning_effort; sending without it");
-                    self.plain.lock().unwrap().insert(endpoint.clone());
-                    attempt_quick = false;
-                    continue;
-                }
                 if !response.status().is_success() {
+                    let reason = tokio::select! {
+                        _ = signal.cancelled() => return Ok(()),
+                        r = response.text() => r.unwrap_or_default(),
+                    };
+                    let reason = agent::refusal(&reason, key.as_deref());
+                    eprintln!("flash: {label} refused with {status}: {reason}");
+                    if matches!(status, 400 | 422)
+                        && provider.format == flash_core::providers::Format::Chat
+                    {
+                        if attempt_quick {
+                            attempt_quick = false;
+                            continue;
+                        }
+                        if !simple {
+                            simple = true;
+                            continue;
+                        }
+                    }
                     return Err(agent::status_failure(status, label));
+                }
+                // Only what helped is remembered.
+                if quick && !attempt_quick && !simple {
+                    self.plain.lock().unwrap().insert(endpoint.clone());
                 }
                 break tokio::select! {
                     _ = signal.cancelled() => return Ok(()),

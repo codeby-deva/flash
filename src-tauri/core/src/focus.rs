@@ -23,76 +23,9 @@ pub fn came_from(front: Option<(i32, &str)>, own: i32, launcher: Option<&str>) -
     }
 }
 
-/// What the bar is doing when the shortcut is pressed.
-#[derive(Clone, Copy, Default)]
-pub struct Bar {
-    pub shown: bool,
-    /// A request is running.
-    pub busy: bool,
-    pub listening: bool,
-    /// Someone is typing in it.
-    pub focused: bool,
-    /// "Start listening when Flash opens" is on.
-    pub listens: bool,
-}
-
-/// What the shortcut does. None of these takes the keyboard.
-#[derive(Debug, PartialEq)]
-pub enum Press {
-    Open,
-    /// The person takes over from a running request.
-    Pause,
-    Listen,
-    Hide,
-}
-
-pub fn press(bar: Bar) -> Press {
-    if !bar.shown {
-        Press::Open
-    } else if bar.busy {
-        Press::Pause
-    } else if bar.listens && !bar.listening && !bar.focused {
-        // The bar stays after a request. The shortcut means "I want to talk".
-        Press::Listen
-    } else {
-        Press::Hide
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_shortcut_opens_and_hides_without_the_keyboard() {
-        let shown = Bar {
-            shown: true,
-            ..Bar::default()
-        };
-        assert_eq!(press(Bar::default()), Press::Open);
-        // The bar no longer has the keyboard, so that can't decide this.
-        assert_eq!(press(shown), Press::Hide);
-        let talks = Bar {
-            listens: true,
-            ..shown
-        };
-        assert_eq!(press(talks), Press::Listen);
-        let listening = Bar {
-            listening: true,
-            ..talks
-        };
-        assert_eq!(press(listening), Press::Hide);
-        let typing = Bar {
-            focused: true,
-            ..talks
-        };
-        assert_eq!(press(typing), Press::Hide);
-        let busy = Bar {
-            busy: true,
-            ..listening
-        };
-        assert_eq!(press(busy), Press::Pause);
-    }
 
     const TERMINAL: &str = "com.apple.Terminal";
 

@@ -236,8 +236,15 @@ pub fn parse(format: Format, body: &Value, label: &str) -> Result<Reply, String>
             if !message.is_object() {
                 return Err(format!("No response from {label}."));
             }
+            let content = message["content"].as_str().map(str::to_string);
+            let mut message = message;
+            // Some services answer with empty text next to a tool call, and
+            // then refuse that same empty text when it's sent back.
+            if content.as_deref().is_some_and(|c| c.trim().is_empty()) {
+                message["content"] = Value::Null;
+            }
             Ok(Reply {
-                content: message["content"].as_str().map(str::to_string),
+                content,
                 calls: calls_from_chat(&message),
                 message,
             })
@@ -390,11 +397,69 @@ pub fn desktop_as_text(content: &str) -> bool {
         .is_ok()
 }
 
+/// The same conversation with only the fields every OpenAI-compatible service
+/// knows. Some refuse their own extra fields, such as thoughts, when they come
+/// back.
+pub fn plain_messages(messages: &[Value]) -> Vec<Value> {
+    messages
+        .iter()
+        .map(|m| {
+            if m["role"] != "assistant" {
+                return m.clone();
+            }
+            let mut plain = json!({ "role": "assistant", "content": m["content"] });
+            let calls: Vec<Value> = calls_from_chat(m)
+                .iter()
+                .map(|c| {
+                    json!({ "id": c.id, "type": "function", "function": { "name": c.name, "arguments": c.arguments } })
+                })
+                .collect();
+            if !calls.is_empty() {
+                plain["tool_calls"] = Value::Array(calls);
+            }
+            plain
+        })
+        .collect()
+}
+
+/// Why a service refused a request, in its own words, for the terminal of a
+/// development build. Short, on one line, and without the key.
+pub fn refusal(body: &str, key: Option<&str>) -> String {
+    let parsed: Value = serde_json::from_str(body).unwrap_or(Value::Null);
+    let error = if parsed["error"].is_null() {
+        &parsed
+    } else {
+        &parsed["error"]
+    };
+    let reason: Vec<String> = ["code", "type", "param", "message"]
+        .iter()
+        .filter_map(|k| match &error[*k] {
+            Value::String(s) => Some(s.clone()),
+            Value::Number(n) => Some(n.to_string()),
+            _ => None,
+        })
+        .collect();
+    let mut reason = match (reason.is_empty(), error.as_str()) {
+        (false, _) => reason.join(" · "),
+        (true, Some(text)) => text.to_string(),
+        _ => "no reason given".to_string(),
+    };
+    if let Some(key) = key.filter(|k| !k.is_empty()) {
+        reason = reason.replace(key, "[key]");
+    }
+    reason
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .take(300)
+        .collect()
+}
+
 /// A short HTTP failure message that never quotes the request.
 pub fn status_failure(status: u16, label: &str) -> String {
     match status {
         401 => format!("Check your {label} API key."),
         402 => format!("{label} needs more credits."),
+        400 | 422 => format!("{label} didn’t accept the request ({status}). Try again. If it keeps happening, check the model in Settings."),
         429 => format!("{label} rate limit reached. Try again shortly."),
         _ => format!("{label} returned {status}. Check model availability."),
     }
@@ -406,6 +471,36 @@ mod tests {
 
     fn chat_reply(calls: Value) -> Value {
         json!({ "choices": [{ "message": { "role": "assistant", "content": null, "tool_calls": calls } }] })
+    }
+
+    #[test]
+    fn empty_text_is_not_sent_back() {
+        let mut body = chat_reply(json!([{
+            "id": "c1", "type": "function",
+            "function": { "name": "desktop", "arguments": "{}" }
+        }]));
+        body["choices"][0]["message"]["content"] = json!(" ");
+        body["choices"][0]["message"]["reasoning_content"] = json!("hm");
+        let reply = parse(Format::Chat, &body, "X").unwrap();
+        assert_eq!(reply.message["content"], Value::Null);
+        // Extra fields stay at first: some services need them back.
+        assert_eq!(reply.message["reasoning_content"], "hm");
+        let plain = plain_messages(&[json!({ "role": "user", "content": "a" }), reply.message]);
+        assert_eq!(plain[0]["content"], "a");
+        assert_eq!(plain[1].get("reasoning_content"), None);
+        assert_eq!(plain[1]["tool_calls"][0]["id"], "c1");
+    }
+
+    #[test]
+    fn a_refusal_is_short_and_has_no_key() {
+        let body = r#"{"error":{"code":"invalid_request","message":"bad\nfield for sk-123"}}"#;
+        assert_eq!(
+            refusal(body, Some("sk-123")),
+            "invalid_request · bad field for [key]"
+        );
+        assert_eq!(refusal("<html>", None), "no reason given");
+        let long = json!({ "message": "x".repeat(5000) }).to_string();
+        assert_eq!(refusal(&long, None).len(), 300);
     }
 
     #[test]

@@ -51,7 +51,7 @@ A Claude or SuperGrok subscription can't be used here, because their terms don't
 
 ### Speed
 
-- Every request to an OpenAI-compatible service asks for `reasoning_effort: "low"`, so models that think before answering (such as Claude Haiku 5.5) answer sooner. A service that refuses the field gets the request again without it, and Flash leaves it out for that address until it quits.
+- Every request to an OpenAI-compatible service asks for `reasoning_effort: "low"`, so models that think before answering (such as Claude Haiku 5.5) answer sooner. A service that refuses a request (400 or 422) did nothing with it, so Flash asks again without that field, and then once more with only the most common fields. If leaving out the field helped, Flash leaves it out for that address until it quits. The reason the service gave is printed by `cargo tauri dev`, without your key.
 - When a batch of steps surely finishes the request (opening an app, a shortcut, typing, scrolling), the model can mark it `done` and Flash ends without another screenshot and another answer. Clicks, and anything that sends, pays, deletes, moves, runs or agrees, are always checked on a new screenshot.
 - Flash compares several pictures of the screen around each click. Development builds are optimized too (`profile.dev` in `Cargo.toml`), because without that one picture took almost three seconds to prepare in a test. The first `cargo tauri dev` after this change takes a few minutes to compile.
 - `cargo tauri dev` prints how long each part took: `flash: screen in … ms`, `flash: <service> answered in … ms` and `flash: acted in … ms`.
@@ -70,7 +70,7 @@ The app you're using keeps the keyboard. Opening Flash, talking to it and its an
 
 macOS brings Flash to the front when it starts, and when you click one of its buttons or drag it. Flash then goes straight back to the app you used last. If that app has quit, it's the Finder. Under `cargo tauri dev`, the terminal it was started from never counts as that app. In a built `Flash.app`, a terminal is an app like any other.
 
-The shortcut opens the bar. Pressed again, it hides the bar and stops listening. During a request it pauses it. If the bar is still showing after a request and "Start listening when Flash opens" is on, it starts listening.
+Nothing shows until you press the shortcut. It opens the bar and starts listening (Settings → Voice → "Start listening when Flash opens" turns that off). Pressed again, it closes the bar, and stops listening and any request that's running. Flash never opens the bar by itself, with two exceptions: setup the first time, and when the shortcut is a tap of modifier keys but Accessibility is off, because macOS then hides the tap from Flash.
 
 ### Name
 
@@ -78,9 +78,9 @@ Settings → Shortcut and name lets you give Flash a name, such as "Jarvis". Sta
 
 ### Voice
 
-Press the microphone in the bar, or turn on "Start listening when Flash opens". Flash records the microphone itself (AVAudioEngine), not in a web page. Hiding the bar stops listening. Your Mac turns speech into text by itself (Apple's on-device speech recognition), and the sound is never saved.
+Press the shortcut, or the microphone in the bar. Flash records the microphone itself (AVAudioEngine), not in a web page. Hiding the bar stops listening. Your Mac turns speech into text by itself (Apple's on-device speech recognition), and the sound is never saved.
 
-Flash keeps listening after each request, also when one fails, so the next one can just be said. Words said while "Done" or a note is showing start the next request. Press Stop or Esc to stop listening. A request ends after half a second of quiet. Flash measures how loud the room is, so a fan or an air conditioner counts as quiet too. If macOS stops the microphone (for example when headphones are plugged in), Flash starts it again within 3 seconds.
+Flash keeps listening after each request, also when one fails, so the next one can just be said. Words said while "Done" or a note is showing start the next request. Press Stop or Esc to stop listening. A request ends after two seconds of quiet, so you can stop to think. A click or a cough doesn't count as speaking, and words from before a pause are kept. The longest request is 55 seconds. Flash measures how loud the room is, so a fan or an air conditioner counts as quiet too. If macOS stops the microphone (for example when headphones are plugged in), Flash starts it again within 3 seconds.
 
 By default Flash refuses a language that has no on-device model, so the sound is never sent anywhere. Settings → Voice → "Use Apple's online recognition" (off by default) lets Apple's servers do it for such a language: the sound then goes to Apple while Flash listens. When the Mac has the model, Flash always uses it, even with this on.
 
@@ -155,7 +155,7 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 66 passed.
+- `cargo test` in `core`: 70 passed.
 - Prettier on the changed pages and bridges: clean.
 - The Linux build, run in a virtual display: the setup screen, the bar and its icon, typing in the bar, dragging the bar by its text field (the text is kept and the bar stays put while typing, hiding and opening again), and the voice check screen with a simulated missing speech model. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
 

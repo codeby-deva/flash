@@ -35,10 +35,10 @@ const measure = document.createElement("canvas").getContext("2d");
 function wantedWidth() {
   if (!$("sheet").hidden || !$("settings").hidden) return 352;
   if (mode === "idle" && (!hint || input.value)) return input.value ? 320 : 240;
-  if (mode === "listening" && !said) return 190;
+  if (mode === "listening" && !said) return 170;
   const style = getComputedStyle(input);
   measure.font = style.font || style.fontSize + " sans-serif";
-  const extra = { listening: 180, paused: 88 + $("carry").offsetWidth };
+  const extra = { listening: 150, paused: 88 + $("carry").offsetWidth };
   return Math.min(
     400,
     Math.max(
@@ -612,6 +612,11 @@ sky.on("ui", async (name, data) => {
     case "opened":
       opened = true;
       listenOnOpen();
+      break;
+    case "hidden":
+      if (!$("settings").hidden) closeSettings();
+      closeSheet();
+      show("idle");
       break;
     case "draft":
       input.value = data;

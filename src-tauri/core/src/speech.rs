@@ -12,10 +12,14 @@ pub const BLOCK: usize = (RATE / 25) as usize;
 const START: u32 = 4;
 /// Blocks kept from before the start, so the first word isn't cut off.
 const BEFORE: usize = 14;
-/// Quiet blocks that end a request: half a second.
-const PAUSE: u32 = 25;
-/// The longest request: 30 seconds.
-const LONGEST: usize = 1500;
+/// Quiet blocks that end a request: two seconds. People stop to think in the
+/// middle of a sentence, and half a request does the wrong thing.
+const PAUSE: u32 = 100;
+/// Loud blocks in a row that count as speaking on. A click or a cough during
+/// the pause doesn't start the two seconds again.
+const RESUME: u32 = 3;
+/// The longest request: 55 seconds. Apple's recognition allows a minute.
+const LONGEST: usize = 2750;
 
 /// What one block means.
 #[derive(Debug, PartialEq)]
@@ -206,8 +210,14 @@ impl Detector {
             return Event::Start(self.before.drain(..).collect());
         }
         self.blocks += 1;
-        self.quiet = if loud { 0 } else { self.quiet + 1 };
-        if self.quiet >= PAUSE || self.blocks >= LONGEST {
+        self.loud = if loud { self.loud + 1 } else { 0 };
+        self.quiet = if self.loud >= RESUME {
+            0
+        } else {
+            self.quiet + 1
+        };
+        // Someone may be starting again just now.
+        if (self.quiet >= PAUSE && !loud) || self.blocks >= LONGEST {
             // Noise can start a request before the room's own level is known.
             let spoken = self.levels.iter().filter(|l| **l > threshold).count();
             self.reset();
@@ -218,6 +228,60 @@ impl Detector {
             };
         }
         Event::Speech
+    }
+}
+
+/// The words of one request. After a pause Apple's recognition sometimes
+/// starts again with only the newest words, so what came before is kept here.
+#[derive(Default)]
+pub struct Transcript {
+    kept: String,
+    current: String,
+    paused: bool,
+}
+
+impl Transcript {
+    /// The recognizer's text so far. Returns everything said.
+    pub fn hear(&mut self, text: &str) -> String {
+        let text = text.trim();
+        if !text.is_empty() {
+            if self.starts_again(text) {
+                self.kept = self.all();
+            }
+            self.current = text.to_string();
+            self.paused = false;
+        }
+        self.all()
+    }
+
+    /// The recognizer closed this part. What follows may start again.
+    pub fn pause(&mut self) {
+        self.paused = true;
+    }
+
+    pub fn all(&self) -> String {
+        format!("{} {}", self.kept, self.current).trim().to_string()
+    }
+
+    fn starts_again(&self, text: &str) -> bool {
+        let words = |t: &str| -> Vec<String> {
+            t.split_whitespace()
+                .map(|w| {
+                    w.trim_matches(|c: char| !c.is_alphanumeric())
+                        .to_lowercase()
+                })
+                .collect()
+        };
+        let (old, new) = (words(&self.current), words(text));
+        if old.is_empty() {
+            return false;
+        }
+        // Recognizers revise words. The same beginning is the same text.
+        let same = old.iter().zip(&new).take_while(|(a, b)| a == b).count();
+        if same * 2 >= old.len().min(new.len()) {
+            return false;
+        }
+        self.paused || new.len() * 2 < old.len()
     }
 }
 
@@ -361,7 +425,9 @@ mod tests {
         for _ in 0..PAUSE - 1 {
             assert_eq!(d.push(&block(0)), Event::Speech);
         }
-        assert_eq!(d.push(&block(3000)), Event::Speech);
+        for _ in 0..RESUME {
+            assert_eq!(d.push(&block(3000)), Event::Speech);
+        }
         for _ in 0..PAUSE - 1 {
             assert_eq!(d.push(&block(0)), Event::Speech);
         }
@@ -407,10 +473,21 @@ mod tests {
     }
 
     #[test]
-    fn long_speech_is_cut_at_thirty_seconds() {
+    fn a_pause_to_think_is_part_of_the_request() {
+        let mut d = Detector::new();
+        hear(&mut d, &[(0, 50)]);
+        // 1.6 seconds of thinking, twice.
+        let parts = [(3000, 40), (0, 80), (3000, 40), (0, 80), (3000, 40)];
+        assert_eq!(hear(&mut d, &parts), []);
+        // Done. A click in the silence doesn't make it wait longer.
+        assert_eq!(hear(&mut d, &[(0, 60), (3000, 1), (0, 39)]), [Event::End]);
+    }
+
+    #[test]
+    fn long_speech_is_cut_in_time() {
         let mut d = Detector::new();
         let mut ended = None;
-        for i in 0..2000 {
+        for i in 0..3000 {
             if d.push(&block(3000)) == Event::End {
                 ended = Some(i);
                 break;
@@ -428,6 +505,41 @@ mod tests {
         }
         d.reset();
         assert_eq!(d.push(&block(0)), Event::Waiting);
+    }
+
+    #[test]
+    fn words_before_a_pause_are_kept() {
+        let mut t = Transcript::default();
+        t.hear("open");
+        assert_eq!(t.hear("Open YouTube and"), "Open YouTube and");
+        // It starts again without saying so.
+        assert_eq!(t.hear("play"), "Open YouTube and play");
+        assert_eq!(
+            t.hear("play some music"),
+            "Open YouTube and play some music"
+        );
+        // It says that a part is closed, then starts again.
+        t.pause();
+        assert_eq!(
+            t.hear("that I like very much"),
+            "Open YouTube and play some music that I like very much"
+        );
+        // Nothing new at the end takes nothing away.
+        assert_eq!(
+            t.hear(""),
+            "Open YouTube and play some music that I like very much"
+        );
+    }
+
+    #[test]
+    fn revised_words_are_not_repeated() {
+        let mut t = Transcript::default();
+        t.hear("or");
+        assert_eq!(t.hear("open"), "open");
+        assert_eq!(t.hear("open the new tube"), "open the new tube");
+        t.pause();
+        // The whole text again, only tidied.
+        assert_eq!(t.hear("Open the YouTube."), "Open the YouTube.");
     }
 
     #[test]

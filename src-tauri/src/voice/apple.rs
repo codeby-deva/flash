@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use block2::RcBlock;
-use flash_core::speech::{level, samples, Detector, Event, Resampler, RATE};
+use flash_core::speech::{level, samples, Detector, Event, Resampler, Transcript, RATE};
 use objc2::rc::Retained;
 use objc2::runtime::Bool;
 use objc2::AllocAnyThread;
@@ -103,6 +103,17 @@ struct Utterance {
     task: Retained<SFSpeechRecognitionTask>,
     /// Set once it has reported, or when it is no longer wanted.
     done: Arc<AtomicBool>,
+    said: Arc<Mutex<Said>>,
+}
+
+/// What was said so far, shared with the recognizer's own thread.
+#[derive(Default)]
+struct Said {
+    words: Transcript,
+    /// The person finished, so the next final text is the request.
+    ended: bool,
+    /// The recognizer finished before the person did.
+    early: bool,
 }
 
 impl Utterance {
@@ -316,19 +327,42 @@ fn work(
                     if let Some(u) = current.take() {
                         u.cancel();
                     }
-                    let u = begin(&recognizer, on_device, &hints, heard.clone());
+                    let u = begin(
+                        &recognizer,
+                        on_device,
+                        &hints,
+                        heard.clone(),
+                        Arc::default(),
+                    );
                     for b in &blocks {
                         append(&u, &format, b);
                     }
                     current = Some(u);
                 }
                 Event::Speech => {
+                    // It stopped during a pause. Listen on, and keep the words.
+                    let early = current
+                        .as_ref()
+                        .filter(|u| std::mem::take(&mut u.said.lock().unwrap().early))
+                        .map(|u| u.said.clone());
+                    if let Some(said) = early {
+                        current = Some(begin(&recognizer, on_device, &hints, heard.clone(), said));
+                    }
                     if let Some(u) = &current {
                         append(u, &format, &block);
                     }
                 }
                 Event::End => {
                     if let Some(u) = current.take() {
+                        let finished = {
+                            let mut said = u.said.lock().unwrap();
+                            said.ended = true;
+                            said.early.then(|| said.words.all())
+                        };
+                        if let Some(words) = finished {
+                            heard(Heard::Final(words));
+                            continue;
+                        }
                         append(&u, &format, &block);
                         unsafe { u.request.endAudio() };
                         finishing.push(u);
@@ -359,6 +393,7 @@ fn begin(
     on_device: bool,
     hints: &NSArray<NSString>,
     heard: Arc<dyn Fn(Heard) + Send + Sync>,
+    said: Arc<Mutex<Said>>,
 ) -> Utterance {
     let request = unsafe { SFSpeechAudioBufferRecognitionRequest::new() };
     unsafe {
@@ -369,6 +404,21 @@ fn begin(
     }
     let done = Arc::new(AtomicBool::new(false));
     let finished = done.clone();
+    let shared = said.clone();
+    // The recognizer has no more to say. That's the request, unless the
+    // person is still in the middle of it.
+    let close = move |heard: &dyn Fn(Heard)| {
+        let words = {
+            let mut said = shared.lock().unwrap();
+            said.words.pause();
+            said.early = !said.ended;
+            said.ended.then(|| said.words.all())
+        };
+        if let Some(words) = words {
+            heard(Heard::Final(words));
+        }
+    };
+    let spoken = said.clone();
     let handler = RcBlock::new(
         move |result: *mut SFSpeechRecognitionResult, error: *mut NSError| {
             if finished.load(Ordering::SeqCst) {
@@ -376,16 +426,21 @@ fn begin(
             }
             if let Some(result) = unsafe { result.as_ref() } {
                 let text = unsafe { result.bestTranscription().formattedString() }.to_string();
+                let all = spoken.lock().unwrap().words.hear(&text);
                 if unsafe { result.isFinal() } {
                     finished.store(true, Ordering::SeqCst);
-                    heard(Heard::Final(text));
+                    close(&*heard);
                 } else {
-                    heard(Heard::Partial(text));
+                    // This marks the end of a part, usually a pause.
+                    if unsafe { result.speechRecognitionMetadata() }.is_some() {
+                        spoken.lock().unwrap().words.pause();
+                    }
+                    heard(Heard::Partial(all));
                 }
             } else if let Some(error) = unsafe { error.as_ref() } {
                 finished.store(true, Ordering::SeqCst);
                 if error.code() == NO_SPEECH {
-                    heard(Heard::Final(String::new()));
+                    close(&*heard);
                 } else {
                     heard(Heard::Failed(error.localizedDescription().to_string()));
                 }
@@ -397,6 +452,7 @@ fn begin(
         request,
         task,
         done,
+        said,
     }
 }
 

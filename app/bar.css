@@ -20,6 +20,13 @@
   height: 28px;
   width: 28px;
 }
+/* While someone talks there's only their voice, their words and Stop. */
+.listening #command {
+  padding-left: 16px;
+}
+.listening #command img {
+  display: none;
+}
 #prompt {
   background: none;
   border: 0;
