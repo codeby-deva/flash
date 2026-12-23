@@ -71,7 +71,7 @@ Flash can read names, roles, locations and local identifiers for supported contr
 
 For [numbered navigation](docs/commands.md#choose-a-control-by-number), Flash holds the selected window's control references locally between commands for up to 20 seconds. The overlay receives only badge positions. A numbered click requires local review, including a screen preview, and consumes the list. Stop clears the list. Number commands recognized from typed input or local Whisper do not send the selection or preview to a model.
 
-**Settings → More → Share button names** is off by default. Turning it on adds up to 48 control names, roles and center points to supported model requests. Screen readers may see labels you can’t see in the app, including private text. Filtering can miss sensitive names. Treat the active connection and any upstream model provider as recipients. Changing the connection resets this option. The switch does not control text already visible in screenshots, audio, or previous requests.
+**Settings → More → Share button names** is off by default, except [in the Rust build](#in-the-rust-build). Turning it on adds up to 48 control names, roles and center points to supported model requests. Screen readers may see labels you can’t see in the app, including private text. Filtering can miss sensitive names. Treat the active connection and any upstream model provider as recipients. Changing the connection resets this option. The switch does not control text already visible in screenshots, audio, or previous requests.
 
 ### In the Rust build
 
@@ -81,7 +81,7 @@ For [numbered navigation](docs/commands.md#choose-a-control-by-number), Flash ho
 
 **Working in the background.** Clicks and keys can go to the app the request is about while you use another one. They never go to the app you’re using. **Stop**, <kbd>Esc</kbd> and typing in that app end it. You may not see each step, so turn off **Settings → More → Work in the background** if you want to watch.
 
-**Names.** Flash reads the names of buttons in one app to press the right one. They stay on your Mac unless **Share button names** is on. Notes for an app go to your AI only with a request in that app.
+**Names.** Flash reads the names of buttons in one app to press the right one. With each picture, it also sends your AI what the front window of that app says is in it: up to 160 names of buttons, links, list items and fields, their places, and up to 6,000 characters of visible text. This is on by default, because a picture can’t name an icon. Names can include labels you can’t see and items outside the visible part. Flash leaves out password fields, what’s written in any field, apps you keep private, and names and text that look like card numbers, codes or keys. Filtering can miss something. Treat your AI service as the recipient. Turn off **Settings → More → Share button names** and only pictures are sent. Changing the AI keeps your choice. An “off” saved by an earlier version doesn’t count, because that version also saved it by itself whenever the AI changed. Notes for an app go to your AI only with a request in that app.
 
 **“Tell me when…”** reads one app’s text on your Mac about once a second, for 2 hours at most. Nothing is sent, and nothing is clicked.
 

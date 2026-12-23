@@ -82,13 +82,13 @@ impl Engine {
             let frame = self.compare().await?;
             self.observe(&frame);
             match self.step(step.clone(), false, more, None).await {
-                Err(m) if m == agent::NO_NAME && left > 0 => {
+                Err(m) if (m == agent::NO_NAME || m == agent::SCROLLED) && left > 0 => {
                     sleep(Duration::from_millis(250)).await;
                     if token != self.current() {
                         return Err("Cancelled".into());
                     }
                 }
-                Err(m) if m == agent::NO_NAME => {
+                Err(m) if m == agent::NO_NAME || m == agent::SCROLLED => {
                     return Err(format!(
                         "Paused · Flash can’t find “{}”. The app may look different now.",
                         step.name.as_deref().unwrap_or("")

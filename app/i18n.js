@@ -432,6 +432,8 @@ const korean = {
   "Slower mouse": "느린 마우스",
   "So you can follow along": "움직임을 따라 볼 수 있게",
   "Share button names": "버튼 이름 공유",
+  "Your AI also gets the window’s text. Both can include private text.":
+    "AI가 창의 텍스트도 받습니다. 둘 다 개인 정보가 포함될 수 있습니다.",
   "Helps your AI find things. Names can include private text.":
     "AI가 항목을 찾는 데 도움이 됩니다. 이름에 개인 정보가 포함될 수 있습니다.",
   Updates: "업데이트",
@@ -1286,6 +1288,8 @@ const simplifiedChinese = {
   "Slower mouse": "放慢鼠标",
   "So you can follow along": "方便你看清操作",
   "Share button names": "共享按钮名称",
+  "Your AI also gets the window’s text. Both can include private text.":
+    "AI 还会收到窗口中的文字。两者都可能包含私人文字。",
   "Helps your AI find things. Names can include private text.":
     "帮助 AI 找到内容。名称可能包含私人文字。",
   Updates: "更新",
@@ -2181,6 +2185,8 @@ const traditionalChinese = {
   "Slower mouse": "放慢滑鼠",
   "So you can follow along": "方便你看清操作",
   "Share button names": "分享按鈕名稱",
+  "Your AI also gets the window’s text. Both can include private text.":
+    "AI 也會收到視窗中的文字。兩者都可能包含私人文字。",
   "Helps your AI find things. Names can include private text.":
     "協助 AI 找到內容。名稱可能包含私人文字。",
   Updates: "更新",
@@ -3116,6 +3122,8 @@ const spanish = {
   "Slower mouse": "Ratón más lento",
   "So you can follow along": "Para que puedas seguirlo",
   "Share button names": "Compartir nombres de botones",
+  "Your AI also gets the window’s text. Both can include private text.":
+    "Tu IA también recibe el texto de la ventana. Ambos pueden incluir texto privado.",
   "Helps your AI find things. Names can include private text.":
     "Ayuda a tu IA a encontrar cosas. Los nombres pueden incluir texto privado.",
   Updates: "Actualizaciones",

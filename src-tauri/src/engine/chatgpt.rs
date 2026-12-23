@@ -153,6 +153,7 @@ impl Engine {
         let server = &session.server;
         self.arm();
         self.status("Looking at your screen");
+        self.settle(None, token).await?;
         let frame = self.look_for("ChatGPT").await?.url;
         if token != self.current() {
             return Ok(());
@@ -284,13 +285,20 @@ impl Engine {
                         return Ok(());
                     }
                     self.arm();
+                    self.settle(None, token).await?;
                     let frame = self.look_for("ChatGPT").await?.url;
                     self.observe(&frame);
+                    let mut told = vec![if result.is_empty() {
+                        "Executed".to_string()
+                    } else {
+                        result
+                    }];
+                    told.extend(self.context(super::Scale::Thousand).await);
                     server
                         .send(json!({ "id": id, "result": {
                             "success": true,
                             "contentItems": [
-                                { "type": "inputText", "text": if result.is_empty() { "Executed".to_string() } else { result } },
+                                { "type": "inputText", "text": told.join("\n\n") },
                                 { "type": "inputImage", "imageUrl": frame },
                             ],
                         } }))

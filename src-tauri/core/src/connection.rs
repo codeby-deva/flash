@@ -75,9 +75,6 @@ pub fn save(
     if changed && next.get("reviewMode").and_then(Value::as_str) == Some("never") {
         next.insert("reviewMode".into(), "matters".into());
     }
-    if changed {
-        next.insert("shareControls".into(), false.into());
-    }
     let Some(provider) = provider else {
         return Ok((next, KeyChange::Keep));
     };

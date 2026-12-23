@@ -116,6 +116,7 @@ mod tests {
         "Updated screen",
         "Nothing was done",
         "Nothing on the screen",
+        "That control was outside",
         "Several things on",
         "That place is covered",
         "The screen changed",

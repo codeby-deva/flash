@@ -140,6 +140,7 @@ impl Engine {
             self.arm();
             if !talking {
                 self.status("Looking at your screen");
+                self.settle(None, token).await?;
                 let looking = Instant::now();
                 let shot = self.look_for(&service).await?;
                 eprintln!("flash: screen in {} ms", looking.elapsed().as_millis());
@@ -304,7 +305,7 @@ impl Engine {
             }
             let call = agent::accept_call(&reply, talking, &mut seen, label, scale)?;
             let acting = Instant::now();
-            let (call_id, done) = (call.id.clone(), call.done);
+            let (call_id, done) = (call.id.clone(), agent::ends(&call, text));
             let (result, again) = self.rest(call, early, &mut replans, pixels).await?;
             eprintln!("flash: acted in {} ms", acting.elapsed().as_millis());
             if token != self.current() {
@@ -420,14 +421,20 @@ impl Engine {
     }
 
     /// What else the AI should know with a picture: the person's notes for this
-    /// app and, if they share them, the names of its buttons.
+    /// app and, unless they turned it off, what the app says is in its window.
     pub(super) async fn context(&self, scale: Scale) -> Vec<String> {
-        let target = self.away().or_else(platform::front_app);
+        let look = self.look();
+        // The same app as in the picture. One that's covered there stays out.
+        let target = look
+            .only
+            .and_then(platform::app)
+            .or_else(platform::front_app)
+            .filter(|app| !look.private.contains(&app.id));
         let mut parts = Vec::new();
         let (note, share) = crate::with_store(&self.app, |s| {
             (
                 target.as_ref().and_then(|t| crate::app_note(s, &t.id)),
-                s.flag("shareControls").unwrap_or(false),
+                flash_core::options::shares(&s.config),
             )
         });
         if let (Some(target), Some(note)) = (&target, note) {
@@ -435,27 +442,27 @@ impl Engine {
         }
         if let (true, Some(target), Ok(bounds)) = (share, target, capture::bounds()) {
             let pid = target.pid;
-            let scan = super::act::blocking(move || {
-                use platform::ax;
-                ax::scan(
-                    pid,
-                    bounds.rect(),
-                    ax::Want::Controls,
-                    Duration::from_millis(250),
-                )
+            let reading = Instant::now();
+            let page = super::act::blocking(move || {
+                platform::ax::page(pid, bounds.rect(), Duration::from_millis(700))
             })
             .await
             .unwrap_or_default();
-            let list: Vec<_> = scan.items.into_iter().map(|i| i.control).collect();
-            let hints = flash_core::controls::hints(&list, |x, y| {
+            eprintln!(
+                "flash: read {} controls and {} texts in {} ms",
+                page.found.len(),
+                page.texts.len(),
+                reading.elapsed().as_millis()
+            );
+            let told = flash_core::page::describe(&page, |x, y| {
                 let (x, y) = (
                     (x - bounds.x) * 1000.0 / bounds.width,
                     (y - bounds.y) * 1000.0 / bounds.height,
                 );
                 scale.from_thousandths(x, y)
             });
-            if !hints.is_empty() {
-                parts.push(hints);
+            if !told.is_empty() {
+                parts.push(told);
             }
         }
         parts

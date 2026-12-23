@@ -988,7 +988,7 @@ fn copy_report(app: &AppHandle) -> Result<(), String> {
                 on("background", true),
                 on("onlyApp", false),
                 on("practice", false),
-                on("shareControls", false)
+                options::shares(&s.config)
             ),
         )
     });
@@ -1115,7 +1115,7 @@ fn settings(app: &AppHandle) -> Value {
             "callName": s.str("callName").unwrap_or(""),
             "slow": s.flag("slow").unwrap_or(false),
             "reviewMode": flash_core::review::review_level(s.str("reviewMode")),
-            "shareControls": s.flag("shareControls").unwrap_or(false),
+            "shareControls": options::shares(&s.config),
             "controlNames": true,
             // Pages that only this build has.
             "own": true,

@@ -149,11 +149,12 @@ With every step, the AI must also say what the step causes: pay, delete, send, m
 | **RUN-5** | With an API key or your own server, Flash pauses after 20 rounds with the AI, so it can’t go on forever.                        |
 | **RUN-6** | When it isn’t listening, Flash closes the connection to the AI 90 seconds after your last request.                              |
 
-**In the Rust build** there are three differences.
+**In the Rust build** there are four differences.
 
 - **It starts before the AI finishes.** With an API key or your own server, each step is checked and done as soon as the AI has written it. ChatGPT sends its steps in one piece, so there it can’t.
 - **It works in the background.** If you go to another app, Flash carries on in the first one, and only there. You can turn this off under **Settings → More**.
 - **“Tell me when…”** and **“Undo this task”** are built in. Neither needs an AI.
+- **Opening something isn’t the end.** If you asked for more, such as “open Discord and press Open Discord”, Flash looks again after opening it, even if the AI said it was done.
 
 | Rule      | What must stay true                                                                                                                                                   |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -265,7 +266,7 @@ Flash doesn’t have an AI of its own. You choose one, and you can change it whe
 | **AI-3**  | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another.                                                 |
 | **AI-4**  | Keys are encrypted by your system. If it can’t do that, Flash doesn’t save the key.                                                                                    |
 | **AI-5**  | Flash never switches to another AI by itself, and a failed ChatGPT request never turns into API charges.                                                               |
-| **AI-6**  | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. |
+| **AI-6**  | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. In the Rust build, **Share button names** stays as you set it. |
 | **AI-7**  | Only models that can see pictures are offered. Your own server’s models are tried with a tiny test picture, never with your screen.                                    |
 | **AI-8**  | Servers on the internet need encryption (`https`). Servers on this computer and your home network don’t, but Flash warns you about the home network.                   |
 | **AI-9**  | Downloads are checked against a fingerprint built into the app. They continue where they stopped, and a file that doesn’t match is deleted.                            |
@@ -500,7 +501,7 @@ Your AI needs to see the screen to help with it. Flash takes a picture of your m
 | **SEE-4** | Pictures for the AI are never saved to disk by Flash.                                                                                                                                                       |
 | **SEE-5** | While a question is open, no new picture goes to the AI.                                                                                                                                                    |
 | **SEE-6** | Flash’s own pointer isn’t in the pictures.                                                                                                                                                                  |
-| **SEE-7** | Flash can read the names of buttons in the window in front, to aim better. The names stay on your computer unless you turn on **Share button names**. It never reads what’s inside text or password fields. |
+| **SEE-7** | Flash can read the names of buttons in the window in front, to aim better. The names stay on your computer unless you turn on **Share button names**. It never reads what’s inside text or password fields. The Rust build shares them unless you turn it off: see SEE-11. |
 
 **In the Rust build**, private parts of a picture are painted black before it’s sent: password fields, card numbers, codes and keys, and every app you chose under **Settings → Privacy**. **Show only one app** covers everything except the app your request is about. **Settings → History → What your AI saw** shows the last picture exactly as it was sent.
 
@@ -509,6 +510,9 @@ Your AI needs to see the screen to help with it. Flash takes a picture of your m
 | **SEE-8**  | If Flash can’t check the screen for passwords, it sends no picture.                  |
 | **SEE-9**  | Flash never clicks in a part it covered, and never types in an app you keep private. |
 | **SEE-10** | The last picture is only in memory. It’s gone when Flash closes.                     |
+| **SEE-11** | With each picture, your AI also gets the names of buttons, links and list items in that app’s front window and its visible text, unless you turn off **Share button names**. Names can come from parts you’d have to scroll to. What’s inside fields, card numbers, codes, keys and private apps stay out. |
+
+A picture alone can’t say which Discord server an icon stands for. The app itself can. That’s why the Rust build sends both. It also waits for a web page to load before it looks, for 8 seconds at most after opening one and 3 seconds otherwise.
 
 Covering can miss something. A page can draw a number as a picture, or an app can hide its fields from the system. So close what must stay private.
 
@@ -528,7 +532,7 @@ On a Mac and on Windows, Flash has its own blue pointer, so you can see where it
 
 On Linux there’s only one pointer, so Flash moves yours.
 
-**In the Rust build**, a click has a name. The AI says which button it means, and Flash finds the button with that name and presses it, even if the AI’s position was a little off. Its pointer glides there, outlines the button and dips when it presses.
+**In the Rust build**, a click has a name. The AI says which button it means, and Flash finds the button with that name and presses it, even if the AI’s position was a little off. Its pointer glides there, outlines the button and dips when it presses. If the name is only in a part you’d have to scroll to, Flash scrolls there and lets the AI look again before anything is clicked.
 
 **Before every click**, Flash checks that you haven’t taken over, that the window is still the same and that the spot still looks the way it did. **After every click**, it looks again. If nothing changed near the click, it skips the remaining steps that depended on it.
 
@@ -834,6 +838,7 @@ These are only in the Rust build:
 | **More → Notes for apps**         | What your AI should know in one app. Sent only when you ask for something there    | Empty         |
 | **More → App language**           | Automatic, English or Spanish                                                      | Automatic     |
 | **More → Work in the background** | Whether Flash carries on when you use another app                                  | On            |
+| **More → Share button names**     | Whether your AI also gets the names and the text in the window                     | On            |
 | **More → Practice mode**          | Shows each step and does nothing                                                   | Off           |
 | **More → Copy a report**          | Copies facts for help with a problem. Never your requests, names or keys           |               |
 

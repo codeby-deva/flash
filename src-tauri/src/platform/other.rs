@@ -79,6 +79,9 @@ pub mod ax {
         pub fn state(&self) -> Option<i64> {
             None
         }
+        pub fn scroll_to(&self) -> bool {
+            false
+        }
         pub fn pid(&self) -> i32 {
             0
         }
@@ -118,6 +121,16 @@ pub mod ax {
     pub fn scan(_: i32, _: Rect, _: Want, _: Duration) -> Scan {
         Scan::default()
     }
+    pub fn page(_: i32, _: Rect, _: Duration) -> flash_core::page::Page {
+        Default::default()
+    }
+    pub fn beyond(_: i32, _: Rect, _: Duration) -> Vec<Item> {
+        Vec::new()
+    }
+    pub fn web(_: i32, _: Duration) -> flash_core::page::Web {
+        Default::default()
+    }
+    pub fn wake(_: i32) {}
     pub fn at(_: Option<i32>, _: Point) -> Option<Item> {
         None
     }

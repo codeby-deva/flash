@@ -158,6 +158,7 @@ impl Engine {
             self.note(&s, None, Proof::Shown);
             return Ok(Done::default());
         }
+        let token = self.current();
         let away = self.away().is_some();
         let opened = crate::open_program(s.text(), away)?;
         self.sent();
@@ -178,6 +179,11 @@ impl Engine {
                 }
             }
             sleep(Duration::from_millis(120)).await;
+            // The next look should show the new page, not the old or half of it.
+            if opened.is_none() {
+                let site = (s.text().starts_with("https://")).then(|| s.text().to_string());
+                self.settle(site.as_deref(), token).await?;
+            }
         }
         let done = self.after(&s, more, false, local_only).await?;
         self.note(&s, None, done.proof);
@@ -327,7 +333,7 @@ impl Engine {
             s.y = Some(y);
         }
         let aim = if s.is_click() && !local_only {
-            self.aim(s, &bounds).await?
+            self.aim(s, &bounds, token).await?
         } else {
             Aim::default()
         };
@@ -505,7 +511,7 @@ impl Engine {
 
     /// Find what a click means. A name counts more than a place: the place of a
     /// button is a guess from a picture, its name isn't.
-    async fn aim(&self, s: &mut Step, bounds: &capture::Bounds) -> Result<Aim, String> {
+    async fn aim(&self, s: &mut Step, bounds: &capture::Bounds, token: u64) -> Result<Aim, String> {
         let pid = self.pid();
         let screen = bounds.rect();
         let at = |s: &Step| {
@@ -520,7 +526,15 @@ impl Engine {
             None => None,
         };
         let mut item = here;
-        if let Some(name) = s.name.clone() {
+        // A field is found by its place. A button elsewhere can have the same
+        // name, such as “Search”.
+        let field = match (&item, place, s.name.clone()) {
+            (None, Some(p), Some(name)) => blocking(move || ax::field_at(pid, p))
+                .await?
+                .filter(|f| controls::same(&name, &f.name)),
+            _ => None,
+        };
+        if let (Some(name), None) = (s.name.clone(), &field) {
             let fits = item.as_ref().is_some_and(|i| {
                 controls::find(&name, None, std::slice::from_ref(&i.control)).is_ok()
             });
@@ -541,7 +555,9 @@ impl Engine {
                     // there still decides whether to ask.
                     Err(_) if place.is_some() => {}
                     Err(Missing::Many) => return Err(agent::MANY_NAMES.into()),
-                    Err(Missing::None) => return Err(agent::NO_NAME.into()),
+                    Err(Missing::None) => {
+                        return Err(self.reveal(&name, screen, token).await?.into())
+                    }
                 }
             }
         } else if let (None, Some(p), Some(pid)) = (&item, place, pid) {
@@ -584,6 +600,36 @@ impl Engine {
             None
         };
         Ok(Aim { item, field })
+    }
+
+    /// Nothing visible has this name. If one control further down or up does,
+    /// scroll there. The AI looks again before anything is clicked.
+    async fn reveal(
+        &self,
+        name: &str,
+        screen: controls::Rect,
+        token: u64,
+    ) -> Result<&'static str, String> {
+        let app = self.pid().and_then(platform::app);
+        let Some(app) = app.filter(|a| !self.practice() && !self.look().private.contains(&a.id))
+        else {
+            return Ok(agent::NO_NAME);
+        };
+        let items =
+            blocking(move || ax::beyond(app.pid, screen, Duration::from_millis(900))).await?;
+        let list: Vec<_> = items.iter().map(|i| i.control.clone()).collect();
+        let item = match controls::find(name, None, &list) {
+            Ok(i) => items[i].clone(),
+            Err(Missing::Many) => return Ok(agent::MANY_NAMES),
+            Err(Missing::None) => return Ok(agent::NO_NAME),
+        };
+        self.check(token)?;
+        if !blocking(move || item.element.scroll_to()).await? {
+            return Ok(agent::NO_NAME);
+        }
+        // Pages like to glide there.
+        sleep(Duration::from_millis(400)).await;
+        Ok(agent::SCROLLED)
     }
 
     /// Send Flash's pointer on its way. Says when it gets there.

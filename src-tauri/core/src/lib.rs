@@ -13,6 +13,7 @@ pub mod flows;
 pub mod focus;
 pub mod history;
 pub mod options;
+pub mod page;
 pub mod picture;
 pub mod pointer;
 pub mod presets;

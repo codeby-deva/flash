@@ -49,6 +49,12 @@ The AI says which button it means and where it is. Flash asks macOS (Accessibili
 
 Flash's pointer glides to the button on a curve, outlines it and dips as it presses. With "Reduce motion" on it goes straight there. After typing or switching something, Flash reads it back. History shows "Checked" for that, "Changed" when only the screen changed, and "Not sure" otherwise.
 
+### Reading the page
+
+With each picture the AI gets what the app says is in its front window (`core/src/page.rs`): up to 160 controls with their names and places, and up to 6,000 characters of visible text. That's how it knows which Discord server an icon stands for. Entries in sidebars and trees count as controls. Controls outside the visible part are listed without a place; a click on one scrolls there and the AI looks again before anything is clicked. Settings → More → Share button names turns all of it off.
+
+Chrome and Electron apps describe their pages only after someone asks. Flash asks when a request starts, and not again within ten seconds, because Electron starts two seconds after the last time it was asked. Before each look Flash waits for a page that's still loading: 8 seconds at most after opening a website, 3 otherwise. `cargo tauri dev` prints `flash: read … controls and … texts in … ms`.
+
 ### Working in the background
 
 Go to another app and Flash carries on in the first one. It presses buttons through Accessibility and sends keys, clicks and scrolling to that app's window only. Some apps ignore input while they're behind. Flash then says it isn't sure, and never clicks twice. Typing in the app Flash works in still stops it; typing elsewhere doesn't. Settings → More → Work in the background turns this off.
@@ -81,7 +87,7 @@ Settings → More → App language: Automatic, English or Español. The pages us
 - If a service refuses a request, the message in the bar includes the reason the service gave, without your key.
 - Typing while Flash works stops it, quietly. Keys that Flash sends itself don't count.
 - Every request to an OpenAI-compatible service asks for `reasoning_effort: "low"`, so models that think before answering (such as Claude Haiku 5.5) answer sooner. A service that refuses a request (400 or 422) did nothing with it, so Flash asks again without that field, and then once more with only the most common fields. If leaving out the field helped, Flash leaves it out for that address until it quits. The reason the service gave is printed by `cargo tauri dev`, without your key.
-- When a batch of steps surely finishes the request (opening an app, a shortcut, typing, scrolling), the model can mark it `done` and Flash ends without another screenshot and another answer. Clicks, and anything that sends, pays, deletes, moves, runs or agrees, are always checked on a new screenshot.
+- When a batch of steps surely finishes the request (opening an app, a shortcut, typing, scrolling), the model can mark it `done` and Flash ends without another screenshot and another answer. Clicks, and anything that sends, pays, deletes, moves, runs or agrees, are always checked on a new screenshot. Opening something never ends a request with more than one part.
 - Flash compares several pictures of the screen around each click. Development builds are optimized too (`profile.dev` in `Cargo.toml`), because without that one picture took almost three seconds to prepare in a test. The first `cargo tauri dev` after this change takes a few minutes to compile.
 - `cargo tauri dev` prints how long each part took: `flash: screen in … ms`, `flash: <service> answered in … ms` and `flash: acted in … ms`.
 
@@ -197,7 +203,7 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 119 passed. `cargo test -p flash`: 3 passed, with a slow stand-in server that shows the first step running before the answer ends.
+- `cargo test` in `core`: 130 passed. `cargo test -p flash`: 3 passed, with a slow stand-in server that shows the first step running before the answer ends.
 - `npm run check`: formatting and all tests of the shared pages.
 - Every new page in English and Spanish in Chromium, with made-up data.
 - The Linux build in a virtual display with real key presses and clicks: opening the bar, a Spanish command, History, one task, Delete all with its second press, switching the app language and copying a report.
@@ -205,7 +211,7 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 - Prettier on the changed pages and bridges: clean.
 - The Linux build, run in a virtual display: the setup screen, the bar and its icon, typing in the bar, dragging the bar by its text field (the text is kept and the bar stays put while typing, hiding and opening again), and the voice check screen with a simulated missing speech model. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
 
-Not run yet: real input, background work, clicking by name, covering passwords, undo, "Tell me when…", Show it once, reading aloud, screen capture, the Keychain, ChatGPT sign-in, voice and a live AI request. These need a Mac.
+Not run yet: reading pages in real apps, real input, background work, clicking by name, covering passwords, undo, "Tell me when…", Show it once, reading aloud, screen capture, the Keychain, ChatGPT sign-in, voice and a live AI request. These need a Mac.
 
 New dependencies since phase 1: `sha2`, `flate2` and `tar` (checking and unpacking Codex), and `objc2-speech`, `objc2-avf-audio`, `objc2-av-foundation` and `block2` (Apple's speech recognition and microphone permission).
 
