@@ -116,7 +116,8 @@ fn lead() -> &'static Regex {
 /// The English command for a Spanish one. `None` leaves it to the AI, also for
 /// “escribe un correo a Ana”: only quoted text is typed as it is.
 pub fn english(input: &str) -> Option<String> {
-    static R: OnceLock<(Vec<(Regex, &str)>, [Regex; 3])> = OnceLock::new();
+    type Rules = (Vec<(Regex, &'static str)>, [Regex; 3]);
+    static R: OnceLock<Rules> = OnceLock::new();
     let (phrases, [write, open, press]) = R.get_or_init(|| {
         (
             PHRASES

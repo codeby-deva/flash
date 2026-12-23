@@ -200,6 +200,8 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 - `cargo test` in `core`: 119 passed. `cargo test -p flash`: 3 passed, with a slow stand-in server that shows the first step running before the answer ends.
 - `npm run check`: formatting and all tests of the shared pages.
 - Every new page in English and Spanish in Chromium, with made-up data.
+- The Linux build in a virtual display with real key presses and clicks: opening the bar, a Spanish command, History, one task, Delete all with its second press, switching the app language and copying a report.
+- `npm run smoke` stops in the setup part, because `scripts/smoke-setup.js` still opens the old "key" page. It did so before these changes too.
 - Prettier on the changed pages and bridges: clean.
 - The Linux build, run in a virtual display: the setup screen, the bar and its icon, typing in the bar, dragging the bar by its text field (the text is kept and the bar stays put while typing, hiding and opening again), and the voice check screen with a simulated missing speech model. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
 

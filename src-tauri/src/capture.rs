@@ -179,7 +179,7 @@ fn without_flash(
     // themselves where pointers would be.
     let ids: Vec<usize> = windows
         .iter()
-        .filter(|w| look.only.map_or(true, |pid| pid == w.pid))
+        .filter(|w| look.only.is_none_or(|pid| pid == w.pid))
         .map(|w| w.number as usize)
         .collect();
     if ids.is_empty() {

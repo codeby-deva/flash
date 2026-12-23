@@ -15,6 +15,13 @@ const when = (seconds) =>
     timeStyle: "short",
   });
 const number = (value, options) => value.toLocaleString(uiLanguage, options);
+// What's deleted can't come back, so one press isn't enough.
+const sure = (button) => {
+  if (button.dataset.sure) return true;
+  button.dataset.sure = "yes";
+  button.textContent = tr("Press again to delete");
+  return false;
+};
 const small = (label, act) =>
   h("button.btn.sec.sm", { onclick: quietly(act) }, label);
 const ends = {
@@ -180,7 +187,8 @@ const ownPages = {
           btn(
             "sec",
             tr("Delete all"),
-            quietly(async () => {
+            quietly(async ({ currentTarget: button }) => {
+              if (!sure(button)) return;
               await sky.invoke("clearHistory");
               go("history");
             }),
@@ -425,7 +433,8 @@ const ownPages = {
             row(
               name,
               tr("Steps: {count} · {apps}", { count: steps, apps }),
-              small(tr("Delete"), async () => {
+              small(tr("Delete"), async ({ currentTarget: button }) => {
+                if (!sure(button)) return;
                 await sky.invoke("forgetFlow", name);
                 go("teach");
               }),

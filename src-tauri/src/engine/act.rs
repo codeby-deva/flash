@@ -486,7 +486,7 @@ impl Engine {
         let window = windows
             .iter()
             .filter(|w| w.pid == pid)
-            .find(|w| place.map_or(true, |p| w.rect.contains(p.x, p.y)))
+            .find(|w| place.is_none_or(|p| w.rect.contains(p.x, p.y)))
             .ok_or(capture::GONE)?;
         let to = To::App(pid, Some(window.number));
         let (x, y) = window.rect.center();
@@ -601,7 +601,7 @@ impl Engine {
             platform::windows()
                 .iter()
                 .find(|w| w.layer == 0 && w.rect.contains(place.x, place.y))
-                .map_or(true, |w| w.pid != app.pid)
+                .is_none_or(|w| w.pid != app.pid)
         });
         let from = {
             let mut job = self.job.lock().unwrap();

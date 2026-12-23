@@ -236,6 +236,8 @@ flowchart LR
 
 **Show it once** goes like this. You name the task and press **Start**, and Settings closes. The bar says that it’s watching, and you do the task. **Stop** ends it, and the bar says how to run it later. If Flash saw no steps, or a button without a name, it says so and saves nothing.
 
+**Delete all** in History needs a second press: the button first says “Press again to delete”.
+
 **Undo** puts back what Flash typed or switched and says if anything is left. If nothing can be undone, it says that and names Command + Z.
 
 Settings opens inside the bar, one page at a time. The × on every page closes it, and so does a click anywhere else. Changes apply at once, so there’s no Save, except for instructions.

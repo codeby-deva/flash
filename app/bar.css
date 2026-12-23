@@ -97,6 +97,9 @@
 .head [role="heading"] {
   flex: 1;
 }
+#settings .two {
+  margin-top: 10px;
+}
 .head .rnd {
   background: none;
 }

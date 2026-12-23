@@ -841,6 +841,7 @@ const korean = {
   Tasks: "작업",
   "Nothing yet.": "아직 없습니다.",
   "Delete all": "모두 삭제",
+  "Press again to delete": "삭제하려면 다시 누르세요",
   "Keep a history": "기록 남기기",
   "On {computer} only. Never what you typed.":
     "{computer}에만 남습니다. 입력한 내용은 저장하지 않습니다.",
@@ -1737,6 +1738,7 @@ const simplifiedChinese = {
   Tasks: "任务",
   "Nothing yet.": "还没有。",
   "Delete all": "全部删除",
+  "Press again to delete": "再按一次即可删除",
   "Keep a history": "保留历史记录",
   "On {computer} only. Never what you typed.":
     "只保存在{computer}上，绝不保存输入的内容。",
@@ -2632,6 +2634,7 @@ const traditionalChinese = {
   Tasks: "任務",
   "Nothing yet.": "還沒有。",
   "Delete all": "全部刪除",
+  "Press again to delete": "再按一次即可刪除",
   "Keep a history": "保留歷史記錄",
   "On {computer} only. Never what you typed.":
     "只保存在{computer}上，絕不保存輸入的內容。",
@@ -3495,6 +3498,7 @@ const spanish = {
   Tasks: "Tareas",
   "Nothing yet.": "Nada todavía.",
   "Delete all": "Borrar todo",
+  "Press again to delete": "Pulsa otra vez para borrar",
   "Keep a history": "Guardar un historial",
   "On {computer} only. Never what you typed.":
     "Solo en {computer}. Nunca lo que escribiste.",
