@@ -200,6 +200,7 @@
   },
   "overrides": {
     "@electron/asar": "$@electron/asar",
+    "plist": "5.0.1",
     "tar": "8.1.8",
     "minimatch@>=7": "11.0.13",
     "semver@7": "7.8.6"
