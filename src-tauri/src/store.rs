@@ -47,6 +47,16 @@ impl Store {
     }
 }
 
+/// Replace a file at once, readable by this user only.
+pub fn write_file(path: &std::path::Path, bytes: &[u8]) -> Result<(), String> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|_| "Can't save this.".to_string())?;
+    }
+    let tmp = path.with_extension("json.new");
+    write_private(&tmp, bytes)?;
+    std::fs::rename(&tmp, path).map_err(|_| "Can't save this.".to_string())
+}
+
 #[cfg(unix)]
 fn write_private(path: &std::path::Path, bytes: &[u8]) -> Result<(), String> {
     use std::io::Write;

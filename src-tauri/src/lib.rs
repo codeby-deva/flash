@@ -14,6 +14,7 @@ mod modifiers;
 mod platform;
 mod review_window;
 mod store;
+mod teach;
 mod voice;
 
 use engine::{engine, Engine};
@@ -46,7 +47,20 @@ const SETUP_STEPS: [&str; 10] = [
 const BAR_SEND: [&str; 8] = [
     "resize", "stop", "hide", "result", "command", "next", "warm", "keyboard",
 ];
-const BAR_INVOKE: [&str; 12] = [
+const BAR_INVOKE: [&str; 25] = [
+    "history",
+    "task",
+    "again",
+    "undo",
+    "clearHistory",
+    "seen",
+    "stopWaiting",
+    "apps",
+    "report",
+    "flows",
+    "teach",
+    "forgetFlow",
+    "plan",
     "voice",
     "settings",
     "set",
@@ -219,12 +233,94 @@ pub(crate) fn ai_preferences(store: &Store) -> String {
     }
 }
 
+/// The language of Flash's own words: English or Spanish.
+pub(crate) fn ui_language(store: &Store) -> &'static str {
+    match store.str("uiLanguage") {
+        Some("en") => "en",
+        Some("es") => "es",
+        _ if platform::locale().to_lowercase().starts_with("es") => "es",
+        _ => "en",
+    }
+}
+
 /// The language people speak and type to Flash.
 pub(crate) fn language(store: &Store) -> String {
     store
         .str("language")
         .unwrap_or(options::DEFAULT_LANGUAGE)
         .to_string()
+}
+
+/// Apps whose windows are always covered: their bundle id and name.
+pub(crate) fn private_apps(store: &Store) -> Vec<(String, String)> {
+    options::apps(store.config.get("privateApps"))
+}
+
+/// The person's own note for the AI about one app.
+pub(crate) fn app_note(store: &Store, id: &str) -> Option<String> {
+    store
+        .config
+        .get("appNotes")
+        .and_then(|notes| notes.get(id))
+        .and_then(|note| note["text"].as_str())
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .map(str::to_string)
+}
+
+/// Who gets the pictures, by the name people know.
+pub(crate) fn service_name(app: &AppHandle, id: &str, label: &str) -> String {
+    if id != "custom" {
+        return label.to_string();
+    }
+    let root = with_store(app, |s| s.str("customBaseUrl").unwrap_or("").to_string());
+    presets::for_root(&root).map_or_else(
+        || {
+            root.trim_start_matches("https://")
+                .trim_start_matches("http://")
+                .split('/')
+                .next()
+                .unwrap_or(label)
+                .to_string()
+        },
+        |p| p.name.to_string(),
+    )
+}
+
+/// Tasks already done, the newest last.
+#[derive(Default)]
+pub(crate) struct Tasks(Mutex<Vec<flash_core::history::Task>>);
+
+fn tasks_file(app: &AppHandle) -> Option<std::path::PathBuf> {
+    Some(app.path().app_config_dir().ok()?.join("history.json"))
+}
+
+fn load_tasks(app: &AppHandle) {
+    if let Some(text) = tasks_file(app).and_then(|path| std::fs::read_to_string(path).ok()) {
+        *app.state::<Tasks>().0.lock().unwrap() = flash_core::history::read(&text);
+    }
+}
+
+fn save_tasks(app: &AppHandle) {
+    let Some(path) = tasks_file(app) else { return };
+    let text = {
+        let state = app.state::<Tasks>();
+        let list = state.0.lock().unwrap();
+        serde_json::to_string(&*list).unwrap_or_default()
+    };
+    if store::write_file(&path, text.as_bytes()).is_err() {
+        eprintln!("flash: the history couldn’t be saved");
+    }
+}
+
+/// Add a finished request to the history, if the person keeps one.
+pub(crate) fn keep_task(app: &AppHandle, task: flash_core::history::Task) {
+    let keeps = with_store(app, |s| s.flag("history") != Some(false));
+    if !keeps || !flash_core::history::worth_keeping(&task) {
+        return;
+    }
+    flash_core::history::add(&mut app.state::<Tasks>().0.lock().unwrap(), task);
+    save_tasks(app);
 }
 
 pub(crate) fn slow(app: &AppHandle) -> bool {
@@ -453,6 +549,9 @@ pub(crate) fn mark(app: &AppHandle, mut data: Value) {
     };
     let _ = overlay.show();
     on_overlay(&overlay, &mut data);
+    if data["around"].is_object() {
+        on_overlay(&overlay, &mut data["around"]);
+    }
     let _ = app.emit_to("overlay", "mark", json!([data]));
     let marks = app.state::<Marks>();
     let generation = marks.generation.fetch_add(1, Ordering::SeqCst) + 1;
@@ -578,6 +677,7 @@ fn refuse_keyboard(app: &AppHandle) {
 /// someone is typing in Flash, the app they were using gets the keyboard back.
 fn front_changed(app: &AppHandle) {
     remember_front(app);
+    engine(app).front_changed();
     if !in_front() {
         return;
     }
@@ -730,8 +830,9 @@ pub(crate) fn copy_image(app: &AppHandle, image: image::RgbaImage) -> Result<(),
 
 /// Open a listed folder or app, or a website in a new tab of the browser the
 /// person uses. Names were validated against fixed lists, an address is only a
-/// site's name, and no shell is involved.
-pub(crate) fn open_program(name: &str) -> Result<(), String> {
+/// site's name, and no shell is involved. `behind` keeps the person's app in
+/// front. Says which app it opened, or nothing for a website.
+pub(crate) fn open_program(name: &str, behind: bool) -> Result<Option<String>, String> {
     let folder = match name {
         "desktop" => dirs::desktop_dir(),
         "downloads" => dirs::download_dir(),
@@ -741,14 +842,20 @@ pub(crate) fn open_program(name: &str) -> Result<(), String> {
         _ => None,
     };
     let mut command = std::process::Command::new("/usr/bin/open");
+    if behind {
+        command.arg("-g");
+    }
+    let mut opened = None;
     if name.starts_with("https://") {
         // Checked again here, right before it leaves Flash.
         command.arg(commands::site(name).ok_or("Unsupported app")?);
     } else if let Some(dir) = folder {
         command.arg(dir);
+        opened = Some("Finder".to_string());
     } else {
         let (mac, _) = commands::program(name).ok_or("Unsupported app")?;
         command.args(["-a", mac]);
+        opened = Some(mac.to_string());
     }
     let status = command
         .stdin(std::process::Stdio::null())
@@ -757,13 +864,115 @@ pub(crate) fn open_program(name: &str) -> Result<(), String> {
         .status()
         .map_err(|_| format!("Could not open {name}."))?;
     if status.success() {
-        Ok(())
+        Ok(opened)
     } else if let Some(url) = commands::named_site(name) {
         // The app isn't installed, but it has a website.
-        open_program(&url)
+        open_program(&url, behind)
     } else {
         Err(format!("Could not open {name}."))
     }
+}
+
+/// Open an app by its bundle id, which came from the person's own recording.
+pub(crate) fn open_bundle(id: &str) -> Result<(), String> {
+    let known = options::apps(Some(&json!([{ "id": id, "name": "app" }])));
+    if known.is_empty() {
+        return Err("Unsupported app".into());
+    }
+    let status = std::process::Command::new("/usr/bin/open")
+        .args(["-b", id])
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status();
+    match status {
+        Ok(status) if status.success() => Ok(()),
+        _ => Err("Unsupported app".into()),
+    }
+}
+
+/// Requests done before, the newest first. The steps come with `task`.
+fn history(app: &AppHandle) -> Value {
+    let engine = engine(app);
+    let state = app.state::<Tasks>();
+    let list = state.0.lock().unwrap();
+    let rows: Vec<Value> = list
+        .iter()
+        .rev()
+        .map(|t| json!({ "at": t.at, "request": t.request, "end": t.end, "steps": t.steps.len() }))
+        .collect();
+    let seen = engine
+        .seen
+        .lock()
+        .unwrap()
+        .as_ref()
+        .map(|s| json!({ "to": s.to, "at": s.at }));
+    let waiting = engine
+        .waiting
+        .lock()
+        .unwrap()
+        .as_ref()
+        .map(|w| json!({ "app": w.app, "request": w.request }));
+    json!({ "tasks": rows, "seen": seen, "waiting": waiting })
+}
+
+fn find_task(app: &AppHandle, at: &Value) -> Result<flash_core::history::Task, String> {
+    let state = app.state::<Tasks>();
+    let list = state.0.lock().unwrap();
+    list.iter()
+        .rev()
+        .find(|t| Some(t.at) == at.as_u64())
+        .cloned()
+        .ok_or_else(|| "That task isn’t there any more.".to_string())
+}
+
+/// What helps to find a problem, copied for the person to paste where they like.
+fn copy_report(app: &AppHandle) -> Result<(), String> {
+    let (id, review, flags) = with_store(app, |s| {
+        let id = provider_id(s);
+        let on = |name: &str, usual: bool| s.flag(name).unwrap_or(usual);
+        (
+            id,
+            flash_core::review::review_level(s.str("reviewMode")).to_string(),
+            format!(
+                "background {}, one app {}, practice {}, button names {}",
+                on("background", true),
+                on("onlyApp", false),
+                on("practice", false),
+                on("shareControls", false)
+            ),
+        )
+    });
+    // The name of someone's own server or model can be private.
+    let model = if id == "custom" {
+        "their own server".to_string()
+    } else {
+        format!(
+            "{id} {}",
+            with_store(app, |s| providers::model(&s.config, &id))
+        )
+    };
+    let permissions = permission_state();
+    let allowed = |name: &str| permissions[name].as_str().unwrap_or("").to_string();
+    let facts = [
+        ("Version", app.package_info().version.to_string()),
+        (
+            "System",
+            format!("{} {}", std::env::consts::OS, std::env::consts::ARCH),
+        ),
+        ("AI", model),
+        ("Asks before", review),
+        ("Settings", flags),
+        ("Click and type", allowed("input")),
+        ("See the screen", allowed("screen")),
+        ("Microphone", allowed("mic")),
+    ];
+    let state = app.state::<Tasks>();
+    let last = state.0.lock().unwrap().last().cloned();
+    let text = flash_core::history::report(&facts, last.as_ref());
+    app.clipboard()
+        .write_text(text)
+        .map_err(|_| "Couldn’t copy the report.".to_string())
 }
 
 fn permission_state() -> Value {
@@ -838,7 +1047,7 @@ fn settings(app: &AppHandle) -> Value {
             "configured": s.str("provider").is_some() || providers::available_key(|p| has_key(s, p)).is_some(),
             "model": providers::model(&s.config, &id),
             "models": models,
-            "locale": "en",
+            "locale": ui_language(s),
             "credentials": credentials(s),
             "customBaseUrl": s.str("customBaseUrl").unwrap_or(""),
             "presets": presets::PRESETS,
@@ -857,8 +1066,18 @@ fn settings(app: &AppHandle) -> Value {
             "callName": s.str("callName").unwrap_or(""),
             "slow": s.flag("slow").unwrap_or(false),
             "reviewMode": flash_core::review::review_level(s.str("reviewMode")),
-            "shareControls": false,
-            "controlNames": false,
+            "shareControls": s.flag("shareControls").unwrap_or(false),
+            "controlNames": true,
+            // Pages that only this build has.
+            "own": true,
+            "background": s.flag("background") != Some(false),
+            "onlyApp": s.flag("onlyApp").unwrap_or(false),
+            "practice": s.flag("practice").unwrap_or(false),
+            "speak": s.flag("speak").unwrap_or(false),
+            "history": s.flag("history") != Some(false),
+            "uiLanguage": s.str("uiLanguage").unwrap_or("auto"),
+            "privateApps": s.config.get("privateApps").cloned().unwrap_or(json!([])),
+            "appNotes": s.config.get("appNotes").cloned().unwrap_or(json!({})),
             "pointerMode": s.str("pointerMode").unwrap_or("sensitive"),
             "speed": s.str("speed").unwrap_or(""),
             "shortcut": shortcut,
@@ -1210,9 +1429,11 @@ async fn bar_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Value
     match name {
         "voice" => voice::start(app, arg(args, 0).as_bool() == Some(true)).await,
         "testAccess" => {
-            tauri::async_runtime::spawn_blocking(capture::frame)
-                .await
-                .map_err(|_| "Flash couldn’t see the screen.".to_string())??;
+            tauri::async_runtime::spawn_blocking(|| {
+                capture::frame(&capture::Look::default(), false)
+            })
+            .await
+            .map_err(|_| "Flash couldn’t see the screen.".to_string())??;
             refresh(app);
             Ok(permission_state())
         }
@@ -1249,6 +1470,62 @@ async fn bar_invoke(app: &AppHandle, name: &str, args: &[Value]) -> Result<Value
             );
             Ok(Value::Null)
         }
+        "history" => Ok(history(app)),
+        "task" => {
+            let task = find_task(app, arg(args, 0))?;
+            let last = {
+                let state = app.state::<Tasks>();
+                let list = state.0.lock().unwrap();
+                list.last().is_some_and(|t| t.at == task.at)
+            };
+            let mut data = json!(task);
+            data["undo"] = json!(last && engine(app).can_undo());
+            Ok(data)
+        }
+        "again" => {
+            let request = find_task(app, arg(args, 0))?.request;
+            tauri::async_runtime::spawn(engine(app).run(request));
+            Ok(Value::Null)
+        }
+        "undo" => {
+            tauri::async_runtime::spawn(engine(app).run("undo this task".into()));
+            Ok(Value::Null)
+        }
+        "clearHistory" => {
+            app.state::<Tasks>().0.lock().unwrap().clear();
+            engine(app).seen.lock().unwrap().take();
+            save_tasks(app);
+            Ok(history(app))
+        }
+        "seen" => {
+            let engine = engine(app);
+            let seen = engine.seen.lock().unwrap();
+            let seen = seen
+                .as_ref()
+                .ok_or("No picture was sent since Flash opened.")?;
+            Ok(json!({
+                "picture": seen.shot.url,
+                "to": seen.to,
+                "at": seen.at,
+                "covered": seen.shot.covered.iter().map(|(_, why)| json!(why)).collect::<Vec<_>>(),
+            }))
+        }
+        "stopWaiting" => {
+            engine(app).stop_waiting();
+            Ok(history(app))
+        }
+        "apps" => Ok(json!(platform::apps()
+            .iter()
+            .map(|a| json!({ "id": a.id, "name": a.name }))
+            .collect::<Vec<_>>())),
+        "report" => copy_report(app).map(|()| Value::Null),
+        "flows" => Ok(teach::list(app)),
+        "teach" => teach::start(app, arg(args, 0).as_str().unwrap_or("")).map(|()| Value::Null),
+        "forgetFlow" => {
+            teach::delete(app, arg(args, 0).as_str().unwrap_or(""))?;
+            Ok(teach::list(app))
+        }
+        "plan" => engine(app).plan().await,
         "openSetup" => {
             open_setup(app, arg(args, 0).as_str());
             Ok(Value::Null)
@@ -1393,6 +1670,7 @@ fn bar_send(app: &AppHandle, name: &str, args: &[Value]) {
                 }
             }
         }
+        "stop" if teach::active(app) => teach::finish(app),
         "stop" => engine.stop(""),
         "keyboard" => {
             if arg(args, 0).as_bool() == Some(true) {
@@ -1403,6 +1681,7 @@ fn bar_send(app: &AppHandle, name: &str, args: &[Value]) {
             }
         }
         "hide" => {
+            teach::finish(app);
             engine.stop("");
             hide_bar(app);
         }
@@ -1576,6 +1855,8 @@ pub fn run() {
         .manage(voice::Voice::default())
         .manage(modifiers::Modifiers::default())
         .manage(BarPlace::default())
+        .manage(Tasks::default())
+        .manage(teach::Teaching::default())
         .manage(review_window::Reviews::default())
         .setup(move |app| {
             #[cfg(target_os = "macos")]
@@ -1584,6 +1865,8 @@ pub fn run() {
             let dir = app.path().app_config_dir()?;
             app.manage(Mutex::new(Store::open(dir, env)));
             app.manage(Arc::new(Engine::new(handle.clone())));
+            load_tasks(&handle);
+            teach::load(&handle);
             build_windows(&handle)?;
             tray(&handle)?;
             let shortcut = current_shortcut(&handle);

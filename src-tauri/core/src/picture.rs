@@ -18,6 +18,17 @@ impl Scale {
         matches!(self, Scale::Pixels(..))
     }
 
+    /// A place Flash knows, the way the model counts it.
+    pub fn from_thousandths(self, x: f64, y: f64) -> (i64, i64) {
+        match self {
+            Scale::Thousand => (x.round() as i64, y.round() as i64),
+            Scale::Pixels(width, height) => (
+                (x * f64::from(width) / 1000.0).round() as i64,
+                (y * f64::from(height) / 1000.0).round() as i64,
+            ),
+        }
+    }
+
     /// A place or a length across the picture, from 0 to 1000.
     pub fn across(self, v: f64) -> f64 {
         match self {

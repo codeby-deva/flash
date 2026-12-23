@@ -17,7 +17,10 @@ use objc2::rc::Retained;
 use objc2::runtime::Bool;
 use objc2::AllocAnyThread;
 use objc2_av_foundation::{AVAuthorizationStatus, AVCaptureDevice, AVMediaTypeAudio};
-use objc2_avf_audio::{AVAudioEngine, AVAudioFormat, AVAudioPCMBuffer, AVAudioTime};
+use objc2_avf_audio::{
+    AVAudioEngine, AVAudioFormat, AVAudioPCMBuffer, AVAudioTime, AVSpeechBoundary,
+    AVSpeechSynthesisVoice, AVSpeechSynthesizer, AVSpeechUtterance,
+};
 use objc2_foundation::{NSArray, NSError, NSLocale, NSOperationQueue, NSString};
 use objc2_speech::{
     SFSpeechAudioBufferRecognitionRequest, SFSpeechRecognitionResult, SFSpeechRecognitionTask,
@@ -25,6 +28,55 @@ use objc2_speech::{
 };
 
 use super::{Command, Heard, Permission};
+
+thread_local! {
+    /// Lives on the main thread.
+    static SPEAKER: std::cell::OnceCell<Retained<AVSpeechSynthesizer>> =
+        const { std::cell::OnceCell::new() };
+}
+/// When Flash's own voice is expected to have finished.
+static TALKING: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+
+pub fn say(app: &tauri::AppHandle, text: String, locale: Option<String>) {
+    if text.is_empty() {
+        return;
+    }
+    let letters = text.chars().count() as u64;
+    *TALKING.lock().unwrap() =
+        Some(std::time::Instant::now() + Duration::from_millis(1200 + letters * 75));
+    let _ = app.run_on_main_thread(move || {
+        SPEAKER.with(|speaker| unsafe {
+            let speaker = speaker.get_or_init(|| AVSpeechSynthesizer::new());
+            speaker.stopSpeakingAtBoundary(AVSpeechBoundary::Immediate);
+            let words = AVSpeechUtterance::speechUtteranceWithString(&NSString::from_str(&text));
+            let voice = locale.and_then(|l| {
+                AVSpeechSynthesisVoice::voiceWithLanguage(Some(&NSString::from_str(&l)))
+            });
+            words.setVoice(voice.as_deref());
+            speaker.speakUtterance(&words);
+        });
+    });
+}
+
+pub fn hush(app: &tauri::AppHandle) {
+    if TALKING.lock().unwrap().take().is_none() {
+        return;
+    }
+    let _ = app.run_on_main_thread(|| {
+        SPEAKER.with(|speaker| {
+            if let Some(speaker) = speaker.get() {
+                unsafe { speaker.stopSpeakingAtBoundary(AVSpeechBoundary::Immediate) };
+            }
+        });
+    });
+}
+
+pub fn speaking() -> bool {
+    TALKING
+        .lock()
+        .unwrap()
+        .is_some_and(|until| std::time::Instant::now() < until)
+}
 
 /// No sound at all for this long means the microphone stopped.
 const SILENT: Duration = Duration::from_secs(3);

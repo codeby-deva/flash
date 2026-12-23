@@ -13,12 +13,51 @@ fn language_code(value: &str) -> bool {
             .is_match(value)
 }
 
+fn short(value: &Value, most: usize) -> bool {
+    value
+        .as_str()
+        .is_some_and(|t| !t.trim().is_empty() && t.chars().count() <= most)
+}
+
+/// macOS names every app like com.apple.Notes.
+fn bundle_id(id: &str) -> bool {
+    (1..=200).contains(&id.len())
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+}
+
+/// A list of apps as it's saved: their bundle ids and names.
+pub fn apps(value: Option<&Value>) -> Vec<(String, String)> {
+    value
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|app| {
+            let id = app["id"].as_str().filter(|id| bundle_id(id))?;
+            let name = app["name"].as_str().filter(|_| short(&app["name"], 100))?;
+            Some((id.to_string(), name.to_string()))
+        })
+        .collect()
+}
+
 fn allowed(name: &str, value: &Value) -> bool {
     let flag = value.is_boolean();
     let text = value.as_str();
     match name {
         "voice" | "autoListen" | "voiceOnline" | "localVoice" | "slow" | "shareControls"
-        | "automaticUpdates" => flag,
+        | "automaticUpdates" | "background" | "onlyApp" | "practice" | "speak" | "history" => flag,
+        "uiLanguage" => matches!(text, Some("auto" | "en" | "es")),
+        // At most 30 apps, each with its bundle id and name.
+        "privateApps" => value
+            .as_array()
+            .is_some_and(|l| l.len() <= 30 && apps(Some(value)).len() == l.len()),
+        "appNotes" => value.as_object().is_some_and(|notes| {
+            notes.len() <= 30
+                && notes.iter().all(|(id, note)| {
+                    bundle_id(id) && short(&note["name"], 100) && short(&note["text"], 500)
+                })
+        }),
         "reviewMode" => matches!(text, Some("matters" | "all" | "never")),
         "speed" => matches!(text, Some("" | "priority" | "ultrafast")),
         "pointerMode" => matches!(text, Some("sensitive" | "standard" | "controller")),
@@ -69,6 +108,30 @@ mod tests {
         assert!(set_option(&config, "language", json!("zh-Hant")).is_ok());
         assert!(set_option(&config, "language", json!("../x")).is_err());
         assert!(set_option(&config, "setupStep", json!("Access")).is_err());
+        assert!(set_option(&config, "background", json!(false)).is_ok());
+        assert!(set_option(&config, "uiLanguage", json!("es")).is_ok());
+        assert!(set_option(&config, "uiLanguage", json!("fr")).is_err());
+        let private = json!([{ "id": "com.apple.Passwords", "name": "Passwords" }]);
+        assert!(set_option(&config, "privateApps", private.clone()).is_ok());
+        assert_eq!(apps(Some(&private)).len(), 1);
+        assert!(set_option(
+            &config,
+            "privateApps",
+            json!([{ "id": "../x y", "name": "X" }])
+        )
+        .is_err());
+        assert!(set_option(
+            &config,
+            "appNotes",
+            json!({ "com.apple.mail": { "name": "Mail", "text": "Sign as Ana." } })
+        )
+        .is_ok());
+        assert!(set_option(
+            &config,
+            "appNotes",
+            json!({ "com.apple.mail": { "name": "Mail", "text": "x".repeat(501) } })
+        )
+        .is_err());
         let next = set_option(&config, "reviewMode", json!("all")).unwrap();
         assert_eq!(next["asksLess"], json!(true));
     }

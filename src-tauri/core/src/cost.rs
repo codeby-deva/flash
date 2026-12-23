@@ -6,9 +6,17 @@ use crate::commands::Step;
 use regex::Regex;
 use std::sync::OnceLock;
 
-const DECLARED: [&str; 6] = ["pay", "delete", "run", "send", "move", "agree"];
+const DECLARED: [&str; 7] = ["pay", "sign", "delete", "run", "send", "move", "agree"];
 /// The first match wins, so the most expensive reading is the one asked about.
-const ORDER: [&str; 7] = ["pay", "delete", "run", "send", "record", "move", "agree"];
+const ORDER: [&str; 9] = [
+    "pay", "secret", "sign", "delete", "run", "send", "record", "move", "agree",
+];
+
+/// These ask in every review mode, also “Never”: money, passwords and
+/// signatures can't be taken back.
+pub fn always(kind: Option<&str>) -> bool {
+    matches!(kind, Some("pay" | "secret" | "sign"))
+}
 
 const PAY: &[&str] = &[
     "pay(?:ment)?",
@@ -26,6 +34,11 @@ const PAY: &[&str] = &[
     "(?:place|complete|submit|confirm) (?:your |my |the )?(?:order|booking|payment|purchase)",
     "pagar",
     "comprar",
+    "reservar",
+    "suscribir(?:se|me)?",
+    "donar",
+    "transferir",
+    "(?:realizar|hacer|confirmar|finalizar|tramitar) (?:el |tu |mi )?(?:pedido|compra|pago|reserva)",
     "payer",
     "acheter",
     "commander",
@@ -58,6 +71,10 @@ const DELETE: &[&str] = &[
     "format (?:disk|drive|card)",
     "eliminar",
     "borrar",
+    "descartar",
+    "vaciar",
+    "desinstalar",
+    "no guardar",
     "supprimer",
     "effacer",
     "löschen",
@@ -96,17 +113,40 @@ const SEND: &[&str] = &[
     "опубликовать",
     "wyślij",
 ];
-const MOVE: &[&str] = &["move", "rename", "new folder with selection", "replace"];
+const MOVE: &[&str] = &[
+    "move",
+    "rename",
+    "new folder with selection",
+    "replace",
+    "mover",
+    "renombrar",
+    "reemplazar",
+];
 const AGREE: &[&str] = &[
     "allow",
     "authori[sz]e",
     "approve",
     "grant",
     "install",
-    "sign(?: (?:now|here|document))?$",
     "deploy",
     "merge",
     "i agree",
+    "permitir",
+    "autorizar",
+    "aprobar",
+    "instalar",
+    "acepto",
+];
+const SIGN: &[&str] = &[
+    "sign(?: (?:now|here|document|and .*))?$",
+    "e-?sign",
+    "(?:adopt|accept|agree) and sign",
+    "firmar",
+    "signer",
+    "unterschreiben",
+    "unterzeichnen",
+    "assinar",
+    "firma (?:ora|qui)",
 ];
 
 struct Rules {
@@ -125,7 +165,7 @@ fn rules() -> &'static Rules {
     static R: OnceLock<Rules> = OnceLock::new();
     R.get_or_init(|| {
         // Latin words need a boundary, so “Bookmarks” isn’t “Book”.
-        let latin = [("pay", PAY), ("delete", DELETE), ("send", SEND), ("move", MOVE), ("agree", AGREE)]
+        let latin = [("pay", PAY), ("sign", SIGN), ("delete", DELETE), ("send", SEND), ("move", MOVE), ("agree", AGREE)]
             .into_iter()
             .map(|(kind, words)| {
                 let pattern = format!(
@@ -283,7 +323,10 @@ pub fn cost(step: &Step, item: Option<&str>, app: Option<&str>, mac: bool) -> Op
 /// A video playing on this computer could say “Allow”. Money, deletion and
 /// commands need a hand, and so does a click nobody can name.
 pub fn needs_hand(step: &Step, kind: Option<&str>, has_item: bool) -> bool {
-    matches!(kind, Some("pay" | "delete" | "run" | "unknown")) || (step.is_click() && !has_item)
+    matches!(
+        kind,
+        Some("pay" | "secret" | "sign" | "delete" | "run" | "unknown")
+    ) || (step.is_click() && !has_item)
 }
 
 #[cfg(test)]
@@ -308,6 +351,23 @@ mod tests {
         assert_eq!(named(Some("Don't Save")), Some("delete"));
         assert_eq!(named(Some("发送")), Some("send"));
         assert_eq!(named(Some("Open")), None);
+    }
+
+    #[test]
+    fn signatures_and_spanish_names() {
+        assert_eq!(named(Some("Sign")), Some("sign"));
+        assert_eq!(named(Some("Adopt and Sign")), Some("sign"));
+        assert_eq!(named(Some("Firmar")), Some("sign"));
+        for harmless in ["Sign in", "Sign up", "Sign out", "Guardar", "Aceptar"] {
+            assert_eq!(named(Some(harmless)), None, "{harmless}");
+        }
+        assert_eq!(named(Some("Realizar pedido")), Some("pay"));
+        assert_eq!(named(Some("No guardar")), Some("delete"));
+        assert_eq!(cost(&click("sign"), None, None, true), Some("sign"));
+        for kind in ["pay", "secret", "sign"] {
+            assert!(always(Some(kind)) && needs_hand(&click("none"), Some(kind), true));
+        }
+        assert!(!always(Some("send")) && !always(None));
     }
 
     #[test]

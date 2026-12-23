@@ -3,15 +3,22 @@
 //! and the request formats of each AI service.
 
 pub mod agent;
+pub mod asks;
 pub mod chatgpt;
 pub mod commands;
 pub mod connection;
+pub mod controls;
 pub mod cost;
+pub mod flows;
 pub mod focus;
+pub mod history;
 pub mod options;
 pub mod picture;
+pub mod pointer;
 pub mod presets;
 pub mod providers;
 pub mod review;
+pub mod secrets;
 pub mod speech;
+pub mod stream;
 pub mod taps;

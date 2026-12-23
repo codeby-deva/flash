@@ -181,6 +181,9 @@ pub struct Step {
     pub seconds: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub effect: Option<String>,
+    /// The words on the control a click is for. Flash looks it up itself.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }
 
 impl Step {
@@ -246,6 +249,7 @@ pub fn parse_steps(value: &Value) -> Result<Vec<Step>, String> {
                     .get("effect")
                     .and_then(Value::as_str)
                     .map(str::to_string),
+                name: item.get("name").and_then(Value::as_str).map(str::to_string),
             })
         })
         .collect()
@@ -408,6 +412,14 @@ pub fn validate(steps: &mut [Step]) -> Result<(), String> {
             s.x = None;
             s.y = None;
         }
+        // Only a click has a name to look for. Empty ones are left out by some
+        // models and sent as "" by others.
+        s.name = s
+            .name
+            .take()
+            .filter(|_| s.action.contains("click"))
+            .map(|n| crate::controls::plain(&n))
+            .filter(|n| !n.is_empty());
         let a = s.action.as_str();
         if a == "scroll" && !matches!(integer(s.dy), Some(dy) if dy.abs() <= 3000) {
             return Err("Invalid scroll amount".into());
@@ -762,7 +774,9 @@ impl LocalCommands {
     }
 }
 
-pub const EFFECTS: [&str; 7] = ["none", "pay", "delete", "run", "send", "move", "agree"];
+pub const EFFECTS: [&str; 8] = [
+    "none", "pay", "sign", "delete", "run", "send", "move", "agree",
+];
 
 /// The desktop tool, in the Chat Completions shape (`function` nested).
 pub fn tool_parameters(pixels: bool) -> Value {
@@ -793,12 +807,13 @@ pub fn tool_parameters(pixels: bool) -> Value {
                             "type": "string",
                             "description": format!("Literal typing, label or shortcut. For open: a website such as youtube.com, or one of these apps and folders: {}", app_names().join(", ")),
                         },
+                        "name": { "type": "string", "description": "For a click: the exact words on the button, link, tab or menu item, as shown. Flash presses it by that name. Leave it out when it has no words." },
                         "dy": { "type": "integer", "description": "Scroll amount. Positive down." },
                         "seconds": { "type": "number", "description": "Recording length, 1–15 seconds" },
                         "effect": {
                             "type": "string",
                             "enum": EFFECTS,
-                            "description": "What this step itself causes. pay: buys, books or orders. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command. agree: accepts terms, installs or grants access. Otherwise none. Flash asks the person first.",
+                            "description": "What this step itself causes. pay: buys, books or orders. sign: signs a document. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command. agree: accepts terms, installs or grants access. Otherwise none. Flash asks the person first.",
                         },
                     },
                 },
@@ -904,6 +919,23 @@ mod tests {
         }
         let list = steps(json!([{"action": "open", "text": "youtube.com"}])).unwrap();
         assert_eq!(list[0].text(), "https://youtube.com");
+    }
+
+    #[test]
+    fn a_click_can_name_its_button() {
+        let list = steps(json!([
+            {"action": "click", "name": " Save\n as… ", "x": 10, "y": 20},
+            {"action": "click", "name": "Send"},
+            {"action": "click", "name": "", "x": 1, "y": 1},
+            {"action": "type", "text": "hi", "name": "Message"},
+        ]))
+        .unwrap();
+        assert_eq!(list[0].name.as_deref(), Some("Save as…"));
+        assert_eq!((list[1].name.as_deref(), list[1].x), (Some("Send"), None));
+        assert_eq!(
+            (list[2].name.as_deref(), list[3].name.as_deref()),
+            (None, None)
+        );
     }
 
     #[test]

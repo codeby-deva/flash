@@ -3,17 +3,19 @@
 //! Events go straight to CoreGraphics: no shell or helper process on the
 //! input path.
 
+pub mod ax;
+
 use core_graphics::event::{
     CGEvent, CGEventFlags, CGEventTapLocation, CGEventType, CGKeyCode, CGMouseButton, EventField,
+    ScrollEventUnit,
 };
 use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 use core_graphics::geometry::CGPoint;
 use objc2_app_kit::{
-    NSApplicationActivationOptions, NSRunningApplication, NSWorkspace,
-    NSWorkspaceDidActivateApplicationNotification,
+    NSApplicationActivationOptions, NSApplicationActivationPolicy, NSRunningApplication,
+    NSWorkspace, NSWorkspaceDidActivateApplicationNotification,
 };
-use objc2_foundation::NSNotification;
-use std::ffi::c_void;
+use objc2_foundation::{NSLocale, NSNotification, NSString, NSURL};
 use std::sync::Mutex;
 use std::time::Instant;
 
@@ -23,23 +25,11 @@ extern "C" {
     fn CGEventSourceSecondsSinceLastEventType(state: i32, event_type: u32) -> f64;
     fn CGEventSourceCounterForEventType(state: i32, event_type: u32) -> u32;
     fn CGEventSourceButtonState(state: i32, button: u32) -> bool;
+    fn CGEventSourceFlagsState(state: i32) -> u64;
+    fn CGEventSourceKeyState(state: i32, key: u16) -> bool;
     fn CGPreflightScreenCaptureAccess() -> bool;
     fn CGRequestScreenCaptureAccess() -> bool;
-    // The non-variadic form; core-graphics doesn't wrap scroll events.
-    fn CGEventCreateScrollWheelEvent2(
-        source: *const c_void,
-        units: u32,
-        wheel_count: u32,
-        wheel1: i32,
-        wheel2: i32,
-        wheel3: i32,
-    ) -> *mut c_void;
-    fn CGEventPost(tap: u32, event: *mut c_void);
-    fn CFRelease(object: *const c_void);
 }
-
-const SCROLL_PIXEL: u32 = 0;
-const TAP_HID: u32 = 0;
 
 const HID_STATE: i32 = 1;
 const KEY_DOWN: u32 = 10;
@@ -55,6 +45,34 @@ fn post(event: Result<CGEvent, ()>) -> Result<(), String> {
     let event = event.map_err(|_| "macOS refused to create input events.".to_string())?;
     event.post(CGEventTapLocation::HID);
     Ok(())
+}
+
+/// Who gets the input.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum To {
+    /// The screen, like a mouse and keyboard do: whatever is in front.
+    Screen,
+    /// One app, even while another one is in front. The person's own pointer
+    /// and keyboard aren't used. With the window's number for a click.
+    App(i32, Option<u32>),
+}
+
+/// Fields that say which window an event is for. WindowServer fills them in for
+/// real input. The last one has no public name.
+const WINDOW_FIELDS: [u32; 3] = [91, 92, 51];
+
+fn deliver(event: &CGEvent, to: To) {
+    match to {
+        To::Screen => event.post(CGEventTapLocation::HID),
+        To::App(pid, window) => {
+            for field in WINDOW_FIELDS {
+                if let Some(window) = window {
+                    event.set_integer_value_field(field, i64::from(window));
+                }
+            }
+            event.post_to_pid(pid);
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -79,8 +97,12 @@ pub fn request_screen() -> bool {
 /// When Flash itself last sent a key.
 static SENT: Mutex<Option<Instant>> = Mutex::new(None);
 
-fn sending_key() {
-    *SENT.lock().unwrap() = Some(Instant::now());
+/// Keys for one app don't count as keys on the keyboard, so they never look
+/// like somebody typing.
+fn sent_key(to: To) {
+    if to == To::Screen {
+        *SENT.lock().unwrap() = Some(Instant::now());
+    }
 }
 
 /// The person pressed a key in the last 32 ms. Keys from Flash don't count.
@@ -124,7 +146,7 @@ pub fn move_to(p: Point) -> Result<(), String> {
     ))
 }
 
-pub fn click(p: Point, right: bool, count: i64) -> Result<(), String> {
+pub fn click(p: Point, right: bool, count: i64, to: To) -> Result<(), String> {
     let (down, up, button) = if right {
         (
             CGEventType::RightMouseDown,
@@ -143,36 +165,34 @@ pub fn click(p: Point, right: bool, count: i64) -> Result<(), String> {
             let event = CGEvent::new_mouse_event(source()?, kind, CGPoint::new(p.x, p.y), button)
                 .map_err(|_| "macOS refused to create input events.".to_string())?;
             event.set_integer_value_field(EventField::MOUSE_EVENT_CLICK_STATE, i);
-            event.post(CGEventTapLocation::HID);
+            deliver(&event, to);
         }
     }
     Ok(())
 }
 
-pub fn scroll(dy: i32) -> Result<(), String> {
-    // SAFETY: a null source is allowed; the event is released after posting.
-    unsafe {
-        let event = CGEventCreateScrollWheelEvent2(std::ptr::null(), SCROLL_PIXEL, 1, -dy, 0, 0);
-        if event.is_null() {
-            return Err("macOS refused to create input events.".into());
-        }
-        CGEventPost(TAP_HID, event);
-        CFRelease(event);
+/// Scroll what's at `p`, or under the pointer.
+pub fn scroll(dy: i32, p: Option<Point>, to: To) -> Result<(), String> {
+    let event = CGEvent::new_scroll_event(source()?, ScrollEventUnit::PIXEL, 1, -dy, 0, 0)
+        .map_err(|_| "macOS refused to create input events.".to_string())?;
+    if let Some(p) = p {
+        event.set_location(CGPoint::new(p.x, p.y));
     }
+    deliver(&event, to);
     Ok(())
 }
 
-fn key(code: CGKeyCode, down: bool, flags: CGEventFlags) -> Result<(), String> {
+fn key(code: CGKeyCode, down: bool, flags: CGEventFlags, to: To) -> Result<(), String> {
     let event = CGEvent::new_keyboard_event(source()?, code, down)
         .map_err(|_| "macOS refused to create input events.".to_string())?;
     event.set_flags(flags);
-    event.post(CGEventTapLocation::HID);
-    sending_key();
+    deliver(&event, to);
+    sent_key(to);
     Ok(())
 }
 
 /// Type literal text as Unicode, a few characters per event.
-pub fn type_text(value: &str) -> Result<(), String> {
+pub fn type_text(value: &str, to: To) -> Result<(), String> {
     let chars: Vec<char> = value.chars().collect();
     for chunk in chars.chunks(12) {
         let text: String = chunk.iter().collect();
@@ -181,8 +201,8 @@ pub fn type_text(value: &str) -> Result<(), String> {
                 .map_err(|_| "macOS refused to create input events.".to_string())?;
             event.set_flags(CGEventFlags::empty());
             event.set_string(&text);
-            event.post(CGEventTapLocation::HID);
-            sending_key();
+            deliver(&event, to);
+            sent_key(to);
         }
     }
     Ok(())
@@ -245,7 +265,7 @@ fn modifier(name: &str) -> Option<CGEventFlags> {
 
 /// Press a validated chord such as `primary+shift+t`. Every key that went down
 /// comes back up, even when a later one fails.
-pub fn press(chord: &str) -> Result<(), String> {
+pub fn press(chord: &str, to: To) -> Result<(), String> {
     let keys: Vec<&str> = chord.split('+').collect();
     let last = keys.len().saturating_sub(1);
     if keys.len() > 5
@@ -261,7 +281,7 @@ pub fn press(chord: &str) -> Result<(), String> {
     let mut result = Ok(());
     for k in &keys {
         mask |= modifier(k).unwrap_or(CGEventFlags::empty());
-        if let Err(e) = key(key_code(k).unwrap(), true, mask) {
+        if let Err(e) = key(key_code(k).unwrap(), true, mask, to) {
             result = Err(e);
             break;
         }
@@ -269,7 +289,7 @@ pub fn press(chord: &str) -> Result<(), String> {
     }
     for k in held {
         mask &= !modifier(k).unwrap_or(CGEventFlags::empty());
-        let _ = key(key_code(k).unwrap(), false, mask);
+        let _ = key(key_code(k).unwrap(), false, mask, to);
     }
     result
 }
@@ -307,6 +327,135 @@ fn describe(app: &NSRunningApplication) -> Option<FrontApp> {
         name,
         pid: app.processIdentifier(),
     })
+}
+
+/// Command is down, as on the way to another app.
+pub fn command_held() -> bool {
+    let flags = unsafe { CGEventSourceFlagsState(HID_STATE) };
+    flags & CGEventFlags::CGEventFlagCommand.bits() != 0
+}
+
+/// Return or Enter is down. Only used while someone shows Flash a task.
+pub fn enter_down() -> bool {
+    [36, 76]
+        .into_iter()
+        .any(|key| unsafe { CGEventSourceKeyState(HID_STATE, key) })
+}
+
+/// Apps with a Dock icon that are running now, by name.
+pub fn apps() -> Vec<FrontApp> {
+    let own = std::process::id() as i32;
+    let mut list: Vec<FrontApp> = NSWorkspace::sharedWorkspace()
+        .runningApplications()
+        .iter()
+        .filter(|app| app.activationPolicy() == NSApplicationActivationPolicy::Regular)
+        .filter_map(|app| describe(&app))
+        .filter(|app| app.pid != own && !app.id.is_empty())
+        .collect();
+    list.sort_by_key(|app| app.name.to_lowercase());
+    list.dedup_by(|a, b| a.id == b.id);
+    list
+}
+
+/// A running app by the name on its icon.
+pub fn named(name: &str) -> Option<FrontApp> {
+    let apps = NSWorkspace::sharedWorkspace().runningApplications();
+    let found = apps.iter().filter_map(|app| describe(&app));
+    let wanted = name.trim_end_matches(".app");
+    found.into_iter().find(|app| app.name == wanted)
+}
+
+/// The app that opens websites, if it's running.
+pub fn browser() -> Option<FrontApp> {
+    let address = NSURL::URLWithString(&NSString::from_str("https://example.com"))?;
+    let place = NSWorkspace::sharedWorkspace().URLForApplicationToOpenURL(&address)?;
+    let apps = NSWorkspace::sharedWorkspace().runningApplications();
+    let found = apps
+        .iter()
+        .find(|app| {
+            app.bundleURL()
+                .is_some_and(|url| url.path() == place.path())
+        })
+        .and_then(|app| describe(&app));
+    found
+}
+
+/// The languages this Mac is set to, the first one first.
+pub fn locale() -> String {
+    NSLocale::preferredLanguages()
+        .iter()
+        .next()
+        .map(|l| l.to_string())
+        .unwrap_or_default()
+}
+
+/// The app with this process id, if it's still running.
+pub fn app(pid: i32) -> Option<FrontApp> {
+    describe(&*NSRunningApplication::runningApplicationWithProcessIdentifier(pid)?)
+}
+
+/// A window on the screen that belongs to another app.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ScreenWindow {
+    pub number: u32,
+    pub pid: i32,
+    /// 0 for ordinary windows. Menus, the Dock and the menu bar are higher.
+    pub layer: i64,
+    pub rect: flash_core::controls::Rect,
+}
+
+/// The windows on the screen, front to back, without Flash's own.
+pub fn windows() -> Vec<ScreenWindow> {
+    use core_foundation::base::{CFType, TCFType};
+    use core_foundation::dictionary::{CFDictionary, CFDictionaryRef};
+    use core_foundation::number::CFNumber;
+    use core_foundation::string::CFString;
+    use core_graphics::geometry::CGRect;
+    use core_graphics::window::*;
+
+    // SAFETY: constants from the system.
+    let [owner, number, layer, bounds] = unsafe {
+        [
+            kCGWindowOwnerPID,
+            kCGWindowNumber,
+            kCGWindowLayer,
+            kCGWindowBounds,
+        ]
+        .map(|key| CFString::wrap_under_get_rule(key))
+    };
+    let own = i64::from(std::process::id());
+    let Some(list) = copy_window_info(kCGWindowListOptionOnScreenOnly, kCGNullWindowID) else {
+        return Vec::new();
+    };
+    list.iter()
+        .filter_map(|window| {
+            // SAFETY: the list holds dictionaries with string keys.
+            let window: CFDictionary<CFString, CFType> =
+                unsafe { CFDictionary::wrap_under_get_rule(*window as CFDictionaryRef) };
+            let read = |key: &CFString| window.find(key)?.downcast::<CFNumber>()?.to_i64();
+            let pid = read(&owner)?;
+            if pid == own {
+                return None;
+            }
+            let place = window
+                .find(&bounds)
+                .and_then(|b| b.downcast::<CFDictionary>())
+                .and_then(|b| CGRect::from_dict_representation(&b));
+            Some(ScreenWindow {
+                number: u32::try_from(read(&number)?).ok()?,
+                pid: i32::try_from(pid).ok()?,
+                layer: read(&layer).unwrap_or(0),
+                rect: place
+                    .map(|r| flash_core::controls::Rect {
+                        x: r.origin.x,
+                        y: r.origin.y,
+                        w: r.size.width,
+                        h: r.size.height,
+                    })
+                    .unwrap_or_default(),
+            })
+        })
+        .collect()
 }
 
 /// Calls `changed` on the main thread whenever another app comes to the front.

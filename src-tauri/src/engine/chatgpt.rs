@@ -9,7 +9,6 @@ use flash_core::{
     commands::{parse_steps, tool_description, tool_parameters, validate, MAX_STEPS, TOOL_NAME},
 };
 use serde_json::{json, Value};
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 /// One signed-in Codex with an open conversation, kept between requests.
@@ -83,6 +82,29 @@ impl Engine {
         })
     }
 
+    /// How much of the ChatGPT plan is used, if there is a conversation to ask.
+    pub async fn plan(&self) -> Result<Value, String> {
+        let Ok(slot) = self.chatgpt.try_lock() else {
+            return Ok(Value::Null);
+        };
+        let Some(session) = slot.as_ref().filter(|s| !s.server.closed()) else {
+            return Ok(Value::Null);
+        };
+        let ask = session.server.request("account/rateLimits/read", json!({}));
+        let read = tokio::time::timeout(std::time::Duration::from_secs(5), ask).await;
+        let Ok(Ok(answer)) = read else {
+            return Ok(Value::Null);
+        };
+        // Only the two numbers that matter: how full, and when it's empty again.
+        let part = |name: &str| {
+            let limit = &answer["rateLimits"][name];
+            limit["usedPercent"]
+                .as_f64()
+                .map(|used| json!({ "used": used, "resets": limit["resetsAt"] }))
+        };
+        Ok(json!({ "now": part("primary"), "week": part("secondary") }))
+    }
+
     pub(super) async fn ask_chatgpt(
         self: &Arc<Self>,
         text: &str,
@@ -131,11 +153,16 @@ impl Engine {
         let server = &session.server;
         self.arm();
         self.status("Looking at your screen");
-        let frame = self.frame().await?;
+        let frame = self.look_for("ChatGPT").await?.url;
         if token != self.current() {
             return Ok(());
         }
         self.observe(&frame);
+        let mut text = text.to_string();
+        for part in self.context(super::Scale::Thousand).await {
+            text.push_str("\n\n");
+            text.push_str(&part);
+        }
         self.status("Thinking");
         let started = server
             .request(
@@ -248,8 +275,16 @@ impl Engine {
                         abort().await;
                         return Ok(());
                     }
+                    if self.practice() {
+                        server
+                            .send(json!({ "id": id, "result": no_result() }))
+                            .await;
+                        abort().await;
+                        self.finish(super::PRACTICED, "reply");
+                        return Ok(());
+                    }
                     self.arm();
-                    let frame = self.frame().await?;
+                    let frame = self.look_for("ChatGPT").await?.url;
                     self.observe(&frame);
                     server
                         .send(json!({ "id": id, "result": {
@@ -261,6 +296,13 @@ impl Engine {
                         } }))
                         .await;
                     self.status("Checking");
+                }
+                "thread/tokenUsage/updated" => {
+                    let last = &p["tokenUsage"]["last"];
+                    self.job.lock().unwrap().task.usage.add(&json!({
+                        "input_tokens": last["inputTokens"],
+                        "output_tokens": last["outputTokens"],
+                    }));
                 }
                 "item/agentMessage/delta" => {
                     if let Some(delta) = p["delta"].as_str() {
@@ -287,9 +329,7 @@ impl Engine {
                     } else {
                         reply
                     };
-                    let acted = self.acted.load(Ordering::SeqCst);
-                    let short = answer.chars().count() <= 48 && !answer.contains(['\n', '?']);
-                    self.finish(&answer, if acted && short { "done" } else { "reply" });
+                    self.answer(&answer);
                     return Ok(());
                 }
                 _ => {}

@@ -99,18 +99,39 @@
 }
 /* Flash's own pointer. The margins put its tip on the exact coordinate. */
 .pointer {
-  animation: arrive var(--motion-quick) var(--ease-out);
-  filter: drop-shadow(0 2px 4px var(--color-shadow));
+  filter: drop-shadow(0 0 7px var(--color-glow))
+    drop-shadow(0 2px 4px var(--color-shadow));
   height: 34px;
   left: 0;
   margin: -5px 0 0 -6px;
   position: absolute;
   top: 0;
-  transition: transform var(--motion-quick) var(--ease-out);
   width: 34px;
+  will-change: transform;
+  z-index: 1;
 }
-.pointer.slow {
-  transition-duration: var(--motion-arrive);
+/* The button Flash is about to press. It closes in on it once. */
+.target {
+  animation: close-in var(--motion-quick) var(--ease-out);
+  border: 3px solid var(--color-sky);
+  border-radius: var(--radius-control);
+  box-shadow:
+    0 0 0 1px var(--color-primary),
+    0 0 18px var(--color-glow);
+}
+.target.pressed {
+  animation: let-go var(--motion-arrive) var(--ease-out) forwards;
+}
+@keyframes close-in {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+@keyframes let-go {
+  to {
+    opacity: 0;
+  }
 }
 .pointer svg {
   display: block;
@@ -154,10 +175,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pointer,
-  .pointer.tap svg {
+  .pointer.tap svg,
+  .target {
     animation: none;
-    transition: none;
+  }
+  .target.pressed {
+    display: none;
   }
   .pointer.tap::before {
     display: none;

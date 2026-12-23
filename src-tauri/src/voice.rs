@@ -331,6 +331,43 @@ fn trouble(app: &AppHandle, trial: bool, automatic: bool, problem: String) -> Va
     json!({ "problem": problem })
 }
 
+/// Read an answer aloud, if someone turned that on.
+pub fn say(app: &AppHandle, text: &str) {
+    let (on, language) = crate::with_store(app, |s| {
+        (s.flag("speak").unwrap_or(false), crate::language(s))
+    });
+    if !on {
+        return;
+    }
+    // Two or three sentences are enough to listen to.
+    let text: String = text
+        .replace("**", "")
+        .chars()
+        .take(400)
+        .collect::<String>()
+        .trim()
+        .to_string();
+    #[cfg(target_os = "macos")]
+    apple::say(app, text, locale(&language));
+    #[cfg(not(target_os = "macos"))]
+    let _ = (text, language);
+}
+
+/// Stop reading aloud.
+pub fn hush(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    apple::hush(app);
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
+}
+
+fn speaking() -> bool {
+    #[cfg(target_os = "macos")]
+    return apple::speaking();
+    #[cfg(not(target_os = "macos"))]
+    false
+}
+
 /// Flash is listening right now.
 pub fn active(app: &AppHandle) -> bool {
     voice(app).session.lock().unwrap().is_some()
@@ -372,8 +409,9 @@ fn on_heard(app: &AppHandle, id: u64, trial: bool, words: Heard) {
         return;
     }
     let engine = crate::engine::engine(app);
-    // While a request runs, nothing said is a new one.
-    let busy = engine.busy.load(Ordering::SeqCst);
+    // While a request runs, nothing said is a new one. Flash's own voice isn't
+    // one either.
+    let busy = engine.busy.load(Ordering::SeqCst) || speaking();
     match words {
         Heard::Level(level) => crate::ui(app, "level", json!(if busy { 0.0 } else { level })),
         Heard::Partial(_) if busy => {}

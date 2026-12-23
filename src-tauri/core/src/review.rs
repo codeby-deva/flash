@@ -32,9 +32,9 @@ pub fn mutates(step: &Step) -> bool {
 }
 
 /// Whether this review mode asks about a step of this cost. A numbered
-/// selection always asks.
+/// selection always asks, and so do money, passwords and signatures.
 pub fn asks(mode: &str, kind: Option<&str>, numbered: bool) -> bool {
-    if numbered {
+    if numbered || crate::cost::always(kind) {
         return true;
     }
     match mode {
@@ -167,7 +167,7 @@ pub fn question(p: &Proposal, voice: bool, keys: &str, mac: bool) -> Question {
             return pressing();
         }
         if let Some(name) = p.item {
-            return clicking(name);
+            return clicking(&visible(name));
         }
         "Flash can’t read what this button does. Check the picture first.".into()
     };
@@ -180,6 +180,8 @@ pub fn question(p: &Proposal, voice: bool, keys: &str, mac: bool) -> Question {
     };
     let (title, details, no): (String, String, &str) = match p.kind {
         Some("pay") => ("Pay for this?".into(), effect(), "Don’t pay"),
+        Some("secret") => ("Type into a password field?".into(), effect(), "Don’t type"),
+        Some("sign") => ("Sign this?".into(), effect(), "Don’t sign"),
         Some("delete") => ("Delete this?".into(), effect(), "Keep it"),
         Some("send") => {
             let details = if !p.words.is_empty() && action != "type" {
@@ -235,7 +237,7 @@ pub fn question(p: &Proposal, voice: bool, keys: &str, mac: bool) -> Question {
                 } else {
                     in_app()
                 };
-                (format!("{verb} “{name}”?"), details, "Cancel")
+                (format!("{verb} “{}”?", visible(name)), details, "Cancel")
             }
             None => ("Click here?".into(), effect(), "Cancel"),
         },
@@ -400,7 +402,11 @@ mod tests {
         assert!(!needs_review(&Step::new("scroll")));
         assert!(asks("matters", Some("send"), false));
         assert!(!asks("matters", None, false));
-        assert!(!asks("never", Some("pay"), false));
+        // “Never” still asks before what can't be taken back.
+        for kind in ["pay", "secret", "sign"] {
+            assert!(asks("never", Some(kind), false), "{kind}");
+        }
+        assert!(!asks("never", Some("send"), false));
         assert!(asks("never", None, true));
         assert!(asks("all", None, false));
         assert_eq!(review_level(Some("bogus")), "matters");
