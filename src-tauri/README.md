@@ -43,6 +43,31 @@ A Claude or SuperGrok subscription can't be used here, because their terms don't
 
 "Open YouTube", "go to github.com" and "hey, can you open Claude Code?" run at once, without the AI. A website opens in a new tab of your usual browser and never replaces the page you're on. The AI can do the same. Flash only accepts a site's name over https (no pages, searches, sign-ins or ports, and nothing on your own network). The apps and well-known sites are fixed lists in `core/src/commands.rs`. "Claude Code" opens the Claude app, or claude.ai if the app isn't installed.
 
+### Clicking by name
+
+The AI says which button it means and where it is. Flash asks macOS (Accessibility) for the buttons in that window and looks for the name first. An exact name wins over "Send button", which wins over the start of a longer name. If several match, the place has to be inside exactly one of them. If that doesn't settle it, nothing is clicked and the AI looks again. A click without a name that lands within 8 points of one small button counts for that button.
+
+Flash's pointer glides to the button on a curve, outlines it and dips as it presses. With "Reduce motion" on it goes straight there. After typing or switching something, Flash reads it back. History shows "Checked" for that, "Changed" when only the screen changed, and "Not sure" otherwise.
+
+### Working in the background
+
+Go to another app and Flash carries on in the first one. It presses buttons through Accessibility and sends keys, clicks and scrolling to that app's window only. Some apps ignore input while they're behind. Flash then says it isn't sure, and never clicks twice. Typing in the app Flash works in still stops it; typing elsewhere doesn't. Settings → More → Work in the background turns this off.
+
+### What the AI gets to see
+
+Before a picture is sent, Flash paints over password fields, card numbers, codes and keys, and the apps chosen in Settings → Privacy. "Show only one app" covers all others. If the check fails, no picture is sent. Settings → History → What your AI saw shows the last picture as it was sent. It's only kept in memory.
+
+### Without the AI
+
+- "Tell me when it's done", "Tell me when it says Ready", "Tell me when this changes": Flash reads the app's own texts once a second, for two hours at most, and tells you. "Stop waiting" ends it.
+- "Undo this task" puts back what Flash typed or switched, newest first, and only where the app still shows exactly that.
+- Settings → More → Show it once: do a task, and saying its name repeats it by button names. Up to 50 tasks of 60 steps. Passwords are never saved, and steps that matter ask again.
+- Spanish works too: "Abre la calculadora", "Baja un poco", "Pulsa Comando A", "Escribe “Hola”", "Avísame cuando termine", "Deshaz la tarea". `core/src/spanish.rs` turns each one into the English command, so both do the same.
+
+### Languages
+
+Settings → More → App language: Automatic, English or Español. The pages use `app/i18n.js`. Messages from Rust are written in English and changed in one place just before they're shown, with `core/src/es.txt`. A test fails if a message is missing there. What the AI answers is never changed.
+
 ### When the AI's plan doesn't fit
 
 - Flash's own windows are left out of every picture, and a click under the bar goes through it.
@@ -51,6 +76,7 @@ A Claude or SuperGrok subscription can't be used here, because their terms don't
 
 ### Speed
 
+- **Flash starts before the answer is finished.** With an API key or your own server, the answer arrives in pieces, and each step runs as soon as it's complete. In a test with a slow stand-in server, the first step ran while the answer was still being written. Steps that ask you something wait for the whole answer. If the answer breaks off, Flash stops and says that some steps may be done. ChatGPT (Codex) sends its steps in one piece, so there Flash starts when they arrive.
 - Claude models (any service, by the model's name) are asked for places in the screenshot's own pixels, because they point poorly from 0 to 1000. Other models keep 0 to 1000. The screenshot has one pixel per point of the screen, at most 1920.
 - If a service refuses a request, the message in the bar includes the reason the service gave, without your key.
 - Typing while Flash works stops it, quietly. Keys that Flash sends itself don't count.
@@ -99,41 +125,54 @@ cd src-tauri/core && cargo test
 
 ## Layout
 
-| Path | What it does | Port of |
-|---|---|---|
-| `core/src/commands.rs` | Built-in commands, shortcuts, step validation | `commands.js`, `shortcuts.js` |
-| `core/src/cost.rs` | What each step could cost the person | `controls/cost.js` |
-| `core/src/review.rs` | When to ask, the question text, the patch check | `controls/review.js`, `question.js`, `guard.js` |
-| `core/src/providers.rs` | AI services, endpoints, models | `providers.js` |
-| `core/src/connection.rs` | Switching AI and storing its key | `connections.js` |
-| `core/src/options.rs` | Settings validation | `options.js` |
-| `core/src/presets.rs` | Services on the "API key" screen | `providers.js` |
-| `core/src/chatgpt.rs` | ChatGPT model list, sign-in check, unpacking Codex | `codex.js`, `connector.js` |
-| `core/src/speech.rs` | Where a spoken request starts and ends, resampling to 16 kHz | `speech.js` |
-| `core/src/focus.rs` | Who has the keyboard, and what the shortcut does | new |
-| `core/src/taps.rs` | Shortcuts made only of modifier keys | new |
-| `core/src/agent.rs` | Instructions, messages, replies, the `desktop` tool | `openai.js`, `chat-completions.js`, `conversation.js` |
-| `src/engine.rs` | The ask → check → act loop, stop and takeover | `main.js` (execute) |
-| `src/engine/chatgpt.rs` | Requests through ChatGPT | `codex.js` |
-| `src/codex.rs` | Installing and running Codex | `connector.js`, `codex.js` |
-| `src/voice.rs`, `src/voice/apple.rs` | Microphone permission, recording, speech to text | `speech.js`, `whisper.js`, `permissions.js` |
-| `src/modifiers.rs` | Watching for modifier-key taps | new |
-| `src/review_window.rs` | The approval window | `controls/review-preload.js` |
-| `src/platform/mac.rs` | Mouse, keyboard, scroll, front app, permissions | `native.js` |
-| `src/capture.rs` | Screenshots | renderer capture in `main.js` |
-| `src/store.rs` | `preferences.json` and the Keychain | `settings.js` |
-| `src/lib.rs` | Windows, tray, shortcut, open at login, the bridge | `main.js`, `setup-window.js` |
-| `bridge/*.js` | `window.sky` for each window | `preload.js`, `setup-preload.js` |
+| Path                                                          | What it does                                                 | Port of                                               |
+| ------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------- |
+| `core/src/commands.rs`                                        | Built-in commands, shortcuts, step validation                | `commands.js`, `shortcuts.js`                         |
+| `core/src/cost.rs`                                            | What each step could cost the person                         | `controls/cost.js`                                    |
+| `core/src/review.rs`                                          | When to ask, the question text, the patch check              | `controls/review.js`, `question.js`, `guard.js`       |
+| `core/src/providers.rs`                                       | AI services, endpoints, models                               | `providers.js`                                        |
+| `core/src/connection.rs`                                      | Switching AI and storing its key                             | `connections.js`                                      |
+| `core/src/options.rs`                                         | Settings validation                                          | `options.js`                                          |
+| `core/src/presets.rs`                                         | Services on the "API key" screen                             | `providers.js`                                        |
+| `core/src/chatgpt.rs`                                         | ChatGPT model list, sign-in check, unpacking Codex           | `codex.js`, `connector.js`                            |
+| `core/src/speech.rs`                                          | Where a spoken request starts and ends, resampling to 16 kHz | `speech.js`                                           |
+| `core/src/focus.rs`                                           | Who has the keyboard, and what the shortcut does             | new                                                   |
+| `core/src/controls.rs`                                        | Which button a name means                                    | `controls/map.js`                                     |
+| `core/src/secrets.rs`                                         | What to cover in a picture                                   | new                                                   |
+| `core/src/stream.rs`                                          | Reading an answer while it arrives                           | `chat-stream.js`                                      |
+| `core/src/pointer.rs`                                         | The way Flash's pointer moves                                | new                                                   |
+| `core/src/asks.rs`                                            | "Tell me when…", "Undo this task"                            | new                                                   |
+| `core/src/flows.rs`, `src/teach.rs`                           | Tasks you show once                                          | new                                                   |
+| `core/src/history.rs`                                         | The list of tasks and the report                             | new                                                   |
+| `core/src/spanish.rs`, `core/src/words.rs`, `core/src/es.txt` | Spanish commands and messages                                | new                                                   |
+| `core/src/taps.rs`                                            | Shortcuts made only of modifier keys                         | new                                                   |
+| `core/src/agent.rs`                                           | Instructions, messages, replies, the `desktop` tool          | `openai.js`, `chat-completions.js`, `conversation.js` |
+| `src/engine.rs`                                               | The ask → check → act loop, stop and takeover                | `main.js` (execute)                                   |
+| `src/engine/ask.rs`                                           | Requests to an OpenAI-compatible service, and starting early | `chat-completions.js`                                 |
+| `src/engine/act.rs`                                           | One step: aim, check, ask, do it, look again, undo           | `controls/guard.js`                                   |
+| `src/engine/watch.rs`, `src/engine/flow.rs`                   | Waiting for something, and repeating a task                  | new                                                   |
+| `src/platform/mac/ax.rs`                                      | Buttons, fields and texts through Accessibility              | `controls/mac.js`                                     |
+| `src/engine/chatgpt.rs`                                       | Requests through ChatGPT                                     | `codex.js`                                            |
+| `src/codex.rs`                                                | Installing and running Codex                                 | `connector.js`, `codex.js`                            |
+| `src/voice.rs`, `src/voice/apple.rs`                          | Microphone permission, recording, speech to text             | `speech.js`, `whisper.js`, `permissions.js`           |
+| `src/modifiers.rs`                                            | Watching for modifier-key taps                               | new                                                   |
+| `src/review_window.rs`                                        | The approval window                                          | `controls/review-preload.js`                          |
+| `src/platform/mac.rs`                                         | Mouse, keyboard, scroll, front app, permissions              | `native.js`                                           |
+| `src/capture.rs`                                              | Screenshots                                                  | renderer capture in `main.js`                         |
+| `src/store.rs`                                                | `preferences.json` and the Keychain                          | `settings.js`                                         |
+| `src/lib.rs`                                                  | Windows, tray, shortcut, open at login, the bridge           | `main.js`, `setup-window.js`                          |
+| `bridge/*.js`                                                 | `window.sky` for each window                                 | `preload.js`, `setup-preload.js`                      |
 
 ## What stays the same
 
 - **Each window keeps its own list.** The bar, setup and approval windows can each call only the names their Electron preload allowed. Rust checks the window's label on every call.
 - **Only a real person can approve.** That means a real click on the approval window, or ⌘⇧↩ after the text has been read and at least 400 ms after the window appeared. The approval window stays out of screenshots. After 24 s with no answer, the action is cancelled.
-- **The whole batch is checked first.** A batch is validated before the first step. Before any input, Flash rechecks cancellation, focus, typing, the mouse and the target on screen. Moving the mouse or typing takes over and stops Flash.
+- **Every step is checked before it runs.** With ChatGPT, the whole batch is checked before the first step. When steps start early, each one is checked on its own, and a wrong one stops the rest. Before any input, Flash rechecks cancellation, focus, typing, the mouse and the target on screen. Moving the mouse or typing takes over and stops Flash.
 - **Keys stay out of reach.**
   - Keys live in the macOS Keychain (service `app.flash.desktop`), and `preferences.json` only notes that one exists.
   - At start, Flash removes `*_API_KEY` variables from its own environment, so apps it opens don't inherit them.
   - A key for your own server only works with the address it was saved for.
+- **Some things always ask.** Paying, typing into a password field and signing ask even with "Never".
 - **No shell.** Apps, folders and websites open through `/usr/bin/open`, with fixed names or a checked site name. Other screen text and model replies never reach a command line.
 - **No page can use the microphone or camera.** Voice records in Rust; every window refuses a page's request.
 - **Sound goes to Apple only if you turn on "Use Apple's online recognition"**, and only for a language the Mac has no speech model for. System Settings pages that setup can open are a fixed list in Rust.
@@ -142,10 +181,10 @@ cd src-tauri/core && cargo test
 
 These show a "not in the Rust build yet" message or are hidden:
 
-- Spoken replies, answering a question by voice, and AI services that hear you directly (OpenAI Realtime, Gemini Live, MiniCPM Live). Voice always turns speech into text on the Mac first.
+- Answering a question by voice, and AI services that hear you directly (OpenAI Realtime, Gemini Live, MiniCPM Live). Voice always turns speech into text on the Mac first.
 - AI running on this Mac: Flash on this Mac, Ollama, MonstarX Studio.
-- The numbered controls map (Accessibility tree), on-screen labels and OCR.
-- Updates, recording, workflows, the coach and helper windows, and other languages. The Rust build uses English only.
+- Numbers on buttons, and on-screen labels.
+- Updates, recording, typed workflows, the coach and helper windows, and Korean and Chinese.
 - Checking which of a service's models can see pictures.
 - Windows and Linux.
 - Your settings and keys from the Electron build aren't copied over. Set Flash up again once.
@@ -158,11 +197,13 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 79 passed.
+- `cargo test` in `core`: 119 passed. `cargo test -p flash`: 3 passed, with a slow stand-in server that shows the first step running before the answer ends.
+- `npm run check`: formatting and all tests of the shared pages.
+- Every new page in English and Spanish in Chromium, with made-up data.
 - Prettier on the changed pages and bridges: clean.
 - The Linux build, run in a virtual display: the setup screen, the bar and its icon, typing in the bar, dragging the bar by its text field (the text is kept and the bar stays put while typing, hiding and opening again), and the voice check screen with a simulated missing speech model. Linux uses WebKitGTK, not the Mac's WebKit, so this doesn't prove the Mac behaves the same.
 
-Not run yet: real input, screen capture, the Keychain, ChatGPT sign-in, voice and a live AI request. These need a Mac.
+Not run yet: real input, background work, clicking by name, covering passwords, undo, "Tell me when…", Show it once, reading aloud, screen capture, the Keychain, ChatGPT sign-in, voice and a live AI request. These need a Mac.
 
 New dependencies since phase 1: `sha2`, `flate2` and `tar` (checking and unpacking Codex), and `objc2-speech`, `objc2-avf-audio`, `objc2-av-foundation` and `block2` (Apple's speech recognition and microphone permission).
 

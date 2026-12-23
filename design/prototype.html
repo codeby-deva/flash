@@ -1524,6 +1524,37 @@
         width: 34px;
         transform-origin: 6px 5px;
       }
+      .shot {
+        background: var(--color-daylight);
+        border-radius: var(--radius-control);
+        height: 176px;
+        margin: 4px 0;
+        overflow: hidden;
+        padding: 16px 26px;
+      }
+      .shotw {
+        background: #fff;
+        border-radius: var(--radius-control);
+        display: grid;
+        gap: 11px;
+        height: 144px;
+        padding: 16px;
+        align-content: start;
+      }
+      .shotw > * {
+        background: #dbe6f4;
+        border-radius: 4px;
+        height: 11px;
+      }
+      .shotw b {
+        background: #9fb6d6;
+        width: 40%;
+      }
+      .shotw u {
+        background: #101418;
+        height: 20px;
+        width: 62%;
+      }
       .ring {
         position: absolute;
         inset: -9px;
@@ -4335,6 +4366,56 @@
             `${link("What you can say", "Quick commands that skip your AI", "", 'data-pg="cmds"')}${link("Instructions", "How Flash should work with you", "", 'data-pg="inst"')}${line("Slower mouse", "So you can follow along", sw(S.set.slow, "slow", "Slower mouse"))}${line("Share button names", "Helps your AI find things. Names can include private text.", sw(S.set.names, "names", "Share button names"))}${link("Updates", "Up to date", "", 'data-pg="upd"')}${link("Set up again", "", "", 'data-go="welcome"')}`,
           );
         },
+        hist() {
+          return page(
+            "History",
+            `${line("Keep a history", "On this Mac only. Never what you typed.", sw(true, "hist", "Keep a history"))}${link("What your AI saw", "The last picture, as it was sent", "", 'data-pg="seen"')}<div class="lab">Tasks</div>${[
+              ["Reply to Ana that Friday works", "Today, 9:41", "Done"],
+              ["Turn on Do Not Disturb", "Today, 9:12", "Done"],
+              ["Find the invoice from March", "Yesterday, 17:30", "Paused"],
+            ]
+              .map(([a, b, c]) => link(a, b, c, 'data-pg="task"'))
+              .join(
+                "",
+              )}<div class="two" style="padding:10px 0 8px">${b1("Delete all", 'data-pg="hist"')}</div>`,
+          );
+        },
+        task() {
+          const did = (k, a, b, c) =>
+            `<div class="ln"><span class="st ${k}"></span><div>${a}<small>${b}</small></div><span class="r">${c}</span></div>`;
+          return page(
+            "Task",
+            `<b class="sh">Reply to Ana that Friday works</b><p class="tip">Today, 9:41. Took 6 s.</p>${did("ok", "Opened Messages", "", "Changed")}${did("ok", "Typed 18 characters", "Message · Messages", "Checked")}${did("ok", "Clicked “Send”", "Messages", "Changed")}<p class="tip">ChatGPT got 3 pictures and used 9,120 tokens.</p><div class="two" style="padding:4px 0 8px">${b1("Undo", 'data-pg="hist"')}${b2("Do it again", 'data-pg="hist"')}</div>`,
+            "hist",
+          );
+        },
+        seen() {
+          return page(
+            "What your AI saw",
+            `<div class="shot"><div class="shotw"><b></b><i></i><i></i><u></u><i></i></div></div><p class="tip">Sent to ChatGPT, today at 9:41. Flash forgets it when it closes.</p><p class="tip" style="color:var(--color-ok)">1 private place was covered first.</p>`,
+            "hist",
+          );
+        },
+        priv() {
+          return page(
+            "Privacy",
+            `<p class="tip">Passwords, card numbers and codes are covered in every picture. Flash can miss one, so close what must stay private.</p>${line("Show only one app", "Your AI sees just the app you ask about", sw(false, "one", "Show only one app"))}<div class="lab">Apps your AI never sees</div>${line("Passwords", "", '<span class="btn sec sm">Remove</span>')}${line("Mail", "", '<span class="btn sec sm">Remove</span>')}<div class="two" style="padding:10px 0 8px">${b1("Add an app", 'data-pg="priv"')}</div>`,
+          );
+        },
+        teach() {
+          return page(
+            "Show it once",
+            `<p class="tip">Do a task yourself, and Flash can repeat it without your AI. It keeps button names and what you type on this Mac, never passwords.</p>${line("Morning report", "6 steps in Mail, Numbers", '<span class="btn sec sm">Delete</span>')}<div class="lab">New task</div><input class="find" aria-label="Name" placeholder="Morning report"><div class="two" style="padding:10px 0 8px">${b2("Start", 'data-pg="teach"')}</div>`,
+            "more",
+          );
+        },
+        note() {
+          return page(
+            "Notes for apps",
+            `<p class="tip">Sent to ${S.ai} only when you ask for something in that app. Don’t put passwords here.</p><div class="lab">Mail</div><textarea class="area" aria-label="Mail">Sign with “Best, Alex”. Never use Reply All.</textarea><div class="two" style="padding:10px 0 8px">${b2("Save", 'data-pg="more"')}</div>`,
+            "more",
+          );
+        },
         cmds() {
           return page(
             "What you can say",
@@ -5861,6 +5942,42 @@
               "More",
               "Everything most people never need.",
               () => sett("more"),
+            ],
+            [
+              "settings-history",
+              "History",
+              "Only in the Rust build. Every task, and whether it worked.",
+              () => sett("hist"),
+            ],
+            [
+              "settings-task",
+              "Task",
+              "Each step says how sure Flash is, never what was typed.",
+              () => sett("task"),
+            ],
+            [
+              "settings-seen",
+              "What your AI saw",
+              "The exact picture, who got it and what was covered.",
+              () => sett("seen"),
+            ],
+            [
+              "settings-privacy",
+              "Privacy",
+              "What is always covered, and what more to hide.",
+              () => sett("priv"),
+            ],
+            [
+              "settings-teach",
+              "Show it once",
+              "Says what is kept before it starts.",
+              () => sett("teach"),
+            ],
+            [
+              "settings-notes",
+              "Notes for apps",
+              "Says who gets them and when.",
+              () => sett("note"),
             ],
             [
               "settings-commands",

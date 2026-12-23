@@ -139,7 +139,8 @@ pub struct Proposal<'a> {
     pub hand: bool,
 }
 
-pub fn question(p: &Proposal, voice: bool, keys: &str, mac: bool) -> Question {
+pub fn question(p: &Proposal, voice: bool, keys: &str, mac: bool, language: &str) -> Question {
+    let t = |text: &str| crate::words::say(language, text);
     let step = p.step;
     let action = step.action.as_str();
     let click = step.is_click();
@@ -147,16 +148,16 @@ pub fn question(p: &Proposal, voice: bool, keys: &str, mac: bool) -> Question {
     let pressing = || {
         let keys = key_names(step.text(), mac);
         if where_.is_empty() {
-            format!("Flash will press {keys}.")
+            t(&format!("Flash will press {keys}."))
         } else {
-            format!("Flash will press {keys} in {where_}.")
+            t(&format!("Flash will press {keys} in {where_}."))
         }
     };
     let clicking = |name: &str| {
         if where_.is_empty() {
-            format!("Flash will click “{name}”.")
+            t(&format!("Flash will click “{name}”."))
         } else {
-            format!("Flash will click “{name}” in {where_}.")
+            t(&format!("Flash will click “{name}” in {where_}."))
         }
     };
     let effect = || -> String {
@@ -169,13 +170,13 @@ pub fn question(p: &Proposal, voice: bool, keys: &str, mac: bool) -> Question {
         if let Some(name) = p.item {
             return clicking(&visible(name));
         }
-        "Flash can’t read what this button does. Check the picture first.".into()
+        t("Flash can’t read what this button does. Check the picture first.")
     };
     let in_app = || {
         if where_.is_empty() {
             String::new()
         } else {
-            format!("In {where_}.")
+            t(&format!("In {where_}."))
         }
     };
     let (title, details, no): (String, String, &str) = match p.kind {
@@ -208,15 +209,15 @@ pub fn question(p: &Proposal, voice: bool, keys: &str, mac: bool) -> Question {
                 step.seconds.unwrap_or(0.0) as i64
             ),
             if mac {
-                "Video only, no sound. It saves to your Movies folder.".into()
+                t("Video only, no sound. It saves to your Movies folder.")
             } else {
-                "Video only, no sound. It saves to your Videos folder.".into()
+                t("Video only, no sound. It saves to your Videos folder.")
             },
             "Cancel",
         ),
         _ if action == "copy_region" => (
             "Copy a picture of your screen?".into(),
-            "It replaces what’s on your clipboard.".into(),
+            t("It replaces what’s on your clipboard."),
             "Cancel",
         ),
         _ if action == "type" => ("Type this?".into(), effect(), "Cancel"),
@@ -233,7 +234,7 @@ pub fn question(p: &Proposal, voice: bool, keys: &str, mac: bool) -> Question {
                     _ => "Click",
                 };
                 let details = if p.kind == Some("agree") {
-                    "This can give access or accept terms.".into()
+                    t("This can give access or accept terms.")
                 } else {
                     in_app()
                 };
@@ -242,6 +243,7 @@ pub fn question(p: &Proposal, voice: bool, keys: &str, mac: bool) -> Question {
             None => ("Click here?".into(), effect(), "Cancel"),
         },
     };
+    let (title, no) = (t(&title), t(no));
     let spoken = voice && !p.hand;
     let how = if p.hand {
         if keys.is_empty() {
@@ -259,9 +261,9 @@ pub fn question(p: &Proposal, voice: bool, keys: &str, mac: bool) -> Question {
     Question {
         title,
         details,
-        no: no.into(),
-        yes: "Allow".into(),
-        how,
+        no,
+        yes: t("Allow"),
+        how: t(&how),
         spoken,
         click,
     }
@@ -438,6 +440,7 @@ mod tests {
             false,
             "⌘ ⇧ Return",
             true,
+            "en",
         );
         assert_eq!(q.title, "Send this?");
         assert_eq!(
@@ -462,8 +465,34 @@ mod tests {
             false,
             "",
             true,
+            "en",
         );
         assert_eq!(q.title, "Press ⌘ ⇧ T?");
+        // In Spanish, only Flash's own words change.
+        let q = question(
+            &Proposal {
+                step: &click(500.0, 500.0),
+                item: Some("Delete all"),
+                kind: Some("delete"),
+                app: Some("Notes"),
+                words: "",
+                hand: false,
+            },
+            false,
+            "⌘ ⇧ Return",
+            true,
+            "es",
+        );
+        assert_eq!(
+            [&q.title, &q.details, &q.no, &q.yes, &q.how],
+            [
+                "¿Borrar esto?",
+                "Flash hará clic en “Delete all” en Notes.",
+                "Conservarlo",
+                "Permitir",
+                "⌘ ⇧ Return permite. Esc cancela.",
+            ]
+        );
     }
 
     #[test]

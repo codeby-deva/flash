@@ -118,11 +118,60 @@ fn bridge(role: &str) -> String {
     BRIDGE.replace("__ROLE__", role)
 }
 
+/// A message from Flash itself in the language the person chose.
+pub(crate) fn words(app: &AppHandle, text: &str) -> String {
+    flash_core::words::say(with_store(app, ui_language), text)
+}
+
+/// The words of a message to a page: its title, text and button labels. An
+/// answer from the AI is only changed when it is a word of Flash's own.
+fn worded(language: &str, mut data: Value) -> Value {
+    if language == "en" {
+        return data;
+    }
+    let reply = data["kind"] == "reply";
+    let say = |text: &str| {
+        if reply {
+            flash_core::words::exact(language, text)
+        } else {
+            flash_core::words::say(language, text)
+        }
+    };
+    match &mut data {
+        Value::String(text) => *text = say(text),
+        Value::Object(fields) => {
+            for (name, value) in fields.iter_mut() {
+                match name.as_str() {
+                    "title" | "text" | "label" | "problem" | "reason" => {
+                        if let Value::String(text) = value {
+                            *text = say(text);
+                        }
+                    }
+                    "notice" | "left" | "right" => *value = worded(language, value.take()),
+                    _ => {}
+                }
+            }
+        }
+        _ => {}
+    }
+    data
+}
+
 pub(crate) fn ui(app: &AppHandle, name: &str, data: Value) {
+    let data = if ["status", "end"].contains(&name) {
+        worded(with_store(app, ui_language), data)
+    } else {
+        data
+    };
     let _ = app.emit_to("bar", "ui", json!([name, data]));
 }
 
 pub(crate) fn setup_send(app: &AppHandle, name: &str, data: Value) {
+    let data = if name == "heard" && data["failed"] == true {
+        worded(with_store(app, ui_language), data)
+    } else {
+        data
+    };
     let _ = app.emit_to("setup", "setup", json!([name, data]));
 }
 
@@ -1250,6 +1299,11 @@ fn change(app: &AppHandle, name: &str, value: Value) -> Result<Value, String> {
         engine(app).stop("");
         engine(app).forget();
     }
+    if name == "uiLanguage" {
+        if let (Some(icon), Ok(menu)) = (app.tray_by_id("flash"), tray_menu(app)) {
+            let _ = icon.set_menu(Some(menu));
+        }
+    }
     refresh(app);
     Ok(settings(app))
 }
@@ -1765,7 +1819,7 @@ async fn sky(
     args: Vec<Value>,
 ) -> Result<Value, String> {
     let label = webview_window.label().to_string();
-    match (label.as_str(), kind.as_str()) {
+    let result = match (label.as_str(), kind.as_str()) {
         ("bar", "send") if BAR_SEND.contains(&name.as_str()) => {
             bar_send(&app, &name, &args);
             Ok(Value::Null)
@@ -1781,7 +1835,8 @@ async fn sky(
             setup_invoke(&app, &name, &args).await
         }
         _ => Err("Unknown window.".into()),
-    }
+    };
+    result.map_err(|problem| words(&app, &problem))
 }
 
 /// Only the open approval window can use this.
@@ -1795,22 +1850,26 @@ fn review(
     review_window::handle(&app, webview_window.label(), &kind, &value)
 }
 
-fn tray(app: &AppHandle) -> tauri::Result<()> {
-    let show_item = MenuItem::with_id(app, "show", "Ask Flash", true, None::<&str>)?;
-    let settings_item = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
-    let stop_item = MenuItem::with_id(app, "stop", "Stop", true, None::<&str>)?;
+fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let show_item = MenuItem::with_id(app, "show", words(app, "Ask Flash"), true, None::<&str>)?;
+    let settings_item =
+        MenuItem::with_id(app, "settings", words(app, "Settings…"), true, None::<&str>)?;
+    let stop_item = MenuItem::with_id(app, "stop", words(app, "Stop"), true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit Flash", true, None::<&str>)?;
-    let menu = Menu::with_items(
+    let quit = MenuItem::with_id(app, "quit", words(app, "Quit Flash"), true, None::<&str>)?;
+    Menu::with_items(
         app,
         &[&show_item, &settings_item, &stop_item, &separator, &quit],
-    )?;
+    )
+}
+
+fn tray(app: &AppHandle) -> tauri::Result<()> {
     TrayIconBuilder::with_id("flash")
         .icon_templated(tauri::image::Image::from_bytes(include_bytes!(
             "../icons/tray.png"
         ))?)
         .tooltip("Flash")
-        .menu(&menu)
+        .menu(&tray_menu(app)?)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "show" => open(app),
             "settings" => {

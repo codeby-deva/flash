@@ -340,7 +340,7 @@ pub fn say(app: &AppHandle, text: &str) {
         return;
     }
     // Two or three sentences are enough to listen to.
-    let text: String = text
+    let text: String = crate::words(app, text)
         .replace("**", "")
         .chars()
         .take(400)

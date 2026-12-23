@@ -19,6 +19,8 @@ pub mod presets;
 pub mod providers;
 pub mod review;
 pub mod secrets;
+pub mod spanish;
 pub mod speech;
 pub mod stream;
 pub mod taps;
+pub mod words;

@@ -2,7 +2,7 @@
 
 # Every screen
 
-106 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+112 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
 - [Choose your AI](#choose-your-ai) (16)
@@ -11,7 +11,7 @@
 - [The bar](#the-bar) (11)
 - [Asking first](#asking-first) (8)
 - [On screen marks](#on-screen-marks) (4)
-- [Settings](#settings) (18)
+- [Settings](#settings) (24)
 - [Menus](#menus) (6)
 - [When something is off](#when-something-is-off) (14)
 - [Updates](#updates) (5)
@@ -464,6 +464,42 @@
 `settings-more` · Everything most people never need.
 
 <img src="screens/settings-more.jpg" width="500" alt="More" />
+
+### History
+
+`settings-history` · Only in the Rust build. Every task, and whether it worked.
+
+<img src="screens/settings-history.jpg" width="500" alt="History" />
+
+### Task
+
+`settings-task` · Each step says how sure Flash is, never what was typed.
+
+<img src="screens/settings-task.jpg" width="500" alt="Task" />
+
+### What your AI saw
+
+`settings-seen` · The exact picture, who got it and what was covered.
+
+<img src="screens/settings-seen.jpg" width="500" alt="What your AI saw" />
+
+### Privacy
+
+`settings-privacy` · What is always covered, and what more to hide.
+
+<img src="screens/settings-privacy.jpg" width="500" alt="Privacy" />
+
+### Show it once
+
+`settings-teach` · Says what is kept before it starts.
+
+<img src="screens/settings-teach.jpg" width="500" alt="Show it once" />
+
+### Notes for apps
+
+`settings-notes` · Says who gets them and when.
+
+<img src="screens/settings-notes.jpg" width="500" alt="Notes for apps" />
 
 ### What you can say
 

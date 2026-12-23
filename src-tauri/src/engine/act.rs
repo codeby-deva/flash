@@ -780,6 +780,7 @@ impl Engine {
                     "Ctrl + Shift + Enter"
                 },
                 cfg!(target_os = "macos"),
+                crate::with_store(&self.app, crate::ui_language),
             );
             let picture = review::decode(&frame).map(|image| {
                 let (patch, marker) = review::region(&image, step);

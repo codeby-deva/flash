@@ -714,9 +714,13 @@ pub fn local(input: &str, language: &str, mac: bool) -> Option<Step> {
         text.clone(),
     ] {
         if let Some(c) = press_key.captures(&candidate) {
-            let chord = normalize_shortcut(&c[1]);
-            if is_chord(&chord) {
-                return Some(press(&chord));
+            // People say “Command A”, without a plus.
+            let spaced = c[1].split_whitespace().collect::<Vec<_>>().join("+");
+            for keys in [&c[1], spaced.as_str()] {
+                let chord = normalize_shortcut(keys);
+                if is_chord(&chord) {
+                    return Some(press(&chord));
+                }
             }
         }
     }
@@ -743,6 +747,8 @@ impl LocalCommands {
         self.previous = None;
     }
     pub fn matches(&mut self, input: &str, language: &str, mac: bool) -> Option<Step> {
+        let spanish = crate::spanish::english(input);
+        let input = spanish.as_deref().unwrap_or(input);
         let previous = self.previous.take();
         if let Some((at, direction)) = previous {
             static MORE: OnceLock<Regex> = OnceLock::new();
@@ -1115,5 +1121,14 @@ mod tests {
         ] {
             assert!(!valid_name(bad), "{bad}");
         }
+    }
+
+    #[test]
+    fn keys_can_be_said_without_a_plus() {
+        for text in ["Press Command A", "press command+a"] {
+            assert_eq!(local(text, "en", true).unwrap().text(), "primary+a");
+        }
+        assert!(local("press send now", "en", true).is_none());
+        assert!(local("press a b", "en", true).is_none());
     }
 }

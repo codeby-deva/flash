@@ -795,6 +795,101 @@ const korean = {
     "표시된 항목을 해결하세요. Flash가 자동으로 다시 확인합니다.",
   "Check again": "다시 확인",
   "Microphone and permissions": "마이크 및 권한",
+  "Read answers aloud": "답변을 소리 내어 읽기",
+  "With a voice from your Mac": "Mac에 있는 음성으로",
+  "Payments, passwords and signatures still ask.":
+    "결제, 비밀번호, 서명은 계속 물어봅니다.",
+  "A wrong click could send or delete something. Stop still works at any time.":
+    "잘못된 클릭으로 무언가 보내거나 삭제될 수 있습니다. 중지는 언제든 됩니다.",
+  "Only payments, passwords and signatures": "결제, 비밀번호, 서명만",
+  "Typed {count} characters": "{count}자 입력함",
+  "Pressed {keys}": "{keys} 누름",
+  "Opened {name}": "{name} 열었음",
+  Scrolled: "스크롤함",
+  "Took a screenshot": "스크린샷 찍음",
+  "Moved the pointer": "포인터 옮김",
+  "Clicked “{name}”": "“{name}” 클릭함",
+  Clicked: "클릭함",
+  History: "기록",
+  "What Flash did and what your AI saw": "Flash가 한 일과 AI가 본 것",
+  Privacy: "개인정보 보호",
+  "Your AI sees one app": "AI는 앱 하나만 봅니다",
+  "Hidden apps: {count}": "숨긴 앱: {count}",
+  "Passwords are covered": "비밀번호는 가려집니다",
+  "Show it once": "한 번 보여주기",
+  "Do a task, and Flash can repeat it": "작업을 해 보이면 Flash가 반복합니다",
+  "Notes for apps": "앱별 메모",
+  "What your AI should know there": "그 앱에서 AI가 알아야 할 것",
+  "App language": "앱 언어",
+  "Work in the background": "백그라운드에서 작업",
+  "You use another app, and Flash goes on in the first one":
+    "다른 앱을 쓰는 동안 Flash는 처음 앱에서 계속합니다",
+  "Practice mode": "연습 모드",
+  "Flash shows what it would do and clicks nothing":
+    "Flash가 할 일을 보여주기만 하고 클릭하지 않습니다",
+  "Copy a report": "보고서 복사",
+  "For help with a problem. Nothing private is in it.":
+    "문제 해결용입니다. 개인적인 내용은 없습니다.",
+  "Copied. Paste it where you ask.":
+    "복사했습니다. 도움을 청할 곳에 붙여넣으세요.",
+  "Plan used": "요금제 사용량",
+  "{count}% this week": "이번 주 {count}%",
+  "{count}% now": "지금 {count}%",
+  "Waiting in {app}": "{app}에서 기다리는 중",
+  "What your AI saw": "AI가 본 것",
+  "The last picture, as it was sent": "마지막으로 보낸 그림 그대로",
+  Tasks: "작업",
+  "Nothing yet.": "아직 없습니다.",
+  "Delete all": "모두 삭제",
+  "Keep a history": "기록 남기기",
+  "On {computer} only. Never what you typed.":
+    "{computer}에만 남습니다. 입력한 내용은 저장하지 않습니다.",
+  "Took {count} s": "{count}초 걸림",
+  "Flash did nothing on the screen.": "Flash가 화면에서 한 일이 없습니다.",
+  "{service} got {count} pictures.":
+    "{service}에 그림 {count}장이 전송되었습니다.",
+  "Tokens used: {count}.": "사용한 토큰: {count}.",
+  "It cost {price}.": "비용은 {price}입니다.",
+  Undo: "실행 취소",
+  "Do it again": "다시 하기",
+  "The picture your AI got": "AI가 받은 그림",
+  "Sent to {service}, {time}. Flash forgets it when it closes.":
+    "{service}에 보냄, {time}. Flash를 닫으면 지워집니다.",
+  "Private places covered first: {count}.": "먼저 가린 개인 정보: {count}곳.",
+  "Passwords, card numbers and codes are covered in every picture. Flash can miss one, so close what must stay private.":
+    "모든 그림에서 비밀번호, 카드 번호, 코드를 가립니다. Flash가 놓칠 수 있으니 꼭 숨겨야 할 것은 닫아 두세요.",
+  "Show only one app": "앱 하나만 보여주기",
+  "Your AI sees just the app you ask about": "AI는 요청한 앱만 봅니다",
+  "Apps your AI never sees": "AI가 절대 보지 않는 앱",
+  "None yet.": "아직 없습니다.",
+  Remove: "제거",
+  "Add an app": "앱 추가",
+  "Choose an app": "앱 선택",
+  "Apps that are open now.": "지금 열려 있는 앱입니다.",
+  "Open the app first, then come back.": "먼저 앱을 연 다음 돌아오세요.",
+  "Sent to {service} only when you ask for something in that app. Don’t put passwords here.":
+    "그 앱에서 무언가 요청할 때만 {service}(으)로 전송됩니다. 비밀번호는 적지 마세요.",
+  "For example: never use Reply All.": "예: 전체 답장은 쓰지 마세요.",
+  "For example: Morning report": "예: 아침 보고",
+  "Watching. Press Stop when you’re done.":
+    "보고 있습니다. 끝나면 중지를 누르세요.",
+  "Do a task yourself, and Flash can repeat it without your AI. It keeps button names and what you type on {computer}, never passwords.":
+    "직접 작업을 하면 Flash가 AI 없이 반복할 수 있습니다. 버튼 이름과 입력한 내용은 {computer}에만 저장되고 비밀번호는 저장하지 않습니다.",
+  "Steps: {count} · {apps}": "단계: {count} · {apps}",
+  Delete: "삭제",
+  "New task": "새 작업",
+  "Say or type its name later to run it.":
+    "나중에 이름을 말하거나 입력하면 실행됩니다.",
+  Start: "시작",
+  Task: "작업",
+  Checked: "확인됨",
+  Changed: "바뀜",
+  "Not sure": "확실하지 않음",
+  "Only shown": "보여주기만 함",
+  Answered: "답변함",
+  "Didn’t work": "실패함",
+  "Watches for you": "대신 지켜봅니다",
+  "What Flash typed": "Flash가 입력한 것",
 };
 
 const simplifiedChinese = {
@@ -1598,6 +1693,97 @@ const simplifiedChinese = {
     "修复标出的项目。Flash 会自动重新检查。",
   "Check again": "重新检查",
   "Microphone and permissions": "麦克风和权限",
+  "Read answers aloud": "朗读回答",
+  "With a voice from your Mac": "使用 Mac 自带的声音",
+  "Payments, passwords and signatures still ask.": "付款、密码和签名仍会询问。",
+  "A wrong click could send or delete something. Stop still works at any time.":
+    "点错可能会发送或删除内容。随时可以停止。",
+  "Only payments, passwords and signatures": "仅付款、密码和签名",
+  "Typed {count} characters": "输入了 {count} 个字符",
+  "Pressed {keys}": "按了 {keys}",
+  "Opened {name}": "打开了 {name}",
+  Scrolled: "滚动了页面",
+  "Took a screenshot": "截了图",
+  "Moved the pointer": "移动了指针",
+  "Clicked “{name}”": "点击了“{name}”",
+  Clicked: "点击了",
+  History: "历史记录",
+  "What Flash did and what your AI saw": "Flash 做了什么，AI 看到了什么",
+  Privacy: "隐私",
+  "Your AI sees one app": "AI 只看到一个 App",
+  "Hidden apps: {count}": "隐藏的 App：{count}",
+  "Passwords are covered": "密码会被遮住",
+  "Show it once": "演示一次",
+  "Do a task, and Flash can repeat it": "做一遍，Flash 就能重复",
+  "Notes for apps": "App 备注",
+  "What your AI should know there": "AI 在那里应该知道的事",
+  "App language": "App 语言",
+  "Work in the background": "在后台工作",
+  "You use another app, and Flash goes on in the first one":
+    "你用别的 App，Flash 在原来的 App 里继续",
+  "Practice mode": "练习模式",
+  "Flash shows what it would do and clicks nothing":
+    "Flash 只演示会做什么，不会点击",
+  "Copy a report": "复制报告",
+  "For help with a problem. Nothing private is in it.":
+    "用于求助，不含隐私内容。",
+  "Copied. Paste it where you ask.": "已复制。粘贴到你求助的地方。",
+  "Plan used": "套餐用量",
+  "{count}% this week": "本周 {count}%",
+  "{count}% now": "当前 {count}%",
+  "Waiting in {app}": "正在 {app} 中等待",
+  "What your AI saw": "AI 看到的画面",
+  "The last picture, as it was sent": "最近一张图片，与发送时一致",
+  Tasks: "任务",
+  "Nothing yet.": "还没有。",
+  "Delete all": "全部删除",
+  "Keep a history": "保留历史记录",
+  "On {computer} only. Never what you typed.":
+    "只保存在{computer}上，绝不保存输入的内容。",
+  "Took {count} s": "用时 {count} 秒",
+  "Flash did nothing on the screen.": "Flash 没有在屏幕上操作。",
+  "{service} got {count} pictures.": "{service} 收到了 {count} 张图片。",
+  "Tokens used: {count}.": "使用的令牌：{count}。",
+  "It cost {price}.": "费用为 {price}。",
+  Undo: "撤销",
+  "Do it again": "再做一次",
+  "The picture your AI got": "AI 收到的图片",
+  "Sent to {service}, {time}. Flash forgets it when it closes.":
+    "已发送给 {service}，{time}。Flash 关闭后就会忘记。",
+  "Private places covered first: {count}.":
+    "发送前遮住的隐私位置：{count} 处。",
+  "Passwords, card numbers and codes are covered in every picture. Flash can miss one, so close what must stay private.":
+    "每张图片中的密码、卡号和验证码都会被遮住。Flash 可能会漏掉，请关闭必须保密的内容。",
+  "Show only one app": "只显示一个 App",
+  "Your AI sees just the app you ask about": "AI 只看到你所说的那个 App",
+  "Apps your AI never sees": "AI 永远看不到的 App",
+  "None yet.": "还没有。",
+  Remove: "移除",
+  "Add an app": "添加 App",
+  "Choose an app": "选择 App",
+  "Apps that are open now.": "现在打开的 App。",
+  "Open the app first, then come back.": "请先打开 App，再回到这里。",
+  "Sent to {service} only when you ask for something in that app. Don’t put passwords here.":
+    "只有你在该 App 中提出请求时才会发送给 {service}。不要在这里写密码。",
+  "For example: never use Reply All.": "例如：不要使用“全部回复”。",
+  "For example: Morning report": "例如：早间报告",
+  "Watching. Press Stop when you’re done.": "正在观看。完成后请按停止。",
+  "Do a task yourself, and Flash can repeat it without your AI. It keeps button names and what you type on {computer}, never passwords.":
+    "你亲自做一遍，Flash 就能在不用 AI 的情况下重复。按钮名称和输入的内容保存在{computer}上，绝不保存密码。",
+  "Steps: {count} · {apps}": "步骤：{count} · {apps}",
+  Delete: "删除",
+  "New task": "新任务",
+  "Say or type its name later to run it.": "以后说出或输入它的名称即可运行。",
+  Start: "开始",
+  Task: "任务",
+  Checked: "已核实",
+  Changed: "有变化",
+  "Not sure": "不确定",
+  "Only shown": "仅演示",
+  Answered: "已回答",
+  "Didn’t work": "未成功",
+  "Watches for you": "替你留意",
+  "What Flash typed": "Flash 输入的内容",
 };
 
 const traditionalChinese = {
@@ -2402,16 +2588,986 @@ const traditionalChinese = {
     "修正標出的項目。Flash 會自動重新檢查。",
   "Check again": "重新檢查",
   "Microphone and permissions": "麥克風和權限",
+  "Read answers aloud": "朗讀回答",
+  "With a voice from your Mac": "使用 Mac 內建的聲音",
+  "Payments, passwords and signatures still ask.": "付款、密碼和簽名仍會詢問。",
+  "A wrong click could send or delete something. Stop still works at any time.":
+    "點錯可能會傳送或刪除內容。隨時可以停止。",
+  "Only payments, passwords and signatures": "僅付款、密碼和簽名",
+  "Typed {count} characters": "輸入了 {count} 個字元",
+  "Pressed {keys}": "按了 {keys}",
+  "Opened {name}": "打開了 {name}",
+  Scrolled: "捲動了頁面",
+  "Took a screenshot": "擷取了畫面",
+  "Moved the pointer": "移動了指標",
+  "Clicked “{name}”": "點擊了「{name}」",
+  Clicked: "點擊了",
+  History: "歷史記錄",
+  "What Flash did and what your AI saw": "Flash 做了什麼，AI 看到了什麼",
+  Privacy: "隱私",
+  "Your AI sees one app": "AI 只看到一個 App",
+  "Hidden apps: {count}": "隱藏的 App：{count}",
+  "Passwords are covered": "密碼會被遮住",
+  "Show it once": "示範一次",
+  "Do a task, and Flash can repeat it": "做一遍，Flash 就能重複",
+  "Notes for apps": "App 備註",
+  "What your AI should know there": "AI 在那裡應該知道的事",
+  "App language": "App 語言",
+  "Work in the background": "在背景工作",
+  "You use another app, and Flash goes on in the first one":
+    "你用別的 App，Flash 在原來的 App 裡繼續",
+  "Practice mode": "練習模式",
+  "Flash shows what it would do and clicks nothing":
+    "Flash 只示範會做什麼，不會點擊",
+  "Copy a report": "複製報告",
+  "For help with a problem. Nothing private is in it.":
+    "用於求助，不含隱私內容。",
+  "Copied. Paste it where you ask.": "已複製。貼到你求助的地方。",
+  "Plan used": "方案用量",
+  "{count}% this week": "本週 {count}%",
+  "{count}% now": "目前 {count}%",
+  "Waiting in {app}": "正在 {app} 中等待",
+  "What your AI saw": "AI 看到的畫面",
+  "The last picture, as it was sent": "最近一張圖片，與傳送時一致",
+  Tasks: "任務",
+  "Nothing yet.": "還沒有。",
+  "Delete all": "全部刪除",
+  "Keep a history": "保留歷史記錄",
+  "On {computer} only. Never what you typed.":
+    "只保存在{computer}上，絕不保存輸入的內容。",
+  "Took {count} s": "用時 {count} 秒",
+  "Flash did nothing on the screen.": "Flash 沒有在螢幕上操作。",
+  "{service} got {count} pictures.": "{service} 收到了 {count} 張圖片。",
+  "Tokens used: {count}.": "使用的權杖：{count}。",
+  "It cost {price}.": "費用為 {price}。",
+  Undo: "復原",
+  "Do it again": "再做一次",
+  "The picture your AI got": "AI 收到的圖片",
+  "Sent to {service}, {time}. Flash forgets it when it closes.":
+    "已傳送給 {service}，{time}。Flash 關閉後就會忘記。",
+  "Private places covered first: {count}.":
+    "傳送前遮住的隱私位置：{count} 處。",
+  "Passwords, card numbers and codes are covered in every picture. Flash can miss one, so close what must stay private.":
+    "每張圖片中的密碼、卡號和驗證碼都會被遮住。Flash 可能會漏掉，請關閉必須保密的內容。",
+  "Show only one app": "只顯示一個 App",
+  "Your AI sees just the app you ask about": "AI 只看到你所說的那個 App",
+  "Apps your AI never sees": "AI 永遠看不到的 App",
+  "None yet.": "還沒有。",
+  Remove: "移除",
+  "Add an app": "加入 App",
+  "Choose an app": "選擇 App",
+  "Apps that are open now.": "現在打開的 App。",
+  "Open the app first, then come back.": "請先打開 App，再回到這裡。",
+  "Sent to {service} only when you ask for something in that app. Don’t put passwords here.":
+    "只有你在該 App 中提出請求時才會傳送給 {service}。不要在這裡寫密碼。",
+  "For example: never use Reply All.": "例如：不要使用「全部回覆」。",
+  "For example: Morning report": "例如：早晨報告",
+  "Watching. Press Stop when you’re done.": "正在觀看。完成後請按停止。",
+  "Do a task yourself, and Flash can repeat it without your AI. It keeps button names and what you type on {computer}, never passwords.":
+    "你親自做一遍，Flash 就能在不用 AI 的情況下重複。按鈕名稱和輸入的內容保存在{computer}上，絕不保存密碼。",
+  "Steps: {count} · {apps}": "步驟：{count} · {apps}",
+  Delete: "刪除",
+  "New task": "新任務",
+  "Say or type its name later to run it.": "以後說出或輸入它的名稱即可執行。",
+  Start: "開始",
+  Task: "任務",
+  Checked: "已核實",
+  Changed: "有變化",
+  "Not sure": "不確定",
+  "Only shown": "僅示範",
+  Answered: "已回答",
+  "Didn’t work": "未成功",
+  "Watches for you": "替你留意",
+  "What Flash typed": "Flash 輸入的內容",
+};
+
+const spanish = {
+  "Flash did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
+    "Flash hizo la primera parte, pero no sabe si terminó. Mira la pantalla y pide el paso siguiente.",
+  "Your voice and screen go to {service} until you stop. This can cost money.":
+    "Tu voz y tu pantalla van a {service} hasta que pares. Esto puede costar dinero.",
+  "Checking for updates…": "Buscando actualizaciones…",
+  "Flash is up to date": "Flash está al día",
+  "You’re running {version}. No newer compatible download is available.":
+    "Tienes la versión {version}. No hay ninguna descarga compatible más nueva.",
+  "Flash {version} is available": "Flash {version} está disponible",
+  "Current version {version}. Download the update now? You’ll choose when to restart.":
+    "Versión actual: {version}. ¿Descargar la actualización ahora? Tú eliges cuándo reiniciar.",
+  "Current version {version}. Open the release page to update this installation manually.":
+    "Versión actual: {version}. Abre la página de la versión para actualizar esta instalación a mano.",
+  "Update downloaded": "Actualización descargada",
+  "Stop what Flash is doing, then check for updates again to restart.":
+    "Para lo que hace Flash y vuelve a buscar actualizaciones para reiniciar.",
+  "Flash {version} is ready": "Flash {version} está listo",
+  "A session is active": "Hay una sesión activa",
+  "Stop the session before restarting.": "Para la sesión antes de reiniciar.",
+  "Couldn’t complete the update": "No se pudo completar la actualización",
+  "Check your connection or download a release from GitHub.":
+    "Revisa tu conexión o descarga una versión desde GitHub.",
+  "Download update": "Descargar actualización",
+  "View release": "Ver versión",
+  "View releases": "Ver versiones",
+  "ChatGPT isn’t connected yet": "ChatGPT aún no está conectado",
+  "Nothing has changed. You can try again or choose another way.":
+    "No ha cambiado nada. Puedes intentarlo otra vez o elegir otra forma.",
+  "Sign in": "Iniciar sesión",
+  "Choose another way": "Elegir otra forma",
+  "Add the ChatGPT connector": "Añadir el conector de ChatGPT",
+  "A small helper from OpenAI": "Un pequeño programa de OpenAI",
+  "Opens in your browser": "Se abre en tu navegador",
+  "Pick the best model on your plan": "Elegir el mejor modelo de tu plan",
+  "Needs to see the screen and answer quickly":
+    "Tiene que ver la pantalla y responder rápido",
+  "Connecting ChatGPT": "Conectando ChatGPT",
+  "Flash handles each of these for you.": "Flash se encarga de todo esto.",
+  "{done} of {total} MB": "{done} de {total} MB",
+  Added: "Añadido",
+  "ChatGPT is connected": "ChatGPT está conectado",
+  "Flash picked {model}. You can change it in Settings.":
+    "Flash eligió {model}. Puedes cambiarlo en Ajustes.",
+  "Checking…": "Comprobando…",
+  "Not accepted": "No aceptado",
+  Connect: "Conectar",
+  "This address isn’t encrypted. Fine at home, but others on a shared network could see what’s sent.":
+    "Esta dirección no está cifrada. En casa está bien, pero en una red compartida otras personas podrían ver lo que se envía.",
+  Testing: "Probando",
+  Connected: "Conectado",
+  "No answer from this address.": "Esta dirección no responde.",
+  "Not connected": "No conectado",
+  "Off. Flash can explain and point, but can’t click.":
+    "Apagado. Flash puede explicar y señalar, pero no hacer clic.",
+  "Off. Flash can’t find things on your screen.":
+    "Apagado. Flash no puede encontrar cosas en tu pantalla.",
+  "Continue for now": "Seguir por ahora",
+  "Open System Settings": "Abrir Ajustes del Sistema",
+  "Choose a screen": "Elige una pantalla",
+  "Open it from the tray": "Ábrelo desde la bandeja",
+  "Other apps already use the usual shortcuts. You can choose your own keys in Settings.":
+    "Otras aplicaciones ya usan los atajos habituales. Puedes elegir tus propias teclas en Ajustes.",
+  "Call it from anywhere": "Ábrelo desde cualquier sitio",
+  "Press {keys} together.": "Pulsa {keys} a la vez.",
+  "Tap {keys} on its own.": "Pulsa solo {keys} un momento.",
+  "Try it for real": "Pruébalo de verdad",
+  "Follow the panel on your desktop.": "Sigue el panel en tu escritorio.",
+  "Voice through {service}": "Voz a través de {service}",
+  "Voice on {computer}": "Voz en {computer}",
+  "Voice is off.": "La voz está apagada.",
+  "No AI yet.": "Aún no hay IA.",
+  "Screen access": "Acceso a la pantalla",
+  "Screen access is off.": "El acceso a la pantalla está apagado.",
+  "Flash is ready": "Flash está listo",
+  "Press {keys} whenever you need it. It’s also in your menu bar and Dock.":
+    "Pulsa {keys} cuando lo necesites. También está en la barra de menús y en el Dock.",
+  "Press {keys} whenever you need it. It’s also in your tray and taskbar.":
+    "Pulsa {keys} cuando lo necesites. También está en la bandeja y en la barra de tareas.",
+  "Open it from the tray whenever you need it.":
+    "Ábrelo desde la bandeja cuando lo necesites.",
+  "Start using Flash": "Empezar a usar Flash",
+  "Voice couldn’t start. You can skip this and type, then try again later.":
+    "No se pudo iniciar la voz. Puedes saltarte esto y escribir, y probar más tarde.",
+  "Heard {words}. Now try {phrase}.": "Oí {words}. Ahora prueba {phrase}.",
+  "It heard you": "Te oyó",
+  "That happened on {computer}. The sound was never saved or sent.":
+    "Todo pasó en {computer}. El sonido no se guardó ni se envió.",
+  "There it is": "Aquí está",
+  "Same keys to hide it. You can pick a different shortcut in Settings.":
+    "Las mismas teclas lo ocultan. Puedes elegir otro atajo en Ajustes.",
+  "No answer, so Flash stopped": "Sin respuesta, así que Flash paró",
+  Stopped: "Parado",
+  "Flash waits 24 seconds, then cancels to be safe.":
+    "Flash espera 24 segundos y luego cancela por seguridad.",
+  "Everything is still as it was, in case you cancelled by accident.":
+    "Todo sigue como estaba, por si cancelaste sin querer.",
+  Discard: "Descartar",
+  "Ask me again": "Pregúntame otra vez",
+  "Did that work?": "¿Funcionó?",
+  "Flash clicked, but nothing on screen changed. It stopped so it doesn’t click twice.":
+    "Flash hizo clic, pero no cambió nada en la pantalla. Paró para no hacer clic dos veces.",
+  "Look again": "Mirar otra vez",
+  "Getting Flash {version}": "Descargando Flash {version}",
+  "It restarts in a few seconds and keeps your settings.":
+    "Se reinicia en unos segundos y conserva tus ajustes.",
+  Restart: "Reiniciar",
+  "Setup isn’t finished": "La configuración no está terminada",
+  "Some access is off": "Falta algún acceso",
+  "Moving the mouse": "Moviendo el ratón",
+  Clicking: "Haciendo clic",
+  Typing: "Escribiendo",
+  "Pressing keys": "Pulsando teclas",
+  Scrolling: "Desplazando",
+  "Taking a screenshot": "Haciendo una captura",
+  Recording: "Grabando",
+  Thinking: "Pensando",
+  "Checking the result": "Comprobando el resultado",
+  "Connecting to ChatGPT": "Conectando con ChatGPT",
+  "There isn’t enough free space for the ChatGPT connector.":
+    "No hay espacio libre suficiente para el conector de ChatGPT.",
+  "The ChatGPT connector didn’t arrive intact, so Flash threw it away. Try again.":
+    "El conector de ChatGPT no llegó completo, así que Flash lo descartó. Inténtalo otra vez.",
+  "The ChatGPT connector couldn’t be downloaded. Check your internet connection.":
+    "No se pudo descargar el conector de ChatGPT. Revisa tu conexión a internet.",
+  "Sign-in timed out. Try again.":
+    "Se acabó el tiempo para iniciar sesión. Inténtalo otra vez.",
+  "Sign-in was cancelled.": "Se canceló el inicio de sesión.",
+  "Sign-in cancelled.": "Inicio de sesión cancelado.",
+  "Turn on Voice first.": "Activa primero la voz.",
+  "That setting couldn’t be changed.": "No se pudo cambiar ese ajuste.",
+  "Flash couldn’t see the screen.": "Flash no pudo ver la pantalla.",
+  "Flash can’t turn this language into text on this computer yet. Type instead, or choose another language.":
+    "Flash aún no puede convertir este idioma en texto en este ordenador. Escribe, o elige otro idioma.",
+  "Your plan has no model that can see the screen yet.":
+    "Tu plan aún no tiene ningún modelo que vea la pantalla.",
+  "Couldn’t reach {service}. Check your internet connection, then try again.":
+    "No se pudo conectar con {service}. Revisa tu conexión a internet e inténtalo otra vez.",
+  "This key can’t use that model. Choose another one.":
+    "Esta clave no puede usar ese modelo. Elige otro.",
+  "This server needs a key, or didn’t accept the one you entered.":
+    "Este servidor necesita una clave, o no aceptó la que escribiste.",
+  "This server didn’t list any models. Load one, or type its name.":
+    "Este servidor no mostró ningún modelo. Carga uno, o escribe su nombre.",
+  "The server didn’t accept “{name}”. Check the name.":
+    "El servidor no aceptó “{name}”. Revisa el nombre.",
+  "“{name}” didn’t give a usable answer. Check the name, or try another model.":
+    "“{name}” no dio una respuesta útil. Revisa el nombre, o prueba otro modelo.",
+  "That model name can’t be used.": "No se puede usar ese nombre de modelo.",
+  "Sees your screen well, and answers quickly.":
+    "Ve bien tu pantalla y responde rápido.",
+  "Sees your screen well. Billed separately from ChatGPT.":
+    "Ve bien tu pantalla. Se paga aparte de ChatGPT.",
+  "Better at long tasks. Costs more.": "Mejor en tareas largas. Cuesta más.",
+  "Hears you directly, so your voice goes to OpenAI.":
+    "Te oye directamente, así que tu voz va a OpenAI.",
+  "Follows along live. Your voice and screen go to Google.":
+    "Te sigue en directo. Tu voz y tu pantalla van a Google.",
+  "The earlier version. Also hears you directly.":
+    "La versión anterior. También te oye directamente.",
+  "Your voice stays on this computer.": "Tu voz se queda en este ordenador.",
+  "Anthropic’s small, quick model.": "El modelo pequeño y rápido de Anthropic.",
+  "Google’s quick model.": "El modelo rápido de Google.",
+  "Your voice and screen go to OpenRouter and Google.":
+    "Tu voz y tu pantalla van a OpenRouter y Google.",
+  "Quick, and sees your screen well.": "Rápido, y ve bien tu pantalla.",
+  "Better at long tasks. Uses more of your plan.":
+    "Mejor en tareas largas. Usa más de tu plan.",
+  "The most capable. Uses the most of your plan.":
+    "El más capaz. Es el que más gasta de tu plan.",
+  "Your server": "Tu servidor",
+  "On-device AI": "IA en este equipo",
+  "Use another AI": "Usar otra IA",
+  "Flash can’t hear you": "Flash no te oye",
+  "Check that the microphone is on and that Flash may use it. You can still type.":
+    "Comprueba que el micrófono está encendido y que Flash puede usarlo. Aún puedes escribir.",
+  "Flash isn’t allowed to click": "Flash no tiene permiso para hacer clic",
+  "Turn on “Click and type” and Flash will finish this for you.":
+    "Activa “Hacer clic y escribir” y Flash terminará esto por ti.",
+  "Windows protects this window": "Windows protege esta ventana",
+  "It’s running as administrator, so Flash can’t click here. You can do this step, then carry on.":
+    "Se ejecuta como administrador, así que Flash no puede hacer clic aquí. Haz tú este paso y luego continúa.",
+  "ChatGPT needs you to sign in": "ChatGPT necesita que inicies sesión",
+  "Sign in to carry on. Your settings are still here.":
+    "Inicia sesión para continuar. Tus ajustes siguen aquí.",
+  "You’ve reached your {service} limit": "Llegaste al límite de {service}",
+  "It comes back when your plan resets. Quick commands still work.":
+    "Vuelve cuando se renueve tu plan. Las órdenes rápidas siguen funcionando.",
+  "Check your credit with {service}, or try again soon. Quick commands still work.":
+    "Revisa tu saldo en {service}, o prueba dentro de poco. Las órdenes rápidas siguen funcionando.",
+  "{service} didn’t accept your key": "{service} no aceptó tu clave",
+  "It may have been deleted or replaced. Paste a new one to carry on.":
+    "Puede que la borraran o la cambiaran. Pega una nueva para continuar.",
+  "Paste a new key": "Pegar una clave nueva",
+  "Can’t reach {service}": "No se puede conectar con {service}",
+  "Check your internet connection. Quick commands like “Scroll down” still work.":
+    "Revisa tu conexión a internet. Las órdenes rápidas como “Baja” siguen funcionando.",
+  "Your server isn’t answering": "Tu servidor no responde",
+  "Check that {service} is open on {computer}.":
+    "Comprueba que {service} está abierto en {computer}.",
+  "Check that it’s on and on the same network as {computer}.":
+    "Comprueba que está encendido y en la misma red que {computer}.",
+  "The model isn’t here yet": "El modelo aún no está aquí",
+  "The download needs to finish first. Quick commands already work.":
+    "Primero tiene que terminar la descarga. Las órdenes rápidas ya funcionan.",
+  "Open the download": "Abrir la descarga",
+  "The model on {computer} stopped": "Se paró el modelo en {computer}",
+  "Closing other large apps can help. Quick commands still work.":
+    "Cerrar otras aplicaciones grandes puede ayudar. Las órdenes rápidas siguen funcionando.",
+  "Not sent": "No enviado",
+  "Not paid": "No pagado",
+  "Nothing deleted": "No se borró nada",
+  "Nothing moved": "No se movió nada",
+  "Not recorded": "No grabado",
+  "Not run": "No ejecutado",
+  "“Turn on dark mode”": "“Activa el modo oscuro”",
+  "Turn on dark mode": "Activa el modo oscuro",
+  "Dark mode is on": "El modo oscuro está activado",
+  "Changes a setting without the hunt.":
+    "Cambia un ajuste sin tener que buscarlo.",
+  "“Where do I turn on captions?”": "“¿Dónde activo los subtítulos?”",
+  "Points to it on your screen.": "Te lo señala en la pantalla.",
+  "“Where did I go over budget?”": "“¿En qué me pasé del presupuesto?”",
+  "Where did I go over budget?": "¿En qué me pasé del presupuesto?",
+  "Groceries and eating out": "Comida y restaurantes",
+  "Reads the sheet in front of you and explains it.":
+    "Lee la hoja que tienes delante y te la explica.",
+  "“Put my screenshots in a folder”": "“Pon mis capturas en una carpeta”",
+  "Put my screenshots in a folder": "Pon mis capturas en una carpeta",
+  "Moved 9 screenshots": "9 capturas movidas",
+  "Tidies up, and checks before it moves anything.":
+    "Ordena, y pregunta antes de mover nada.",
+  "“Fill in this form from the PDF”": "“Rellena este formulario con el PDF”",
+  "Copies details from one window to another.":
+    "Copia datos de una ventana a otra.",
+  "“What does this error mean?”": "“¿Qué significa este error?”",
+  "Tells you in plain words, and what to do next.":
+    "Te lo explica con palabras sencillas, y qué hacer después.",
+  "You’re in control": "Tú tienes el control",
+  "Say or press Stop at any time to end what Flash is doing.":
+    "Di o pulsa Parar en cualquier momento para terminar lo que hace Flash.",
+  "Some access is still off": "Aún falta algún acceso",
+  "You can turn it on now, or carry on and do it later.":
+    "Puedes activarlo ahora, o continuar y hacerlo después.",
+  "Let Flash help on screen": "Deja que Flash ayude en la pantalla",
+  "macOS asks you to allow two things. Drag Flash into each list and you’re done.":
+    "macOS te pide permitir dos cosas. Arrastra Flash a cada lista y ya está.",
+  "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share.":
+    "Tu escritorio pregunta una vez. Elige una pantalla, activa la interacción remota y pulsa Compartir.",
+  "This one happens on your real computer, and it’s easy to undo.":
+    "Esto pasa en tu ordenador de verdad, y es fácil de deshacer.",
+  "Ask to switch it back whenever you like.":
+    "Pide volver a cambiarlo cuando quieras.",
+  "How do I make text bigger?": "¿Cómo hago el texto más grande?",
+  "Ask how, and it shows you where to click.":
+    "Pregunta cómo, y te enseña dónde hacer clic.",
+  "Click it yourself, or ask Flash to do it.":
+    "Haz clic tú, o pídeselo a Flash.",
+  "Before it moves, sends or buys anything, it checks with you.":
+    "Antes de mover, enviar o comprar algo, te pregunta.",
+  "That’s all it takes": "Eso es todo",
+  "Flash always asks before a step like that.":
+    "Flash siempre pregunta antes de un paso así.",
+  "Menu bar": "Barra de menús",
+  Dock: "Dock",
+  Tray: "Bandeja",
+  Taskbar: "Barra de tareas",
+  "Any page": "Cualquier página",
+  "Any app": "Cualquier aplicación",
+  "Any keys": "Cualquier tecla",
+  "Where you’re typing": "Donde estés escribiendo",
+  "Then “Click 6”": "Luego “Haz clic en 6”",
+  "To the clipboard": "Al portapapeles",
+  "Seconds of video": "Segundos de vídeo",
+  "The local model isn’t part of this version of Flash.":
+    "El modelo local no está en esta versión de Flash.",
+  "I couldn’t locate that control.": "No encontré ese control.",
+  "Ask a follow-up…": "Pregunta algo más…",
+  Send: "Enviar",
+  "That didn’t work": "No funcionó",
+  OK: "Vale",
+  "Recording, {now} of {total}": "Grabando, {now} de {total}",
+  Answering: "Respondiendo",
+  "Press + below the list, then choose Flash. Finder shows where it is.":
+    "Pulsa + debajo de la lista y elige Flash. El Finder muestra dónde está.",
+  "Drag Flash into the list": "Arrastra Flash a la lista",
+  "This turns on “Click and type”. Your Mac may ask for Touch ID.":
+    "Esto activa “Hacer clic y escribir”. Tu Mac puede pedir Touch ID.",
+  "This turns on “See your screen”. If your Mac offers “Quit & Reopen”, choose it.":
+    "Esto activa “Ver tu pantalla”. Si tu Mac ofrece “Salir y volver a abrir”, elígelo.",
+  "Not now": "Ahora no",
+  "Add Flash to the list": "Añade Flash a la lista",
+  "Paused. You took over.": "En pausa. Tomaste el control.",
+  Paused: "En pausa",
+  "Carry on": "Continuar",
+  Later: "Más tarde",
+  "You can keep working.": "Puedes seguir trabajando.",
+  "Flash asks again": "Flash vuelve a preguntar",
+  "Flash asks less now": "Flash pregunta menos ahora",
+  "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
+    "Te pregunta solo cuando importa, como antes de pagar o borrar. Puedes volver a aprobar cada paso.",
+  "You switched AI, so it checks with you before anything that matters.":
+    "Cambiaste de IA, así que te pregunta antes de lo que importa.",
+  Change: "Cambiar",
+  Ready: "Listo",
+  "Finish setup": "Terminar la configuración",
+  "Turn on microphone": "Activar el micrófono",
+  "Turn on access": "Activar el acceso",
+  "Stopped. Press Esc again to hide.":
+    "Parado. Pulsa Esc otra vez para ocultarlo.",
+  "Opening {name}": "Abriendo {name}",
+  "Saved to Movies": "Guardado en Películas",
+  "Saved to Videos": "Guardado en Vídeos",
+  "Choose a connection in Settings and save before sharing your screen.":
+    "Elige una conexión en Ajustes y guarda antes de compartir tu pantalla.",
+  "Didn’t catch that. Try again?": "No lo entendí. ¿Otra vez?",
+  "Connecting to {service}": "Conectando con {service}",
+  "Voice couldn’t start": "No se pudo iniciar la voz",
+  "Type instead": "Escribir",
+  "Try again": "Intentar otra vez",
+  "Looking at your screen": "Mirando tu pantalla",
+  "Couldn’t find that on your screen.": "No encontré eso en tu pantalla.",
+  "Ask Flash": "Pregunta a Flash",
+  "Stop listening": "Dejar de escuchar",
+  "Settings…": "Ajustes…",
+  "Check for updates": "Buscar actualizaciones",
+  "this Mac": "este Mac",
+  "this PC": "este PC",
+  "this computer": "este ordenador",
+  Automatic: "Automático",
+  "Turned off by whoever manages this computer":
+    "Lo desactivó quien administra este ordenador",
+  Help: "Ayuda",
+  "Turn on": "Activar",
+  On: "Activado",
+  Off: "Apagado",
+  "To hear you": "Para oírte",
+  "Click and type": "Hacer clic y escribir",
+  "Only when you ask for something": "Solo cuando pides algo",
+  "See your screen": "Ver tu pantalla",
+  "To find the right button": "Para encontrar el botón correcto",
+  "To find the right button, and to check its work":
+    "Para encontrar el botón correcto y comprobar su trabajo",
+  "Not set up yet": "Aún sin configurar",
+  "Signed in": "Sesión iniciada",
+  "On {computer}": "En {computer}",
+  "Key from {variable}": "Clave de {variable}",
+  "Key saved on {computer}": "Clave guardada en {computer}",
+  "Your AI": "Tu IA",
+  Voice: "Voz",
+  "Heard by {service}": "Te oye {service}",
+  "Turned into text on {computer}": "Se convierte en texto en {computer}",
+  "Ask before": "Preguntar antes de",
+  Access: "Acceso",
+  "Something is off": "Falta algo",
+  "Everything is on": "Todo está activado",
+  Shortcut: "Atajo",
+  "Not set": "Sin definir",
+  "Show Flash in": "Mostrar Flash en",
+  Both: "Ambos",
+  "Open at login": "Abrir al iniciar sesión",
+  More: "Más",
+  "Version {version}": "Versión {version}",
+  "The one you chose": "El que elegiste",
+  Switch: "Cambiar",
+  "Switch AI": "Cambiar de IA",
+  Suggested: "Sugerido",
+  "More models": "Más modelos",
+  Speed: "Velocidad",
+  "Fast uses more of your plan": "Rápida usa más de tu plan",
+  Normal: "Normal",
+  Fast: "Rápida",
+  "Live conversation": "Conversación en directo",
+  "Your voice and screen go to {service} while you talk":
+    "Tu voz y tu pantalla van a {service} mientras hablas",
+  "Follows along as you talk. Costs more.":
+    "Te sigue mientras hablas. Cuesta más.",
+  "Looking…": "Buscando…",
+  "Search models": "Buscar modelos",
+  "Nothing found. Only models that can see are listed.":
+    "No hay nada. Solo aparecen modelos que pueden ver.",
+  "Uses the plan you already have": "Usa el plan que ya tienes",
+  "API key": "Clave API",
+  "Your current AI stays connected until the new one works.":
+    "Tu IA actual sigue conectada hasta que la nueva funcione.",
+  "Say it instead of typing": "Dilo en vez de escribirlo",
+  "You can still type": "Aún puedes escribir",
+  "Start listening when Flash opens": "Escuchar al abrir Flash",
+  "{service} hears you directly while you talk.":
+    "{service} te oye directamente mientras hablas.",
+  "Turn speech into text on {computer}":
+    "Convertir la voz en texto en {computer}",
+  "The sound is never saved or sent": "El sonido no se guarda ni se envía",
+  "Off. ChatGPT hears you directly.": "Apagado. ChatGPT te oye directamente.",
+  "This ChatGPT model can’t hear you. Open Settings → Voice and turn speech into text on this computer.":
+    "Este modelo de ChatGPT no puede oírte. Abre Ajustes → Voz y convierte la voz en texto en este ordenador.",
+  "Speech is turned into text on {computer}. The sound is never saved or sent.":
+    "La voz se convierte en texto en {computer}. El sonido no se guarda ni se envía.",
+  "Search {count} languages": "Buscar entre {count} idiomas",
+  "Search languages": "Buscar idiomas",
+  "Switches as you do": "Cambia cuando tú cambias",
+  "Typing only": "Solo escribir",
+  "No language with that name.": "No hay ningún idioma con ese nombre.",
+  "Moving, sending, buying, deleting or recording.":
+    "Mover, enviar, comprar, borrar o grabar.",
+  "Moving, sending, buying, deleting": "Mover, enviar, comprar, borrar",
+  "Every click and keystroke": "Cada clic y cada tecla",
+  "Slower. You approve each step.": "Más lento. Apruebas cada paso.",
+  Never: "Nunca",
+  "Never asks": "Nunca pregunta",
+  "Flash acts without checking with you.": "Flash actúa sin preguntarte.",
+  "A wrong click could send, buy or delete something. Stop still works at any time.":
+    "Un clic equivocado podría enviar, comprar o borrar algo. Parar funciona en cualquier momento.",
+  "You can always say or press Stop.": "Siempre puedes decir o pulsar Parar.",
+  "The test stays on {computer}.": "La prueba se queda en {computer}.",
+  "Test everything": "Probar todo",
+  "Testing…": "Probando…",
+  "Tested just now. Everything works.": "Probado ahora mismo. Todo funciona.",
+  "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Flash.":
+    "Tu escritorio no deja que las aplicaciones cambien esto. Añade en sus ajustes de teclado un atajo que abra Flash.",
+  "Opens and hides Flash from any app.":
+    "Abre y oculta Flash desde cualquier aplicación.",
+  "What you can say": "Lo que puedes decir",
+  "Quick commands that skip your AI": "Órdenes rápidas que no usan tu IA",
+  Instructions: "Instrucciones",
+  "How Flash should work with you": "Cómo debe trabajar Flash contigo",
+  "Pause when I move the mouse": "Pausar cuando muevo el ratón",
+  Easily: "Fácilmente",
+  Less: "Menos",
+  "Slower mouse": "Ratón más lento",
+  "So you can follow along": "Para que puedas seguirlo",
+  "Share button names": "Compartir nombres de botones",
+  "Helps your AI find things. Names can include private text.":
+    "Ayuda a tu IA a encontrar cosas. Los nombres pueden incluir texto privado.",
+  Updates: "Actualizaciones",
+  "Set up again": "Configurar de nuevo",
+  "These happen right away, without your AI.":
+    "Esto pasa al momento, sin tu IA.",
+  "For example: use metric units, and keep emails short.":
+    "Por ejemplo: usa el sistema métrico y escribe correos cortos.",
+  "Sent to {service} with your requests. Don’t put passwords here.":
+    "Se envía a {service} con tus peticiones. No pongas contraseñas aquí.",
+  Save: "Guardar",
+  "Check every day": "Comprobar cada día",
+  "Flash keeps itself up to date": "Flash se mantiene al día",
+  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
+    "Una vez al día descarga versiones nuevas de GitHub y las instala al salir. GitHub ve tu dirección de internet, pero nada de lo que dices o haces.",
+  "This copy can’t update itself. Download the new one.":
+    "Esta copia no puede actualizarse sola. Descarga la nueva.",
+  "Update automatically": "Actualizar automáticamente",
+  "Restart to update": "Reiniciar para actualizar",
+  "Flash checks for updates": "Flash busca actualizaciones",
+  "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
+    "Una vez al día pregunta a GitHub si hay una versión nueva. GitHub ve tu dirección de internet, pero nada de lo que dices o haces.",
+  "Keep on": "Dejar activado",
+  "Turn off": "Desactivar",
+  "Check now": "Comprobar ahora",
+  "switching keyboards": "cambiar de teclado",
+  "Hold Control, Option or Command and press another key with it.":
+    "Mantén pulsada Control, Opción o Comando y pulsa otra tecla.",
+  "{app} already uses this one. Pick another.":
+    "{app} ya usa este atajo. Elige otro.",
+  "Another app already uses this one. Pick another.":
+    "Otra aplicación ya usa este atajo. Elige otro.",
+  "Keep {keys}": "Dejar {keys}",
+  "Press the keys you want": "Pulsa las teclas que quieras",
+  "Tap fn, Control, Option or Command on its own, or hold one and press another key.":
+    "Pulsa solo fn, Control, Opción o Comando, o mantén una y pulsa otra tecla.",
+  "Use Ctrl or Alt with another key.": "Usa Ctrl o Alt con otra tecla.",
+  Back: "Atrás",
+  "Step {now} of {total}": "Paso {now} de {total}",
+  "Your computer, by voice": "Tu ordenador, con la voz",
+  "Say what you want, or type it. Flash sees your screen and does the clicking.":
+    "Di lo que quieres, o escríbelo. Flash ve tu pantalla y hace los clics.",
+  "Set up Flash": "Configurar Flash",
+  "Voice needs one more step": "A la voz le falta un paso",
+  "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.":
+    "La voz integrada aún no está en la aplicación de Linux. Puedes añadirla con una guía corta, o escribir por ahora.",
+  "Open the guide": "Abrir la guía",
+  "Type for now": "Escribir por ahora",
+  "The microphone is off": "El micrófono está apagado",
+  "Microphone is off": "El micrófono está apagado",
+  "Wrong button? Easy to fix. macOS only asks once, so the switch is now in System Settings. Flash takes you straight to it.":
+    "¿Botón equivocado? Tiene fácil arreglo. macOS solo pregunta una vez, así que el interruptor está ahora en Ajustes del Sistema. Flash te lleva directo.",
+  "Windows keeps the switch in Settings. Flash takes you straight to it.":
+    "Windows guarda el interruptor en Configuración. Flash te lleva directo.",
+  "Let Flash hear you": "Deja que Flash te oiga",
+  "Press the button, then choose Allow when your Mac asks. Your speech turns into text right on this Mac.":
+    "Pulsa el botón y elige Permitir cuando tu Mac pregunte. Tu voz se convierte en texto en este mismo Mac.",
+  "Press the button and start talking. Your speech turns into text right on this computer.":
+    "Pulsa el botón y empieza a hablar. Tu voz se convierte en texto en este mismo ordenador.",
+  "Continue without voice": "Seguir sin voz",
+  "Open Microphone Settings": "Abrir los ajustes del micrófono",
+  "Things you can say": "Cosas que puedes decir",
+  "Say {phrase}": "Di {phrase}",
+  "Type {phrase}": "Escribe {phrase}",
+  "Go ahead. It’s listening.": "Adelante. Está escuchando.",
+  Skip: "Saltar",
+  "Nothing yet. Check that the right microphone is selected, or skip this.":
+    "Nada todavía. Comprueba que está elegido el micrófono correcto, o sáltate esto.",
+  "Choose your AI": "Elige tu IA",
+  "It reads your screen and works out the steps. You can switch any time.":
+    "Lee tu pantalla y piensa los pasos. Puedes cambiarla cuando quieras.",
+  "Use ChatGPT": "Usar ChatGPT",
+  "Sign in with the account you have. Requests count toward your plan.":
+    "Inicia sesión con la cuenta que tienes. Las peticiones cuentan en tu plan.",
+  "Best for most people": "La mejor para casi todos",
+  "Use an API key": "Usar una clave API",
+  "Keep {service}": "Seguir con {service}",
+  "Decide later": "Decidir más tarde",
+  "Only when it matters": "Solo cuando importa",
+  "Click “{name}”?": "¿Hacer clic en “{name}”?",
+  "Double-click “{name}”?": "¿Hacer doble clic en “{name}”?",
+  "Right-click “{name}”?": "¿Hacer clic derecho en “{name}”?",
+  "Flash will press {keys} in {app}.": "Flash pulsará {keys} en {app}.",
+  "Flash will press {keys}.": "Flash pulsará {keys}.",
+  "Flash will click “{name}” in {app}.":
+    "Flash hará clic en “{name}” en {app}.",
+  "Flash will click “{name}”.": "Flash hará clic en “{name}”.",
+  "Flash can’t read what this button does. Check the picture first.":
+    "Flash no puede leer qué hace este botón. Mira primero la imagen.",
+  "Pay for this?": "¿Pagar esto?",
+  "Don’t pay": "No pagar",
+  "Delete this?": "¿Borrar esto?",
+  "Keep it": "Conservarlo",
+  "Send this?": "¿Enviar esto?",
+  "Don’t send": "No enviar",
+  "Run this command?": "¿Ejecutar esta orden?",
+  "Don’t run": "No ejecutar",
+  "Move or rename this?": "¿Mover o cambiar el nombre de esto?",
+  "Record your screen for {seconds} seconds?":
+    "¿Grabar tu pantalla durante {seconds} segundos?",
+  "Video only, no sound. It saves to your Movies folder.":
+    "Solo vídeo, sin sonido. Se guarda en tu carpeta Películas.",
+  "Video only, no sound. It saves to your Videos folder.":
+    "Solo vídeo, sin sonido. Se guarda en tu carpeta Vídeos.",
+  "Copy a picture of your screen?": "¿Copiar una imagen de tu pantalla?",
+  "It replaces what’s on your clipboard.":
+    "Sustituye lo que hay en tu portapapeles.",
+  "Type this?": "¿Escribir esto?",
+  "Press {keys}?": "¿Pulsar {keys}?",
+  "In {app}.": "En {app}.",
+  "This can give access or accept terms.":
+    "Esto puede dar acceso o aceptar condiciones.",
+  "Click here?": "¿Hacer clic aquí?",
+  Allow: "Permitir",
+  "Click Allow or press {keys}. Voice can’t approve this.":
+    "Haz clic en Permitir o pulsa {keys}. La voz no puede aprobar esto.",
+  "Click Allow to continue. Voice can’t approve this.":
+    "Haz clic en Permitir para continuar. La voz no puede aprobar esto.",
+  "Say “Allow” or “{no}”": "Di “Permitir” o “{no}”",
+  "{keys} allows. Esc cancels.": "{keys} permite. Esc cancela.",
+  "Waiting for you": "Esperándote",
+  "Scroll to the end first": "Desplázate antes hasta el final",
+  "Starting voice…": "Iniciando la voz…",
+  "Part of Flash’s voice is missing. Install Flash again to use it. You can still type.":
+    "Falta una parte de la voz de Flash. Instala Flash otra vez para usarla. Aún puedes escribir.",
+  "Voice couldn’t start. Try again, or reopen Flash. You can still type.":
+    "No se pudo iniciar la voz. Inténtalo otra vez, o vuelve a abrir Flash. Aún puedes escribir.",
+  "Voice stopped unexpectedly. Try again.":
+    "La voz se paró de repente. Inténtalo otra vez.",
+  "Choose TrustedRouter for this key.": "Elige TrustedRouter para esta clave.",
+  "Try scroll, screenshot, open or label.":
+    "Prueba desplazar, captura, abrir o etiqueta.",
+  "Paused · The target changed. Ask again.":
+    "En pausa · Cambió el destino. Pídelo otra vez.",
+  "Focus a window before opening Flash.":
+    "Elige una ventana antes de abrir Flash.",
+  "Use one active display on niri or Sway.":
+    "Usa una sola pantalla activa en niri o Sway.",
+  "Check your niri or Sway session.": "Revisa tu sesión de niri o Sway.",
+  "Cannot read the Wayland session.": "No se puede leer la sesión de Wayland.",
+  "Display changed. Ask again.": "Cambió la pantalla. Pídelo otra vez.",
+  Marked: "Marcado",
+  "Say or type “click 1” or “hide numbers”.":
+    "Di o escribe “click 1” o “hide numbers”.",
+  "Numbers hidden.": "Números ocultos.",
+  "No matching number. Try “show numbers”.":
+    "No hay ese número. Prueba “show numbers”.",
+  "No supported controls found in the active window.":
+    "No se encontraron controles compatibles en la ventana activa.",
+  "Stop live sharing before showing numbers.":
+    "Deja de compartir en directo antes de mostrar los números.",
+  Language: "Idioma",
+  "OpenAI-compatible API": "API compatible con OpenAI",
+  "These steps came back as text and didn’t run. Choose a model that supports native tool calls.":
+    "Estos pasos llegaron como texto y no se hicieron. Elige un modelo que admita llamadas a herramientas.",
+  "Allow Accessibility to click and type.":
+    "Permite Accesibilidad para hacer clic y escribir.",
+  "Standard apps only. Windows protects elevated windows.":
+    "Solo aplicaciones normales. Windows protege las ventanas con más permisos.",
+  "Use GNOME, Hyprland or an X11 session.":
+    "Usa GNOME, Hyprland o una sesión X11.",
+  "Choose a display and turn on “Allow Remote Interaction”.":
+    "Elige una pantalla y activa “Permitir interacción remota”.",
+  "Uses the same GNOME permission as desktop control.":
+    "Usa el mismo permiso de GNOME que el control del escritorio.",
+  "Hyprland tools found. Use one display.":
+    "Se encontraron las herramientas de Hyprland. Usa una sola pantalla.",
+  "X11 input via xdotool.": "Entrada de X11 con xdotool.",
+  "Install grim to capture your display.":
+    "Instala grim para capturar tu pantalla.",
+  "Ask Flash…": "Pregunta a Flash…",
+  Command: "Orden",
+  Settings: "Ajustes",
+  Close: "Cerrar",
+  Stop: "Parar",
+  Model: "Modelo",
+  Microphone: "Micrófono",
+  Continue: "Continuar",
+  "Start listening": "Empezar a escuchar",
+  Cancel: "Cancelar",
+  "whisper-server at {url} timed out. Wait for the model to load, then refresh.":
+    "whisper-server en {url} tardó demasiado. Espera a que se cargue el modelo y actualiza.",
+  "Cannot reach whisper-server at {url}. Start it on this computer. You can still type.":
+    "No se puede conectar con whisper-server en {url}. Inícialo en este ordenador. Aún puedes escribir.",
+  "The service at {url} did not report ready. Check the whisper-server port and model.":
+    "El servicio en {url} no dijo que está listo. Revisa el puerto y el modelo de whisper-server.",
+  "Choose a model first.": "Elige primero un modelo.",
+  Listening: "Escuchando",
+  Working: "Trabajando",
+  "Quit Flash": "Salir de Flash",
+  "Flash · Sharing screen and microphone":
+    "Flash · Compartiendo pantalla y micrófono",
+  "Flash · Listening": "Flash · Escuchando",
+  "Flash · Working": "Flash · Trabajando",
+  "Listening…": "Escuchando…",
+  "Whisper didn’t recognize a command. Try again or type it.":
+    "Whisper no reconoció ninguna orden. Inténtalo otra vez o escríbela.",
+  Done: "Hecho",
+  "Screenshot copied": "Captura copiada",
+  "Connecting to ChatGPT…": "Conectando con ChatGPT…",
+  "The Gemini Live connection was refused. Check your network or proxy settings.":
+    "Se rechazó la conexión con Gemini Live. Revisa tu red o el proxy.",
+  "Could not reach Gemini Live. Check your network or proxy settings.":
+    "No se pudo conectar con Gemini Live. Revisa tu red o el proxy.",
+  "Could not verify the Gemini Live server certificate. Check your device clock or contact your network administrator.":
+    "No se pudo verificar el certificado del servidor de Gemini Live. Revisa el reloj de tu equipo o habla con quien administra tu red.",
+  "Gemini Live connection failed. Try again.":
+    "Falló la conexión con Gemini Live. Inténtalo otra vez.",
+  "{provider} timed out. Try again.":
+    "{provider} tardó demasiado. Inténtalo otra vez.",
+  "The response from {provider} ended early. Check your connection.":
+    "La respuesta de {provider} se cortó. Revisa tu conexión.",
+  "Could not resolve {provider}. Check your network and DNS.":
+    "No se encontró {provider}. Revisa tu red y el DNS.",
+  "The {provider} connection was refused. Check your network or proxy settings.":
+    "Se rechazó la conexión con {provider}. Revisa tu red o el proxy.",
+  "Could not reach {provider}. Check your network or proxy settings.":
+    "No se pudo conectar con {provider}. Revisa tu red o el proxy.",
+  "Could not verify the {provider} server certificate. Check your device clock or contact your network administrator.":
+    "No se pudo verificar el certificado del servidor de {provider}. Revisa el reloj de tu equipo o habla con quien administra tu red.",
+  "{provider} request failed. Check your network and API key.":
+    "Falló la petición a {provider}. Revisa tu red y tu clave API.",
+  "OpenAI Realtime connection timed out. Try again.":
+    "La conexión con OpenAI Realtime tardó demasiado. Inténtalo otra vez.",
+  "Could not resolve OpenAI Realtime. Check your network and DNS.":
+    "No se encontró OpenAI Realtime. Revisa tu red y el DNS.",
+  "Could not reach OpenAI Realtime. Check your network or proxy settings.":
+    "No se pudo conectar con OpenAI Realtime. Revisa tu red o el proxy.",
+  "Could not verify the OpenAI Realtime server certificate. Check your device clock or contact your network administrator.":
+    "No se pudo verificar el certificado del servidor de OpenAI Realtime. Revisa el reloj de tu equipo o habla con quien administra tu red.",
+  "OpenAI Realtime connection failed. Try again.":
+    "Falló la conexión con OpenAI Realtime. Inténtalo otra vez.",
+  "OpenAI Realtime is temporarily unavailable. Try again shortly.":
+    "OpenAI Realtime no está disponible ahora. Prueba dentro de poco.",
+  "Check your OpenAI API key.": "Revisa tu clave API de OpenAI.",
+  "Check your OpenAI API key and access to this Realtime model.":
+    "Revisa tu clave API de OpenAI y tu acceso a este modelo Realtime.",
+  "OpenAI rate limit or quota reached. Check your usage and try again.":
+    "Llegaste al límite de OpenAI. Revisa tu uso e inténtalo otra vez.",
+  "OpenAI Realtime refused the connection.":
+    "OpenAI Realtime rechazó la conexión.",
+  "Local Whisper took more than {seconds} seconds. Try a shorter command or a smaller Whisper model.":
+    "Whisper local tardó más de {seconds} segundos. Prueba una orden más corta o un modelo de Whisper más pequeño.",
+  "The local model took more than {seconds} seconds to reply. Try a smaller model or a shorter request.":
+    "El modelo local tardó más de {seconds} segundos en responder. Prueba un modelo más pequeño o una petición más corta.",
+  "API key or any service": "Clave API o cualquier servicio",
+  "Claude, OpenAI, Google, xAI Grok, OpenRouter, your own server":
+    "Claude, OpenAI, Google, xAI Grok, OpenRouter, tu propio servidor",
+  "Claude, OpenAI, Google, xAI Grok, OpenRouter and more.":
+    "Claude, OpenAI, Google, xAI Grok, OpenRouter y más.",
+  "Any other service": "Cualquier otro servicio",
+  "Its address, a key and a model. Anything OpenAI compatible.":
+    "Su dirección, una clave y un modelo. Cualquiera compatible con OpenAI.",
+  Address: "Dirección",
+  Service: "Servicio",
+  Other: "Otro",
+  "Get a key from {service}": "Conseguir una clave de {service}",
+  "The key is kept in the macOS Keychain and only sent to {service}.":
+    "La clave se guarda en el Llavero de macOS y solo se envía a {service}.",
+  "this address": "esta dirección",
+  "Search models, or type a model name":
+    "Busca modelos, o escribe el nombre de uno",
+  "The name you typed": "El nombre que escribiste",
+  "Nothing found. Type the model’s exact name.":
+    "No hay nada. Escribe el nombre exacto del modelo.",
+  "Connect your AI": "Conecta tu IA",
+  "Choose a service, or Other for any service that speaks the OpenAI API, like Ollama or LM Studio.":
+    "Elige un servicio, u Otro para cualquiera que use la API de OpenAI, como Ollama o LM Studio.",
+  Name: "Nombre",
+  "Start a request with it, like “{name}, open Safari”.":
+    "Empieza una petición con él, como “{name}, abre Safari”.",
+  "Shortcut and name": "Atajo y nombre",
+  "Flash needs your OK to use the microphone.":
+    "Flash necesita tu permiso para usar el micrófono.",
+  "The microphone is off for Flash.": "El micrófono está apagado para Flash.",
+  "This Mac doesn’t allow apps to use the microphone.":
+    "Este Mac no deja que las aplicaciones usen el micrófono.",
+  "Flash needs your OK to turn speech into text.":
+    "Flash necesita tu permiso para convertir la voz en texto.",
+  "Speech recognition is off for Flash.":
+    "El reconocimiento de voz está apagado para Flash.",
+  "This Mac doesn’t allow apps to turn speech into text.":
+    "Este Mac no deja que las aplicaciones conviertan la voz en texto.",
+  "Your Mac doesn’t have the speech model for this language yet.":
+    "Tu Mac aún no tiene el modelo de voz para este idioma.",
+  "Your Mac can’t turn this language into text.":
+    "Tu Mac no puede convertir este idioma en texto.",
+  "Apple’s online recognition can’t be reached right now.":
+    "Ahora no se puede conectar con el reconocimiento en línea de Apple.",
+  "No microphone is connected.": "No hay ningún micrófono conectado.",
+  "The microphone couldn’t start.": "No se pudo iniciar el micrófono.",
+  "Fix it": "Arreglarlo",
+  "Use Apple’s online recognition": "Usar el reconocimiento en línea de Apple",
+  "Only for a language your Mac has no speech model for. Your voice then goes to Apple to become text.":
+    "Solo para un idioma sin modelo de voz en tu Mac. Entonces tu voz va a Apple para convertirse en texto.",
+  "Fix voice problems": "Arreglar problemas de voz",
+  "Checks each step and shows how to fix it":
+    "Comprueba cada paso y enseña cómo arreglarlo",
+  "Checking your microphone…": "Comprobando tu micrófono…",
+  "This takes a moment.": "Tarda un momento.",
+  "your language": "tu idioma",
+  Allowed: "Permitido",
+  "This Mac doesn’t allow it. Ask whoever manages it, or type instead.":
+    "Este Mac no lo permite. Habla con quien lo administra, o escribe.",
+  "Your Mac asks once. Choose Allow.":
+    "Tu Mac pregunta una vez. Elige Permitir.",
+  "It’s off. Turn on Flash in the list that opens.":
+    "Está apagado. Activa Flash en la lista que se abre.",
+  "Open Settings": "Abrir Ajustes",
+  "Speech recognition": "Reconocimiento de voz",
+  "A microphone is connected": "Hay un micrófono conectado",
+  "No microphone found": "No se encontró ningún micrófono",
+  "Plug one in, or choose one under Input in Sound settings.":
+    "Conecta uno, o elige uno en Entrada, en los ajustes de Sonido.",
+  "Sound settings": "Ajustes de Sonido",
+  "The microphone couldn’t start": "No se pudo iniciar el micrófono",
+  "Another app may be using it. Close that app, or choose another input.":
+    "Puede que lo use otra aplicación. Ciérrala, o elige otra entrada.",
+  "Speech to text": "Voz a texto",
+  "Speech model for {language}": "Modelo de voz para {language}",
+  "On this Mac": "En este Mac",
+  "Online, through Apple": "En línea, con Apple",
+  "Apple’s online recognition can’t be reached. Check the internet, or download the model.":
+    "No se puede conectar con el reconocimiento en línea de Apple. Revisa internet, o descarga el modelo.",
+  "Not on this Mac yet. Turn on Dictation, choose {language}, and wait for the download.":
+    "Aún no está en este Mac. Activa Dictado, elige {language} y espera a que se descargue.",
+  "Open Keyboard": "Abrir Teclado",
+  "Speak {language} instead": "Hablar en {language}",
+  "Your Mac already has this one.": "Tu Mac ya tiene este.",
+  Use: "Usar",
+  "Works right away. Your voice goes to Apple to become text, only while Flash listens.":
+    "Funciona al momento. Tu voz va a Apple para convertirse en texto, solo mientras Flash escucha.",
+  "Let’s get voice working": "Vamos a hacer que funcione la voz",
+  "Fix what’s marked. Flash checks again by itself.":
+    "Arregla lo marcado. Flash vuelve a comprobarlo solo.",
+  "Check again": "Comprobar otra vez",
+  "Microphone and permissions": "Micrófono y permisos",
+  "Read answers aloud": "Leer las respuestas en voz alta",
+  "With a voice from your Mac": "Con una voz de tu Mac",
+  "Payments, passwords and signatures still ask.":
+    "Pagos, contraseñas y firmas siguen preguntando.",
+  "A wrong click could send or delete something. Stop still works at any time.":
+    "Un clic equivocado podría enviar o borrar algo. Parar funciona en cualquier momento.",
+  "Only payments, passwords and signatures": "Solo pagos, contraseñas y firmas",
+  "Typed {count} characters": "Escribió {count} caracteres",
+  "Pressed {keys}": "Pulsó {keys}",
+  "Opened {name}": "Abrió {name}",
+  Scrolled: "Desplazó la página",
+  "Took a screenshot": "Hizo una captura",
+  "Moved the pointer": "Movió el puntero",
+  "Clicked “{name}”": "Hizo clic en “{name}”",
+  Clicked: "Hizo clic",
+  History: "Historial",
+  "What Flash did and what your AI saw": "Lo que hizo Flash y lo que vio tu IA",
+  Privacy: "Privacidad",
+  "Your AI sees one app": "Tu IA ve una sola aplicación",
+  "Hidden apps: {count}": "Aplicaciones ocultas: {count}",
+  "Passwords are covered": "Las contraseñas se tapan",
+  "Show it once": "Enséñaselo una vez",
+  "Do a task, and Flash can repeat it": "Haz una tarea y Flash puede repetirla",
+  "Notes for apps": "Notas para aplicaciones",
+  "What your AI should know there": "Lo que tu IA debe saber ahí",
+  "App language": "Idioma de Flash",
+  "Work in the background": "Trabajar en segundo plano",
+  "You use another app, and Flash goes on in the first one":
+    "Usas otra aplicación y Flash sigue en la primera",
+  "Practice mode": "Modo de práctica",
+  "Flash shows what it would do and clicks nothing":
+    "Flash enseña lo que haría y no hace clic",
+  "Copy a report": "Copiar un informe",
+  "For help with a problem. Nothing private is in it.":
+    "Para pedir ayuda. No lleva nada privado.",
+  "Copied. Paste it where you ask.": "Copiado. Pégalo donde pidas ayuda.",
+  "Plan used": "Plan usado",
+  "{count}% this week": "{count} % esta semana",
+  "{count}% now": "{count} % ahora",
+  "Waiting in {app}": "Esperando en {app}",
+  "What your AI saw": "Lo que vio tu IA",
+  "The last picture, as it was sent": "La última imagen, tal como se envió",
+  Tasks: "Tareas",
+  "Nothing yet.": "Nada todavía.",
+  "Delete all": "Borrar todo",
+  "Keep a history": "Guardar un historial",
+  "On {computer} only. Never what you typed.":
+    "Solo en {computer}. Nunca lo que escribiste.",
+  "Took {count} s": "Tardó {count} s",
+  "Flash did nothing on the screen.": "Flash no hizo nada en la pantalla.",
+  "{service} got {count} pictures.": "{service} recibió {count} imágenes.",
+  "Tokens used: {count}.": "Tokens usados: {count}.",
+  "It cost {price}.": "Costó {price}.",
+  Undo: "Deshacer",
+  "Do it again": "Hacerlo otra vez",
+  "The picture your AI got": "La imagen que recibió tu IA",
+  "Sent to {service}, {time}. Flash forgets it when it closes.":
+    "Enviada a {service}, {time}. Flash la olvida al cerrarse.",
+  "Private places covered first: {count}.":
+    "Partes privadas tapadas antes: {count}.",
+  "Passwords, card numbers and codes are covered in every picture. Flash can miss one, so close what must stay private.":
+    "Las contraseñas, los números de tarjeta y los códigos se tapan en cada imagen. A Flash se le puede escapar alguno, así que cierra lo que deba ser privado.",
+  "Show only one app": "Enseñar solo una aplicación",
+  "Your AI sees just the app you ask about":
+    "Tu IA ve solo la aplicación de la que hablas",
+  "Apps your AI never sees": "Aplicaciones que tu IA nunca ve",
+  "None yet.": "Ninguna todavía.",
+  Remove: "Quitar",
+  "Add an app": "Añadir una aplicación",
+  "Choose an app": "Elige una aplicación",
+  "Apps that are open now.": "Aplicaciones abiertas ahora.",
+  "Open the app first, then come back.": "Abre primero la aplicación y vuelve.",
+  "Sent to {service} only when you ask for something in that app. Don’t put passwords here.":
+    "Se envían a {service} solo cuando pides algo en esa aplicación. No pongas contraseñas aquí.",
+  "For example: never use Reply All.":
+    "Por ejemplo: nunca uses Responder a todos.",
+  "For example: Morning report": "Por ejemplo: Informe de la mañana",
+  "Watching. Press Stop when you’re done.":
+    "Mirando. Pulsa Parar cuando termines.",
+  "Do a task yourself, and Flash can repeat it without your AI. It keeps button names and what you type on {computer}, never passwords.":
+    "Haz tú una tarea y Flash podrá repetirla sin tu IA. Guarda en {computer} los nombres de los botones y lo que escribes, nunca contraseñas.",
+  "Steps: {count} · {apps}": "Pasos: {count} · {apps}",
+  Delete: "Borrar",
+  "New task": "Tarea nueva",
+  "Say or type its name later to run it.":
+    "Di o escribe su nombre después para hacerla.",
+  Start: "Empezar",
+  Task: "Tarea",
+  Checked: "Comprobado",
+  Changed: "Cambió",
+  "Not sure": "Sin confirmar",
+  "Only shown": "Solo mostrado",
+  Answered: "Respondida",
+  "Didn’t work": "No funcionó",
+  "Watches for you": "Vigila por ti",
+  "What Flash typed": "Lo que Flash escribió",
+  "“Scroll down”": "“Baja”",
+  "“Open Calculator”": "“Abre Calculadora”",
+  "“Press Command A”": "“Pulsa Comando A”",
+  "“Type Hello”": "“Escribe Hola”",
+  "“Show numbers”": "“Muestra los números”",
+  "“Point to the Search button”": "“Señala el botón Buscar”",
+  "“Take a screenshot”": "“Haz una captura”",
+  "“Record 10”": "“Graba 10”",
+  "“Tell me when it’s done”": "“Avísame cuando termine”",
+  "“Undo this task”": "“Deshaz la tarea”",
 };
 
 const translations = {
   __proto__: null,
+  es: spanish,
   ko: korean,
   "zh-Hans": simplifiedChinese,
   "zh-Hant": traditionalChinese,
 };
 
 function language(locale) {
+  if (/^es(?:[-_]|$)/i.test(locale)) return "es";
   if (/^ko(?:[-_]|$)/i.test(locale)) return "ko";
   if (!/^zh(?:[-_]|$)/i.test(locale)) return "en";
   // A script subtag takes precedence over the region (e.g. zh-Hans-HK).
@@ -2472,6 +3628,7 @@ if (typeof module !== "undefined")
     translate,
     translateDocument,
     tables: {
+      es: spanish,
       ko: korean,
       "zh-Hans": simplifiedChinese,
       "zh-Hant": traditionalChinese,

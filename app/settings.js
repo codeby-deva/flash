@@ -31,6 +31,7 @@ const askNames = {
   matters: "Moving, sending, buying, deleting",
   all: "Every click and keystroke",
   never: "Never asks",
+  own: "Only payments, passwords and signatures",
 };
 function accessRows() {
   const { input, screen, mic } = prefs.permissions;
@@ -162,7 +163,16 @@ const pages = {
               })
             : tr("Turned into text on {computer}", { computer: here() }),
       ),
-      section("ask", tr("Ask before"), tr(askNames[prefs.reviewMode])),
+      section(
+        "ask",
+        tr("Ask before"),
+        tr(
+          askNames[
+            prefs.own && prefs.reviewMode === "never" ? "own" : prefs.reviewMode
+          ],
+        ),
+      ),
+      ...ownMain(),
       section(
         "access",
         tr("Access"),
@@ -263,6 +273,7 @@ const pages = {
             attempt((value) => set("speed", value)),
           ),
         ),
+      chat && prefs.own && planRow(),
       pair &&
         toggles(
           tr("Live conversation"),
@@ -358,6 +369,13 @@ const pages = {
           prefs.voiceOnline,
           attempt((on) => set("voiceOnline", on)),
         ),
+      prefs.own &&
+        toggles(
+          tr("Read answers aloud"),
+          tr("With a voice from your Mac"),
+          prefs.speak,
+          attempt((on) => set("speak", on)),
+        ),
       prefs.voice &&
         prefs.platform === "darwin" &&
         opens(
@@ -439,7 +457,11 @@ const pages = {
           {
             value: "never",
             title: tr("Never"),
-            detail: tr("Flash acts without checking with you."),
+            detail: tr(
+              prefs.own
+                ? "Payments, passwords and signatures still ask."
+                : "Flash acts without checking with you.",
+            ),
           },
         ],
         prefs.reviewMode,
@@ -448,7 +470,9 @@ const pages = {
       tip(
         tr(
           never
-            ? "A wrong click could send, buy or delete something. Stop still works at any time."
+            ? prefs.own
+              ? "A wrong click could send or delete something. Stop still works at any time."
+              : "A wrong click could send, buy or delete something. Stop still works at any time."
             : "You can always say or press Stop.",
         ),
         never && "warn",
@@ -532,6 +556,7 @@ const pages = {
           prefs.shareControls,
           attempt((on) => set("shareControls", on)),
         ),
+      ...ownMore(),
       section("updates", tr("Updates"), ""),
       opens(tr("Set up again"), "", () =>
         sky.invoke("openSetup", "welcome").catch(fail),
@@ -545,19 +570,28 @@ const pages = {
         ".cmds",
         null,
         ...[
-          ...(own && prefs.language !== "en"
+          ...(own && prefs.language !== "en" && prefs.locale !== prefs.language
             ? own.map((text) => ["“" + text + "”", ""])
             : []),
           ["“Scroll down”", "Any page"],
           ["“Open Calculator”", "Any app"],
           ["“Press Command A”", "Any keys"],
           ["“Type Hello”", "Where you’re typing"],
-          ["“Show numbers”", "Then “Click 6”"],
-          ["“Point to the Search button”", ""],
+          ...(prefs.own
+            ? []
+            : [
+                ["“Show numbers”", "Then “Click 6”"],
+                ["“Point to the Search button”", ""],
+              ]),
           ["“Take a screenshot”", "To the clipboard"],
-          ["“Record 10”", "Seconds of video"],
+          ...(prefs.own
+            ? [
+                ["“Tell me when it’s done”", "Watches for you"],
+                ["“Undo this task”", "What Flash typed"],
+              ]
+            : [["“Record 10”", "Seconds of video"]]),
         ].map(([say, what]) =>
-          h("div", null, h("bdi", null, say), h("span", null, tr(what))),
+          h("div", null, h("bdi", null, tr(say)), h("span", null, tr(what))),
         ),
       ),
       tip(tr("These happen right away, without your AI.")),
@@ -609,6 +643,7 @@ const pages = {
       ),
     ];
   },
+  ...ownPages,
 };
 const titles = {
   ai: ["Your AI", "main"],
@@ -623,6 +658,7 @@ const titles = {
   commands: ["What you can say", "more"],
   instructions: ["Instructions", "more"],
   updates: ["Updates", "more"],
+  ...ownTitles,
 };
 
 let recording = false;
@@ -816,13 +852,19 @@ function settingsBack() {
 // Draw the open page again when something changed, but keep the place, what
 // is being typed and the focused control.
 function applyPrefs(next) {
+  // Every word on the page changes, so the page starts over in that language.
+  if (prefs && prefs.locale !== next.locale) {
+    sessionStorage.setItem("page", page);
+    return location.reload();
+  }
   prefs = next;
   input.lang = prefs.language === "auto" ? "" : prefs.language;
   refresh();
   if (
     !page ||
     recording ||
-    ["instructions", "models", "language"].includes(page)
+    ["instructions", "models", "language"].includes(page) ||
+    Object.hasOwn(ownPages, page)
   )
     return;
   const top = $("settings").scrollTop;
@@ -842,7 +884,7 @@ $("gear").onclick = () =>
 function leaveSettings() {
   if ($("settings").hidden || recording) return;
   const area = $("settings").querySelector("textarea");
-  if (area && area.value !== prefs.preferences) return;
+  if (area && area.value !== (area.dataset.saved ?? prefs.preferences)) return;
   if (page === "access" && accessRows().some((r) => r.off)) return;
   closeSettings();
 }
@@ -868,6 +910,9 @@ sky
     )
       sky.send("warm");
     settled = true;
+    const reopen = sessionStorage.getItem("page");
+    sessionStorage.removeItem("page");
+    if (reopen) openSettings(reopen);
     offer();
     await listenOnOpen();
   })

@@ -87,11 +87,11 @@ pub async fn approve(
         "spoken": question.spoken,
         "picture": picture,
         "marker": marker,
-        "locale": "en",
+        "locale": crate::with_store(app, crate::ui_language),
         "platform": std::env::consts::OS.replace("macos", "darwin"),
-        "waiting": "Waiting for you",
-        "stop": "Stop",
-        "scroll": "Scroll to the end first",
+        "waiting": crate::words(app, "Waiting for you"),
+        "stop": crate::words(app, "Stop"),
+        "scroll": crate::words(app, "Scroll to the end first"),
     });
     let (tx, rx) = oneshot::channel();
     *reviews(app).pending.lock().unwrap() = Some(Pending {

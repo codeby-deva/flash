@@ -1,0 +1,210 @@
+Working|Trabajando
+Paused|En pausa
+Moving the mouse|Moviendo el ratón
+Clicking|Haciendo clic
+Typing|Escribiendo
+Pressing keys|Pulsando teclas
+Scrolling|Desplazando
+Taking a screenshot|Haciendo una captura
+Recording|Grabando
+Opening {name}|Abriendo {name}
+Looking at your screen|Mirando tu pantalla
+Thinking|Pensando
+Checking|Comprobando
+Connecting to ChatGPT…|Conectando con ChatGPT…
+You took control|Tomaste el control
+The target changed. Ask again.|Cambió el destino. Pídelo otra vez.
+You keep {app} private, so Flash can’t show it to your AI.|Tienes {app} como privada, así que Flash no puede enseñársela a tu IA.
+You keep this app private, so Flash doesn’t type in it.|Tienes esta aplicación como privada, así que Flash no escribe en ella.
+You keep this app private, so Flash doesn’t read it.|Tienes esta aplicación como privada, así que Flash no la lee.
+The AI’s answer broke off. Some steps may be done already.|La respuesta de la IA se cortó. Puede que algunos pasos ya estén hechos.
+The AI’s answer didn’t make sense. Try again.|La respuesta de la IA no tenía sentido. Inténtalo otra vez.
+Click the window you want to use, then try again.|Haz clic en la ventana que quieres usar e inténtalo otra vez.
+Waiting for a new screen.|Esperando una pantalla nueva.
+That action had no visible effect.|Esa acción no tuvo ningún efecto visible.
+Flash can’t find “{name}”. The app may look different now.|Flash no encuentra “{name}”. Puede que la aplicación haya cambiado.
+There are several “{name}”, so Flash can’t tell which one.|Hay varios “{name}”, así que Flash no sabe cuál es.
+Type the password yourself, then run this again.|Escribe tú la contraseña y haz esto otra vez.
+Flash can’t find the field “{name}”.|Flash no encuentra el campo “{name}”.
+The app Flash was working in has no open window.|La aplicación en la que trabajaba Flash no tiene ninguna ventana abierta.
+Paused. Ask to continue.|En pausa. Pide que continúe.
+Paused after 20 steps.|En pausa después de 20 pasos.
+Paused. You took over.|En pausa. Tomaste el control.
+Practice mode: Flash showed you what it would do and clicked nothing. Turn it off in Settings → More.|Modo de práctica: Flash te enseñó lo que haría y no hizo clic. Desactívalo en Ajustes → Más.
+Cancelled|Cancelado
+Action cancelled|Acción cancelada
+Flash didn’t do it.|Flash no lo hizo.
+Stop|Parar
+Carry on|Continuar
+OK|Vale
+Change|Cambiar
+That didn’t work|No funcionó
+Flash couldn’t tell whether that worked. Check the screen.|Flash no sabe si funcionó. Mira la pantalla.
+Check the result|Mira el resultado
+Flash stopped waiting.|Flash dejó de esperar.
+Flash stopped waiting|Flash dejó de esperar
+Flash isn’t waiting for anything.|Flash no está esperando nada.
+Done|Hecho
+Undone|Deshecho
+Screenshot copied|Captura copiada
+There’s nothing to undo.|No hay nada que deshacer.
+Flash can’t undo that. Check the app, or press Command Z there.|Flash no puede deshacer eso. Mira la aplicación, o pulsa Comando Z en ella.
+Everything Flash typed or switched is back as it was.|Todo lo que Flash escribió o cambió está como antes.
+Flash put back what it typed or switched. Other steps can’t be undone, so check the app.|Flash deshizo lo que escribió o cambió. Otros pasos no se pueden deshacer, así que mira la aplicación.
+Something went wrong.|Algo salió mal.
+Recording isn’t in the Rust build of Flash yet.|Grabar aún no está en la versión Rust de Flash.
+Allow Accessibility in Settings to control apps.|Permite Accesibilidad en Ajustes para controlar aplicaciones.
+Allow Accessibility to click and type.|Permite Accesibilidad para hacer clic y escribir.
+Pointer outside the primary display.|El puntero está fuera de la pantalla principal.
+Could not open {name}.|No se pudo abrir {name}.
+Screen capture failed.|Falló la captura de pantalla.
+Flash couldn’t see the screen.|Flash no pudo ver la pantalla.
+Can't read the display size.|No se puede leer el tamaño de la pantalla.
+Flash couldn’t see the screen. Allow Screen Recording in System Settings.|Flash no pudo ver la pantalla. Permite Grabación de pantalla en Ajustes del Sistema.
+No screen image from the desktop.|El escritorio no dio ninguna imagen.
+Flash couldn’t check the screen for passwords.|Flash no pudo comprobar si hay contraseñas en la pantalla.
+Can't encode the screen image.|No se puede preparar la imagen de la pantalla.
+Can't read the pointer.|No se puede leer el puntero.
+Desktop control on this system isn't in the Rust build yet.|El control del escritorio en este sistema aún no está en la versión Rust.
+I’ll tell you. You can go on with something else.|Te avisaré. Puedes seguir con otra cosa.
+The app was closed.|Se cerró la aplicación.
+It happened|Ya pasó
+What you were waiting for is there.|Ya está lo que esperabas.
+Nothing there shows progress|No se ve ningún progreso
+Flash can’t see when it ends. Ask “Tell me when it says” and a word instead.|Flash no puede ver cuándo termina. Pide “Avísame cuando diga” y una palabra.
+It didn’t happen in two hours.|No pasó en dos horas.
+Watching. Press Stop when you’re done.|Mirando. Pulsa Parar cuando termines.
+Flash learned it|Flash lo aprendió
+Passwords aren’t saved. Flash stops there, and you type them. Say or type its name to run it.|Las contraseñas no se guardan. Flash para ahí y las escribes tú. Di o escribe su nombre para hacerla.
+Say or type its name to run it.|Di o escribe su nombre para hacerla.
+Give it a short name, such as “Morning report”.|Ponle un nombre corto, como “Informe de la mañana”.
+Flash didn’t see any steps. Start again and do the task once.|Flash no vio ningún paso. Empieza otra vez y haz la tarea una vez.
+You have 50 of these. Delete one first.|Tienes 50. Borra una primero.
+One of those buttons has no name, so Flash couldn’t find it again. Nothing was saved.|Uno de esos botones no tiene nombre, así que Flash no podría encontrarlo otra vez. No se guardó nada.
+Pay for this?|¿Pagar esto?
+Don’t pay|No pagar
+Type into a password field?|¿Escribir en un campo de contraseña?
+Don’t type|No escribir
+Sign this?|¿Firmar esto?
+Don’t sign|No firmar
+Delete this?|¿Borrar esto?
+Keep it|Conservarlo
+Send this?|¿Enviar esto?
+Don’t send|No enviar
+Run this command?|¿Ejecutar esta orden?
+Don’t run|No ejecutar
+Move or rename this?|¿Mover o cambiar el nombre de esto?
+Record your screen for {count} seconds?|¿Grabar tu pantalla durante {count} segundos?
+Video only, no sound. It saves to your Movies folder.|Solo vídeo, sin sonido. Se guarda en tu carpeta Películas.
+Video only, no sound. It saves to your Videos folder.|Solo vídeo, sin sonido. Se guarda en tu carpeta Vídeos.
+Copy a picture of your screen?|¿Copiar una imagen de tu pantalla?
+It replaces what’s on your clipboard.|Sustituye lo que hay en tu portapapeles.
+Type this?|¿Escribir esto?
+Press {keys}?|¿Pulsar {keys}?
+Click “{name}”?|¿Hacer clic en “{name}”?
+Double-click “{name}”?|¿Hacer doble clic en “{name}”?
+Right-click “{name}”?|¿Hacer clic derecho en “{name}”?
+Click here?|¿Hacer clic aquí?
+Flash will press {keys} in {app}.|Flash pulsará {keys} en {app}.
+Flash will press {keys}.|Flash pulsará {keys}.
+Flash will click “{name}” in {app}.|Flash hará clic en “{name}” en {app}.
+Flash will click “{name}”.|Flash hará clic en “{name}”.
+Flash can’t read what this button does. Check the picture first.|Flash no puede leer qué hace este botón. Mira primero la imagen.
+In {app}.|En {app}.
+This can give access or accept terms.|Esto puede dar acceso o aceptar condiciones.
+Cancel|Cancelar
+Allow|Permitir
+Click Allow to continue. Voice can’t approve this.|Haz clic en Permitir para continuar. La voz no puede aprobar esto.
+Click Allow or press {keys}. Voice can’t approve this.|Haz clic en Permitir o pulsa {keys}. La voz no puede aprobar esto.
+Say “Allow” or “{no}”|Di “Permitir” o “{no}”
+{keys} allows. Esc cancels.|{keys} permite. Esc cancela.
+Waiting for you|Esperándote
+Scroll to the end first|Desplázate antes hasta el final
+Flash asks again|Flash vuelve a preguntar
+You switched AI, so it checks with you before anything that matters.|Cambiaste de IA, así que te pregunta antes de lo que importa.
+Stopped. Press Esc again to hide.|Parado. Pulsa Esc otra vez para ocultarlo.
+Ask Flash|Pregunta a Flash
+Settings…|Ajustes…
+Quit Flash|Salir de Flash
+No response from {label}.|{label} no respondió.
+The model sent an invalid response.|El modelo envió una respuesta que no sirve.
+Unsupported tool request.|El modelo pidió algo que Flash no hace.
+Duplicate tool request.|El modelo pidió lo mismo dos veces.
+Invalid tool arguments from {label}.|{label} envió pasos que no sirven.
+Check your {label} API key.|Revisa tu clave API de {label}.
+{label} needs more credits.|{label} necesita más saldo.
+{label} rate limit reached. Try again shortly.|Llegaste al límite de {label}. Prueba dentro de poco.
+{label} returned {status}. Check model availability.|{label} respondió {status}. Comprueba si el modelo está disponible.
+{label} didn’t accept the request ({status}). It says: {reason}|{label} no aceptó la petición ({status}). Dice: {reason}
+The model response was too large.|La respuesta del modelo era demasiado larga.
+The model stream failed.|Falló la respuesta del modelo.
+The model response ended early.|La respuesta del modelo se cortó.
+The response from {label} ended early. Check your connection.|La respuesta de {label} se cortó. Revisa tu conexión.
+{label} timed out. Try again.|{label} tardó demasiado. Inténtalo otra vez.
+Could not reach {label}. Check your network or proxy settings.|No se pudo conectar con {label}. Revisa tu red o el proxy.
+{label} request failed. Check your network and API key.|Falló la petición a {label}. Revisa tu red y tu clave API.
+No answer from this model.|Este modelo no respondió.
+{name} isn’t in the Rust build of Flash yet. Choose an API key or your own server in Settings.|{name} aún no está en la versión Rust de Flash. Elige una clave API o tu propio servidor en Ajustes.
+{name} isn’t in the Rust build of Flash yet. Use an API key or your own server.|{name} aún no está en la versión Rust de Flash. Usa una clave API o tu propio servidor.
+{name} isn’t in the Rust build of Flash yet.|{name} aún no está en la versión Rust de Flash.
+Choose a connection in Settings and save before sharing your screen.|Elige una conexión en Ajustes y guarda antes de compartir tu pantalla.
+Sign in with ChatGPT in Flash’s Settings.|Inicia sesión con ChatGPT en los Ajustes de Flash.
+Select an available ChatGPT vision model in Settings.|Elige en Ajustes un modelo de ChatGPT que vea imágenes.
+Codex didn’t start a conversation. Try again.|Codex no empezó la conversación. Inténtalo otra vez.
+ChatGPT request interrupted.|Se interrumpió la petición a ChatGPT.
+Sign in with ChatGPT in Settings first. Flash adds the Codex connector for you.|Inicia sesión con ChatGPT en Ajustes primero. Flash añade el conector de Codex por ti.
+There isn’t enough free space for the ChatGPT connector.|No hay espacio libre suficiente para el conector de ChatGPT.
+The ChatGPT connector didn’t arrive intact, so Flash threw it away. Try again.|El conector de ChatGPT no llegó completo, así que Flash lo descartó. Inténtalo otra vez.
+The ChatGPT connector couldn’t be downloaded. Check your internet connection.|No se pudo descargar el conector de ChatGPT. Revisa tu conexión a internet.
+The ChatGPT connector couldn’t be downloaded.|No se pudo descargar el conector de ChatGPT.
+ChatGPT sign-in needs a Mac in the Rust build of Flash.|En la versión Rust de Flash, iniciar sesión con ChatGPT necesita un Mac.
+Could not launch Codex. Check the connector in Settings.|No se pudo abrir Codex. Revisa el conector en Ajustes.
+Could not launch Codex.|No se pudo abrir Codex.
+Codex request failed.|Falló la petición a Codex.
+Codex stopped. Try again.|Codex se paró. Inténtalo otra vez.
+Codex disconnected.|Codex se desconectó.
+Codex timed out during {method}|Codex tardó demasiado en {method}
+Unexpected sign-in location.|La página de inicio de sesión no es la esperada.
+Sign-in was cancelled.|Se canceló el inicio de sesión.
+Sign-in timed out. Try again.|Se acabó el tiempo para iniciar sesión. Inténtalo otra vez.
+Unknown connection.|Conexión desconocida.
+Choose a model first.|Elige primero un modelo.
+The environment key is active.|Se está usando la clave del entorno.
+Enter your {name} API key.|Escribe tu clave API de {name}.
+Choose TrustedRouter for this key.|Elige TrustedRouter para esta clave.
+Choose Vercel AI Gateway for this key.|Elige Vercel AI Gateway para esta clave.
+Use a Vercel AI Gateway API key.|Usa una clave API de Vercel AI Gateway.
+Choose OpenRouter for this key.|Elige OpenRouter para esta clave.
+Choose OpenAI for this key.|Elige OpenAI para esta clave.
+Choose Google for this key.|Elige Google para esta clave.
+Use an OpenRouter key beginning with sk-or-.|Usa una clave de OpenRouter que empiece por sk-or-.
+Use a Gemini API key from Google AI Studio.|Usa una clave API de Gemini de Google AI Studio.
+Paste the key on one line.|Pega la clave en una sola línea.
+Use up to 24 letters, numbers, spaces or hyphens, starting with a letter.|Usa hasta 24 letras, números, espacios o guiones, empezando por una letra.
+That setting couldn’t be changed.|No se pudo cambiar ese ajuste.
+Enter a base URL like https://gateway.example.com/v1 without credentials, a query or a fragment.|Escribe una dirección como https://gateway.example.com/v1, sin contraseñas ni nada detrás.
+Use an address that starts with https://. Without it, only servers on your own network are allowed.|Usa una dirección que empiece por https://. Sin eso, solo valen servidores de tu propia red.
+Enter the base URL without repeated /chat/completions paths.|Escribe la dirección sin repetir /chat/completions.
+Flash couldn’t find its data folder.|Flash no encontró su carpeta de datos.
+Couldn’t open the sign-in page.|No se pudo abrir la página de inicio de sesión.
+Couldn’t copy the screenshot.|No se pudo copiar la captura.
+That task isn’t there any more.|Esa tarea ya no está.
+Couldn’t copy the report.|No se pudo copiar el informe.
+No answer from this address.|Esta dirección no responde.
+The service refused the key. Check it and try again.|El servicio rechazó la clave. Revísala e inténtalo otra vez.
+This server didn’t list any models. Load one, or type its name.|Este servidor no mostró ningún modelo. Carga uno, o escribe su nombre.
+Flash only opens secure web addresses.|Flash solo abre direcciones web seguras.
+Couldn’t open the link.|No se pudo abrir el enlace.
+Updates aren’t ready yet|Las actualizaciones aún no están listas
+The Rust build doesn’t update itself yet. Get new versions from the Flash repository.|La versión Rust aún no se actualiza sola. Consigue versiones nuevas en el repositorio de Flash.
+No picture was sent since Flash opened.|No se ha enviado ninguna imagen desde que se abrió Flash.
+Choose on or off.|Elige activado o apagado.
+Couldn’t change Open at login.|No se pudo cambiar Abrir al iniciar sesión.
+Running AI on this Mac isn’t in the Rust build of Flash yet.|Usar IA en este Mac aún no está en la versión Rust de Flash.
+Can't save settings.|No se pueden guardar los ajustes.
+Can't save this.|No se puede guardar esto.
+Unlock the Keychain to save this key.|Desbloquea el Llavero para guardar esta clave.
+Saving keys on this system isn't in the Rust build yet. Use an environment variable.|Guardar claves en este sistema aún no está en la versión Rust. Usa una variable de entorno.
+Didn’t catch that. Say it again, or type it.|No lo entendí. Dilo otra vez, o escríbelo.
+Voice: {reason}|Voz: {reason}
+The microphone stopped.|El micrófono se paró.

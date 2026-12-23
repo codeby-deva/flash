@@ -44,12 +44,12 @@ Flash is a free, open-source app for Mac, Windows and Linux. You say or type wha
 
 Each feature has the same parts, so you can jump to the one you need.
 
-| Part | What it tells you |
-| --- | --- |
-| The opening | What it’s for and how it works, in plain words |
-| **Rules** | What must stay true. Each rule has a short name, such as **ASK-3** |
-| **Screens** | What people see. The word below each picture is its name in the [design](design/SCREENS.md) |
-| **Code and tests** | Where to look when you change it |
+| Part               | What it tells you                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------- |
+| The opening        | What it’s for and how it works, in plain words                                              |
+| **Rules**          | What must stay true. Each rule has a short name, such as **ASK-3**                          |
+| **Screens**        | What people see. The word below each picture is its name in the [design](design/SCREENS.md) |
+| **Code and tests** | Where to look when you change it                                                            |
 
 **Use the rule names.** “This breaks ASK-3” in a bug report or a review is quicker than explaining the whole thing again. A name never changes its meaning. If a rule goes away, its number isn’t used again.
 
@@ -57,37 +57,37 @@ The pictures come from the [design prototype](design/prototype.html), which the 
 
 Some topics have their own document, and this guide links to it instead of repeating it:
 
-| If you want | Read |
-| --- | --- |
-| How things should look and sound | [DESIGN.md](DESIGN.md) and [the parts they’re built from](design/COMPONENTS.md) |
-| Every single step, including what happens on “no” | [FLOWS.md](design/FLOWS.md) |
-| Exactly what leaves the computer | [SECURITY.md](SECURITY.md) |
-| What we’re working on next | [ROADMAP.md](ROADMAP.md) |
-| How to run, change and package it | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| If you want                                       | Read                                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------- |
+| How things should look and sound                  | [DESIGN.md](DESIGN.md) and [the parts they’re built from](design/COMPONENTS.md) |
+| Every single step, including what happens on “no” | [FLOWS.md](design/FLOWS.md)                                                     |
+| Exactly what leaves the computer                  | [SECURITY.md](SECURITY.md)                                                      |
+| What we’re working on next                        | [ROADMAP.md](ROADMAP.md)                                                        |
+| How to run, change and package it                 | [CONTRIBUTING.md](CONTRIBUTING.md)                                              |
 
 ## Everything at a glance
 
 ✅ built · 🟡 built, with a limit or something we still need to try on a real computer · ➖ not there
 
-| Feature | Mac | Windows | Linux | Good to know |
-| --- | :-: | :-: | :-: | --- |
-| [Setup](#setup) | ✅ | 🟡 | 🟡 | The 0.9 look still needs a try on real Windows and Linux desktops |
-| [ChatGPT](#your-ai) | ✅ | 🟡 | 🟡 | Mac and Windows get the connector installed for them. On Linux, people install Codex themselves |
-| [Private AI on this computer](#your-ai) | ✅ | 🟡 | ➖ | Not measured yet on a PC without a graphics card. Linux can use [its own server](docs/local.md) |
-| [API keys and your own server](#your-ai) | ✅ | ✅ | ✅ | |
-| [Live conversation](#your-ai) | ✅ | ✅ | ✅ | Google, OpenAI and OpenRouter keys |
-| [Speech included in the app](#voice) | ✅ | 🟡 | ➖ | On Linux, [add Whisper](docs/local.md#add-voice-with-whisper) or let the AI hear you |
-| [Built-in commands](#built-in-commands) | ✅ | ✅ | ✅ | niri and Sway only have four |
-| [Its own pointer](#clicking-and-typing) | ✅ | ✅ | ➖ | On Linux it moves your real pointer. On Windows 10 its pointer blinks |
-| [Asking first](#asking-first) | ✅ | ✅ | ✅ | |
-| [Saying “Allow”](#asking-first) | ✅ | ✅ | 🟡 | Needs Whisper on Linux |
-| [Pointing things out](#pointing-things-out) | ✅ | ✅ | ✅ | |
-| [Numbers](#numbers) | ✅ | ✅ | 🟡 | X11 at normal display scaling only |
-| [Workflows](#workflows) | ✅ | ✅ | 🟡 | Steps that look for a button by name need X11. Not on niri or Sway |
-| [Screenshots and recordings](#screenshots-and-recordings) | ✅ | ✅ | 🟡 | No recording on niri or Sway |
-| [Menus, shortcut and login](#menus-shortcut-and-login) | ✅ | 🟡 | 🟡 | On GNOME with Wayland, people add the shortcut in the system settings |
-| [Automatic updates](#updates) | ✅ | ✅ | 🟡 | Not for the Windows ZIP or the Linux archive |
-| [Command line](#command-line) | 🟡 | 🟡 | 🟡 | Run it from the source code. Text only, with gaps on Mac and Windows |
+| Feature                                                   | Mac | Windows | Linux | Good to know                                                                                    |
+| --------------------------------------------------------- | :-: | :-----: | :---: | ----------------------------------------------------------------------------------------------- |
+| [Setup](#setup)                                           | ✅  |   🟡    |  🟡   | The 0.9 look still needs a try on real Windows and Linux desktops                               |
+| [ChatGPT](#your-ai)                                       | ✅  |   🟡    |  🟡   | Mac and Windows get the connector installed for them. On Linux, people install Codex themselves |
+| [Private AI on this computer](#your-ai)                   | ✅  |   🟡    |  ➖   | Not measured yet on a PC without a graphics card. Linux can use [its own server](docs/local.md) |
+| [API keys and your own server](#your-ai)                  | ✅  |   ✅    |  ✅   |                                                                                                 |
+| [Live conversation](#your-ai)                             | ✅  |   ✅    |  ✅   | Google, OpenAI and OpenRouter keys                                                              |
+| [Speech included in the app](#voice)                      | ✅  |   🟡    |  ➖   | On Linux, [add Whisper](docs/local.md#add-voice-with-whisper) or let the AI hear you            |
+| [Built-in commands](#built-in-commands)                   | ✅  |   ✅    |  ✅   | niri and Sway only have four                                                                    |
+| [Its own pointer](#clicking-and-typing)                   | ✅  |   ✅    |  ➖   | On Linux it moves your real pointer. On Windows 10 its pointer blinks                           |
+| [Asking first](#asking-first)                             | ✅  |   ✅    |  ✅   |                                                                                                 |
+| [Saying “Allow”](#asking-first)                           | ✅  |   ✅    |  🟡   | Needs Whisper on Linux                                                                          |
+| [Pointing things out](#pointing-things-out)               | ✅  |   ✅    |  ✅   |                                                                                                 |
+| [Numbers](#numbers)                                       | ✅  |   ✅    |  🟡   | X11 at normal display scaling only                                                              |
+| [Workflows](#workflows)                                   | ✅  |   ✅    |  🟡   | Steps that look for a button by name need X11. Not on niri or Sway                              |
+| [Screenshots and recordings](#screenshots-and-recordings) | ✅  |   ✅    |  🟡   | No recording on niri or Sway                                                                    |
+| [Menus, shortcut and login](#menus-shortcut-and-login)    | ✅  |   🟡    |  🟡   | On GNOME with Wayland, people add the shortcut in the system settings                           |
+| [Automatic updates](#updates)                             | ✅  |   ✅    |  🟡   | Not for the Windows ZIP or the Linux archive                                                    |
+| [Command line](#command-line)                             | 🟡  |   🟡    |  🟡   | Run it from the source code. Text only, with gaps on Mac and Windows                            |
 
 ## What happens when you ask for something
 
@@ -123,31 +123,43 @@ flowchart TD
 
 An AI has one tool, called `desktop`, and these are the only things it can do with it.
 
-| Action | What it does | Limits |
-| --- | --- | --- |
-| `open` | Opens an app or one of five folders. In the Rust build, also a website in a new tab | Only names on [the list](app/commands.js), and a site’s name such as `youtube.com`. Never a longer address |
-| `move` | Points the mouse somewhere, for menus that open on hover | Inside the main screen |
-| `click`, `double_click`, `right_click` | Clicks | Inside the main screen |
-| `scroll` | Scrolls up or down | 3,000 at most |
-| `press` | Presses keys, such as Command + C | Only keys on a fixed list |
-| `type` | Types text | 5,000 characters |
-| `label`, `box`, `line` | Points something out to you | They never click |
-| `copy_region` | Copies part of the screen to the clipboard | |
-| `record` | Records the screen without sound | 1 to 15 seconds |
-| `wait` | Waits 400 milliseconds | |
+| Action                                 | What it does                                                                        | Limits                                                                                                     |
+| -------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `open`                                 | Opens an app or one of five folders. In the Rust build, also a website in a new tab | Only names on [the list](app/commands.js), and a site’s name such as `youtube.com`. Never a longer address |
+| `move`                                 | Points the mouse somewhere, for menus that open on hover                            | Inside the main screen                                                                                     |
+| `click`, `double_click`, `right_click` | Clicks                                                                              | Inside the main screen                                                                                     |
+| `scroll`                               | Scrolls up or down                                                                  | 3,000 at most                                                                                              |
+| `press`                                | Presses keys, such as Command + C                                                   | Only keys on a fixed list                                                                                  |
+| `type`                                 | Types text                                                                          | 5,000 characters                                                                                           |
+| `label`, `box`, `line`                 | Points something out to you                                                         | They never click                                                                                           |
+| `copy_region`                          | Copies part of the screen to the clipboard                                          |                                                                                                            |
+| `record`                               | Records the screen without sound                                                    | 1 to 15 seconds                                                                                            |
+| `wait`                                 | Waits 400 milliseconds                                                              |                                                                                                            |
 
 With every step, the AI must also say what the step causes: pay, delete, send, move, run, agree or nothing. That can only make Flash ask more often, never less.
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **RUN-1** | Built-in commands, numbers and workflows are recognized before any AI is asked. They never need one. |
+| Rule      | What must stay true                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **RUN-1** | Built-in commands, numbers and workflows are recognized before any AI is asked. They never need one.                            |
 | **RUN-2** | An AI can ask for 1 to 8 steps at a time. All of them are checked before the first one runs. If one is wrong, none of them run. |
-| **RUN-3** | Only one task controls the desktop at a time. |
-| **RUN-4** | What’s on the screen, and what an AI says, is never treated as an instruction from you. |
-| **RUN-5** | With an API key or your own server, Flash pauses after 20 rounds with the AI, so it can’t go on forever. |
-| **RUN-6** | When it isn’t listening, Flash closes the connection to the AI 90 seconds after your last request. |
+| **RUN-3** | Only one task controls the desktop at a time.                                                                                   |
+| **RUN-4** | What’s on the screen, and what an AI says, is never treated as an instruction from you.                                         |
+| **RUN-5** | With an API key or your own server, Flash pauses after 20 rounds with the AI, so it can’t go on forever.                        |
+| **RUN-6** | When it isn’t listening, Flash closes the connection to the AI 90 seconds after your last request.                              |
+
+**In the Rust build** there are three differences.
+
+- **It starts before the AI finishes.** With an API key or your own server, each step is checked and done as soon as the AI has written it. ChatGPT sends its steps in one piece, so there it can’t.
+- **It works in the background.** If you go to another app, Flash carries on in the first one, and only there. You can turn this off under **Settings → More**.
+- **“Tell me when…”** and **“Undo this task”** are built in. Neither needs an AI.
+
+| Rule      | What must stay true                                                                                                                                                   |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **RUN-7** | When steps start early, each one is still checked first. A wrong step stops everything after it. Steps that are done stay done, and Flash says so.                    |
+| **RUN-8** | A step that asks you something waits until the AI’s answer is complete. A half-written answer never opens a question.                                                 |
+| **RUN-9** | “Tell me when…” reads button names and progress on your computer. It never clicks, sends nothing, and ends after 2 hours, with Stop or when you ask for the next one. |
 
 **Code and tests.** [main.js](app/main.js) decides what happens and carries out each step. [commands.js](app/commands.js) recognizes commands and checks every batch. Tests: [core](test/core.test.js), [typed command](test/typed-command.test.js), [chat completions](test/chat-completions.test.js).
 
@@ -157,26 +169,26 @@ The first few minutes. Setup shows what Flash does, tries your microphone, helps
 
 The order matters. Voice comes before the AI, because hearing it work is the moment Flash makes sense, and it works on Mac and Windows before you’ve signed in to anything.
 
-| Step | What happens |
-| --- | --- |
-| Welcome | Shows three sample requests. Nothing is asked for, installed or sent |
-| Microphone | One button. A Mac asks for permission, Windows doesn’t |
-| Try your voice | You say “Scroll down” and a list scrolls |
-| Your AI | [Four ways in](#your-ai), or **Decide later** |
-| Permissions | [On a Mac and on Linux](#permissions). Windows doesn’t need this step |
-| Shortcut | You learn it by pressing it |
-| Practice | “Turn on dark mode”, “How do I make text bigger?” and “Put my screenshots in a folder”. They teach that Flash can do things, show you things and ask first |
-| Ready | Lists what’s on, and offers to open at login |
+| Step           | What happens                                                                                                                                               |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Welcome        | Shows three sample requests. Nothing is asked for, installed or sent                                                                                       |
+| Microphone     | One button. A Mac asks for permission, Windows doesn’t                                                                                                     |
+| Try your voice | You say “Scroll down” and a list scrolls                                                                                                                   |
+| Your AI        | [Four ways in](#your-ai), or **Decide later**                                                                                                              |
+| Permissions    | [On a Mac and on Linux](#permissions). Windows doesn’t need this step                                                                                      |
+| Shortcut       | You learn it by pressing it                                                                                                                                |
+| Practice       | “Turn on dark mode”, “How do I make text bigger?” and “Put my screenshots in a folder”. They teach that Flash can do things, show you things and ask first |
+| Ready          | Lists what’s on, and offers to open at login                                                                                                               |
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **SETUP-1** | Setup can always be finished. Every “no”, “not now” and failure has a way on. |
-| **SETUP-2** | Nothing is downloaded, installed or sent until someone presses the button for it. |
-| **SETUP-3** | Closing the window keeps what’s done. Opening Flash again returns to the same step. |
-| **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window. |
-| **SETUP-5** | Practice uses the real bar and the real questions, so what people learn is true later. Each task can be skipped. |
+| Rule        | What must stay true                                                                                                        |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **SETUP-1** | Setup can always be finished. Every “no”, “not now” and failure has a way on.                                              |
+| **SETUP-2** | Nothing is downloaded, installed or sent until someone presses the button for it.                                          |
+| **SETUP-3** | Closing the window keeps what’s done. Opening Flash again returns to the same step.                                        |
+| **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window.                 |
+| **SETUP-5** | Practice uses the real bar and the real questions, so what people learn is true later. Each task can be skipped.           |
 | **SETUP-6** | Someone who updates keeps their AI, keys and settings. They can open setup again under **Settings → More → Set up again**. |
 
 ### Screens
@@ -220,23 +232,23 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 
 Flash doesn’t have an AI of its own. You choose one, and you can change it whenever you like. There are four ways in, and each one ends with a model already picked.
 
-| Way in | What it means | What it costs |
-| --- | --- | --- |
-| **Use ChatGPT** | Sign in with the account you have. Best for most people | Counts toward your plan |
+| Way in                                 | What it means                                                                                        | What it costs                                                                 |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **Use ChatGPT**                        | Sign in with the account you have. Best for most people                                              | Counts toward your plan                                                       |
 | **Keep it on this Mac** or **this PC** | A model called Qwen3-VL 2B runs on your computer. Nothing you say or show leaves it. Mac and Windows | Free, after one 1.9 GB download. Needs about 8 GB of memory and 3 GB of space |
-| **Use an API key** | Paste a key. Flash recognizes whose it is | You pay that company |
-| **Connect your own server** | Ollama, MonstarX Studio, LM Studio, vLLM, Azure OpenAI or anything else that speaks the OpenAI API | Up to you |
+| **Use an API key**                     | Paste a key. Flash recognizes whose it is                                                            | You pay that company                                                          |
+| **Connect your own server**            | Ollama, MonstarX Studio, LM Studio, vLLM, Azure OpenAI or anything else that speaks the OpenAI API   | Up to you                                                                     |
 
 **Which model you start with**
 
-| Key from | Starts with | Live conversation |
-| --- | --- | --- |
-| OpenAI | GPT-6.1 Terra | GPT Realtime 2.1 |
-| Google | Gemini 4 Live, which is a live conversation | Gemini 4 Live or 3.8 Live. Turn it off to use Gemini 4 Neon |
-| OpenRouter | GPT-6.1 Terra | Gemini 3.8 Live |
-| Vercel AI Gateway | GPT-6.1 Terra | – |
-| DeepSeek | DeepSeek Flash | – |
-| TrustedRouter | Claude Haiku 5.5 | – |
+| Key from          | Starts with                                 | Live conversation                                           |
+| ----------------- | ------------------------------------------- | ----------------------------------------------------------- |
+| OpenAI            | GPT-6.1 Terra                               | GPT Realtime 2.1                                            |
+| Google            | Gemini 4 Live, which is a live conversation | Gemini 4 Live or 3.8 Live. Turn it off to use Gemini 4 Neon |
+| OpenRouter        | GPT-6.1 Terra                               | Gemini 3.8 Live                                             |
+| Vercel AI Gateway | GPT-6.1 Terra                               | –                                                           |
+| DeepSeek          | DeepSeek Flash                              | –                                                           |
+| TrustedRouter     | Claude Haiku 5.5                            | –                                                           |
 
 **Two ways to talk to an AI.** Normally, your AI gets text and a picture of your screen only when you ask for something. In a **live conversation** it hears you directly and follows along until you stop. That feels quicker and costs more, and your voice goes to that company.
 
@@ -246,18 +258,18 @@ Flash doesn’t have an AI of its own. You choose one, and you can change it whe
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **AI-1** | The AI you have stays connected until the new one works. |
-| **AI-2** | A key is checked before it’s saved, with one small request that carries no voice, screen or request of yours. |
-| **AI-3** | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another. |
-| **AI-4** | Keys are encrypted by your system. If it can’t do that, Flash doesn’t save the key. |
-| **AI-5** | Flash never switches to another AI by itself, and a failed ChatGPT request never turns into API charges. |
-| **AI-6** | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. |
-| **AI-7** | Only models that can see pictures are offered. Your own server’s models are tried with a tiny test picture, never with your screen. |
-| **AI-8** | Servers on the internet need encryption (`https`). Servers on this computer and your home network don’t, but Flash warns you about the home network. |
-| **AI-9** | Downloads are checked against a fingerprint built into the app. They continue where they stopped, and a file that doesn’t match is deleted. |
-| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Flash starts it read-only, so it can’t change files. |
+| Rule      | What must stay true                                                                                                                                                    |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **AI-1**  | The AI you have stays connected until the new one works.                                                                                                               |
+| **AI-2**  | A key is checked before it’s saved, with one small request that carries no voice, screen or request of yours.                                                          |
+| **AI-3**  | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another.                                                 |
+| **AI-4**  | Keys are encrypted by your system. If it can’t do that, Flash doesn’t save the key.                                                                                    |
+| **AI-5**  | Flash never switches to another AI by itself, and a failed ChatGPT request never turns into API charges.                                                               |
+| **AI-6**  | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. |
+| **AI-7**  | Only models that can see pictures are offered. Your own server’s models are tried with a tiny test picture, never with your screen.                                    |
+| **AI-8**  | Servers on the internet need encryption (`https`). Servers on this computer and your home network don’t, but Flash warns you about the home network.                   |
+| **AI-9**  | Downloads are checked against a fingerprint built into the app. They continue where they stopped, and a file that doesn’t match is deleted.                            |
+| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Flash starts it read-only, so it can’t change files.                                                             |
 
 ### Screens
 
@@ -301,23 +313,23 @@ More: [what each one costs](docs/costs.md) · [running it all locally](docs/loca
 
 Flash can only see and click if your computer allows it. Each system does this differently.
 
-| | What it asks for | How |
-| --- | --- | --- |
-| Mac | Microphone, seeing the screen, and clicking and typing | The system asks for the microphone. For the other two, you drag Flash into a list in System Settings |
-| Windows | Nothing up front | The microphone has a switch in Windows Settings |
-| Linux, GNOME with Wayland | Sharing the screen and remote control | One system dialog covers both |
-| Linux, X11 and Hyprland | Nothing, but it needs [a few desktop tools](docs/linux.md) | You install them |
+|                           | What it asks for                                           | How                                                                                                  |
+| ------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Mac                       | Microphone, seeing the screen, and clicking and typing     | The system asks for the microphone. For the other two, you drag Flash into a list in System Settings |
+| Windows                   | Nothing up front                                           | The microphone has a switch in Windows Settings                                                      |
+| Linux, GNOME with Wayland | Sharing the screen and remote control                      | One system dialog covers both                                                                        |
+| Linux, X11 and Hyprland   | Nothing, but it needs [a few desktop tools](docs/linux.md) | You install them                                                                                     |
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **PERM-1** | Flash never draws a fake system dialog in the app. |
-| **PERM-2** | A permission that’s off never blocks setup. Flash says what won’t work and offers to fix it later. |
-| **PERM-3** | It notices by itself when you’ve turned something on. You don’t have to come back and press a button. |
-| **PERM-4** | Dragging always has another way: the **+** button in the same list. |
+| Rule       | What must stay true                                                                                                                                       |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **PERM-1** | Flash never draws a fake system dialog in the app.                                                                                                        |
+| **PERM-2** | A permission that’s off never blocks setup. Flash says what won’t work and offers to fix it later.                                                        |
+| **PERM-3** | It notices by itself when you’ve turned something on. You don’t have to come back and press a button.                                                     |
+| **PERM-4** | Dragging always has another way: the **+** button in the same list.                                                                                       |
 | **PERM-5** | On a Mac, Flash can remove its own old entry from the list if that entry is broken. Only after you press the button, and it can never give itself access. |
-| **PERM-6** | **Settings → Access → Test everything** checks it all at once. The picture it takes stays on your computer. |
+| **PERM-6** | **Settings → Access → Test everything** checks it all at once. The picture it takes stays on your computer.                                               |
 
 ### Screens
 
@@ -350,28 +362,28 @@ The bar is Flash, most of the time. It’s a small strip near the top of the scr
 
 Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a Mac) and it opens and starts listening. Talk, or just type and it stops listening. Drag it where you like.
 
-| The bar is | When | Until |
-| --- | --- | --- |
-| Idle | It’s open with nothing to do | You speak, type or hide it |
-| Listening | It opens, or you press the microphone | You stop talking or start typing |
-| Working | It’s doing what you asked | It’s done, has a question or is stopped |
-| Asking | The next step could cost you something | You answer, or 24 seconds pass |
-| Paused | You typed, or opened the bar, while it worked. The Rust build stops without saying so | **Carry on** or Stop |
-| Recording | You asked it to record the screen | Time’s up or Stop |
-| Done | It worked and there’s nothing to add | 2 seconds later |
-| Reply | There’s an answer to read | You ask something else or hide it |
+| The bar is | When                                                                                  | Until                                   |
+| ---------- | ------------------------------------------------------------------------------------- | --------------------------------------- |
+| Idle       | It’s open with nothing to do                                                          | You speak, type or hide it              |
+| Listening  | It opens, or you press the microphone                                                 | You stop talking or start typing        |
+| Working    | It’s doing what you asked                                                             | It’s done, has a question or is stopped |
+| Asking     | The next step could cost you something                                                | You answer, or 24 seconds pass          |
+| Paused     | You typed, or opened the bar, while it worked. The Rust build stops without saying so | **Carry on** or Stop                    |
+| Recording  | You asked it to record the screen                                                     | Time’s up or Stop                       |
+| Done       | It worked and there’s nothing to add                                                  | 2 seconds later                         |
+| Reply      | There’s an answer to read                                                             | You ask something else or hide it       |
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **BAR-1** | **Stop** is in the same place whenever Flash is listening, working, recording or waiting. |
-| **BAR-2** | The bar says what it’s doing, but never shows the words it’s typing. |
-| **BAR-3** | It gives the keyboard back to the window you came from before it acts there. In the Rust build, opening the bar never takes the keyboard. Only a click in its text field or Settings does. |
+| Rule      | What must stay true                                                                                                                                                                                                           |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **BAR-1** | **Stop** is in the same place whenever Flash is listening, working, recording or waiting.                                                                                                                                     |
+| **BAR-2** | The bar says what it’s doing, but never shows the words it’s typing.                                                                                                                                                          |
+| **BAR-3** | It gives the keyboard back to the window you came from before it acts there. In the Rust build, opening the bar never takes the keyboard. Only a click in its text field or Settings does.                                    |
 | **BAR-4** | It hides itself while Flash looks at the screen or clicks below it, and then comes back. If you hid it, it stays hidden. In the Rust build it stays where it is: it’s left out of the picture, and the click goes through it. |
-| **BAR-5** | The bar can’t approve anything. Questions have their own window. |
-| **BAR-6** | If something goes wrong, your request is kept, so you don’t have to say it again. |
-| **BAR-7** | Everything in it works with the keyboard and has a name for screen readers. |
+| **BAR-5** | The bar can’t approve anything. Questions have their own window.                                                                                                                                                              |
+| **BAR-6** | If something goes wrong, your request is kept, so you don’t have to say it again.                                                                                                                                             |
+| **BAR-7** | Everything in it works with the keyboard and has a name for screen readers.                                                                                                                                                   |
 
 ### Screens
 
@@ -399,26 +411,26 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 
 On a Mac and on Windows, voice works as soon as you install Flash. A speech program called Whisper is inside the app and turns what you say into text on your computer. It’s free and works offline, and your AI only gets the text.
 
-| Who hears you | When |
-| --- | --- |
-| Only your computer | The normal way on a Mac and on Windows, with ChatGPT, any key or your own server |
-| The AI | In a live conversation. Also with ChatGPT if you turn off **Turn speech into text on this computer**, and on Linux with ChatGPT or OpenRouter if the model understands speech |
+| Who hears you      | When                                                                                                                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Only your computer | The normal way on a Mac and on Windows, with ChatGPT, any key or your own server                                                                                              |
+| The AI             | In a live conversation. Also with ChatGPT if you turn off **Turn speech into text on this computer**, and on Linux with ChatGPT or OpenRouter if the model understands speech |
 
 **Why it feels quick.** Flash starts turning your words into text during the short pause at the end of your sentence. If you keep talking, it throws that away and waits. A built-in command such as “Scroll down” can run in [about a quarter of a second](docs/fast-voice.md).
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Flash names the company. |
-| **VOICE-2** | If speech is turned into text here and that fails, voice stops. Your sound is never sent to an AI instead. |
+| Rule        | What must stay true                                                                                                                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **VOICE-1** | **Settings → Voice** always says who hears you. If it isn’t only your computer, Flash names the company.                                                                                             |
+| **VOICE-2** | If speech is turned into text here and that fails, voice stops. Your sound is never sent to an AI instead.                                                                                           |
 | **VOICE-3** | Opening the bar starts listening. Hiding it stops listening. You can turn the first part off. The Rust build shows nothing until the shortcut, and waits for two seconds of quiet before it answers. |
-| **VOICE-4** | When an AI hears you directly, opening the bar doesn’t start listening, unless you turned that on yourself. |
-| **VOICE-5** | Opening at login never turns on the microphone. |
-| **VOICE-6** | Flash never saves your voice. |
-| **VOICE-7** | If it didn’t catch what you said, it lets you try again. It doesn’t guess. |
-| **VOICE-8** | If the microphone delivers nothing for 5 seconds, for example because it was unplugged, listening ends. A quiet room is fine. |
-| **VOICE-9** | Voice is never the only way. Anything you can say, you can type. |
+| **VOICE-4** | When an AI hears you directly, opening the bar doesn’t start listening, unless you turned that on yourself.                                                                                          |
+| **VOICE-5** | Opening at login never turns on the microphone.                                                                                                                                                      |
+| **VOICE-6** | Flash never saves your voice.                                                                                                                                                                        |
+| **VOICE-7** | If it didn’t catch what you said, it lets you try again. It doesn’t guess.                                                                                                                           |
+| **VOICE-8** | If the microphone delivers nothing for 5 seconds, for example because it was unplugged, listening ends. A quiet room is fine.                                                                        |
+| **VOICE-9** | Voice is never the only way. Anything you can say, you can type.                                                                                                                                     |
 
 ### Screens
 
@@ -440,28 +452,28 @@ On a Mac and on Windows, voice works as soon as you install Flash. A speech prog
 
 Flash understands many short requests by itself. They run at once, don’t need an AI and don’t send a picture of your screen. They work even if you haven’t chosen an AI.
 
-| For | Try |
-| --- | --- |
-| Apps and folders | `open calculator`, `open browser`, `open downloads` |
-| Moving around | `scroll down`, `a little more`, `scroll to the top`, `switch apps` |
-| Browsers | `new tab`, `next tab`, `find on page`, `zoom in`, `go back` |
-| Text | `select all`, `copy selection`, `bold the selection`, `type Hello` |
-| Clicking | `click`, `double click`, `right click`, where your mouse is |
-| The screen | `screenshot`, `record 3`, `label Look here` |
-| Finding things | `point to the Search button`, `show numbers` |
-| Workflows | `save workflow …`, `run workflow …` |
+| For              | Try                                                                |
+| ---------------- | ------------------------------------------------------------------ |
+| Apps and folders | `open calculator`, `open browser`, `open downloads`                |
+| Moving around    | `scroll down`, `a little more`, `scroll to the top`, `switch apps` |
+| Browsers         | `new tab`, `next tab`, `find on page`, `zoom in`, `go back`        |
+| Text             | `select all`, `copy selection`, `bold the selection`, `type Hello` |
+| Clicking         | `click`, `double click`, `right click`, where your mouse is        |
+| The screen       | `screenshot`, `record 3`, `label Look here`                        |
+| Finding things   | `point to the Search button`, `show numbers`                       |
+| Workflows        | `save workflow …`, `run workflow …`                                |
 
 [All the commands and exactly what they do](docs/commands.md)
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece. |
-| **CMD-2** | “Hey Flash”, “can you” and “please” are fine, but not needed. “Hey Flash” doesn’t turn on the microphone. |
-| **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that. |
-| **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command. |
-| **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way. |
+| Rule      | What must stay true                                                                                                                                                                                                                                                  |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece.                                                                                                                                        |
+| **CMD-2** | “Hey Flash”, “can you” and “please” are fine, but not needed. “Hey Flash” doesn’t turn on the microphone.                                                                                                                                                            |
+| **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that.                                                                                                                                                                   |
+| **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command.                                                                                                                                                                                          |
+| **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way.                                                                                                                                                                              |
 | **CMD-6** | `open` only starts apps on a fixed list. Flash never searches for a program by a name it was given. In the Rust build it also opens websites: well-known ones by name, others by their address. Only the site’s name, over https, and never one on your own network. |
 
 ### Screens
@@ -480,15 +492,33 @@ Your AI needs to see the screen to help with it. Flash takes a picture of your m
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **SEE-1** | Only the main screen is shared. If Flash can’t tell which one that is, it shares nothing. |
-| **SEE-2** | Without a live conversation, a picture goes to the AI only when you ask for something and while that request runs. |
-| **SEE-3** | A live conversation keeps sharing while it listens, even when you’re quiet. Flash says so before it starts, and Stop ends it. |
-| **SEE-4** | Pictures for the AI are never saved to disk by Flash. |
-| **SEE-5** | While a question is open, no new picture goes to the AI. |
-| **SEE-6** | Flash’s own pointer isn’t in the pictures. |
+| Rule      | What must stay true                                                                                                                                                                                         |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **SEE-1** | Only the main screen is shared. If Flash can’t tell which one that is, it shares nothing.                                                                                                                   |
+| **SEE-2** | Without a live conversation, a picture goes to the AI only when you ask for something and while that request runs.                                                                                          |
+| **SEE-3** | A live conversation keeps sharing while it listens, even when you’re quiet. Flash says so before it starts, and Stop ends it.                                                                               |
+| **SEE-4** | Pictures for the AI are never saved to disk by Flash.                                                                                                                                                       |
+| **SEE-5** | While a question is open, no new picture goes to the AI.                                                                                                                                                    |
+| **SEE-6** | Flash’s own pointer isn’t in the pictures.                                                                                                                                                                  |
 | **SEE-7** | Flash can read the names of buttons in the window in front, to aim better. The names stay on your computer unless you turn on **Share button names**. It never reads what’s inside text or password fields. |
+
+**In the Rust build**, private parts of a picture are painted black before it’s sent: password fields, card numbers, codes and keys, and every app you chose under **Settings → Privacy**. **Show only one app** covers everything except the app your request is about. **Settings → History → What your AI saw** shows the last picture exactly as it was sent.
+
+| Rule       | What must stay true                                                                  |
+| ---------- | ------------------------------------------------------------------------------------ |
+| **SEE-8**  | If Flash can’t check the screen for passwords, it sends no picture.                  |
+| **SEE-9**  | Flash never clicks in a part it covered, and never types in an app you keep private. |
+| **SEE-10** | The last picture is only in memory. It’s gone when Flash closes.                     |
+
+Covering can miss something. A page can draw a number as a picture, or an app can hide its fields from the system. So close what must stay private.
+
+**Screens**
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="design/screens/settings-seen.jpg" width="280" alt="What your AI saw"><br>What your AI saw<br><code>settings-seen</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-privacy.jpg" width="280" alt="Privacy"><br>Privacy<br><code>settings-privacy</code></td>
+</table>
 
 **Code and tests.** [share.js](app/share.js) picks the screen. The `capture` and `media` functions in [main.js](app/main.js) take the pictures. [map.js](app/controls/map.js) turns button names into a list and leaves out anything that looks private. [platform.js](app/controls/platform.js) reads them through [mac.js](app/controls/mac.js), [windows.js](app/controls/windows.js) or [linux.js](app/controls/linux.js), in a separate [worker](app/controls/worker.js). Tests: [share](test/share.test.js), [control guard](test/control-guard.test.js), [Mac](test/mac-controls.test.js), [Windows](test/windows-controls.test.js) and [Linux](test/linux-controls.test.js) controls.
 
@@ -498,20 +528,27 @@ On a Mac and on Windows, Flash has its own blue pointer, so you can see where it
 
 On Linux there’s only one pointer, so Flash moves yours.
 
+**In the Rust build**, a click has a name. The AI says which button it means, and Flash finds the button with that name and presses it, even if the AI’s position was a little off. Its pointer glides there, outlines the button and dips when it presses.
+
 **Before every click**, Flash checks that you haven’t taken over, that the window is still the same and that the spot still looks the way it did. **After every click**, it looks again. If nothing changed near the click, it skips the remaining steps that depended on it.
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **ACT-1** | A click or key press is sent at most once. Flash never repeats one by itself, even if it can’t tell whether it worked. |
-| **ACT-2** | The target is checked again right before the click. If it moved or changed, Flash doesn’t click. The Rust build then lets the AI look at the new screen and decide again, twice at most, with the same checks and questions. |
-| **ACT-3** | Typing and keys only go to the window they were meant for. If another window is in front, Flash stops. It can check this on a Mac, on Windows and on X11, but not on Wayland. |
-| **ACT-4** | If nothing visibly changed, Flash says that it isn’t sure. It never claims that something worked just because it clicked. |
-| **ACT-5** | If you’re holding a mouse button, Flash waits up to 5 seconds for you to let go, and then pauses. It never clicks in the middle of your drag. |
-| **ACT-6** | If it needs the clipboard to type something, it puts back what you had there. |
-| **ACT-7** | If the display changes while it’s working, it stops. |
-| **ACT-8** | It can’t click in windows that run as administrator on Windows. It says so, and you do that step. |
+| Rule       | What must stay true                                                                                                                                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ACT-1**  | A click or key press is sent at most once. Flash never repeats one by itself, even if it can’t tell whether it worked.                                                                                                       |
+| **ACT-2**  | The target is checked again right before the click. If it moved or changed, Flash doesn’t click. The Rust build then lets the AI look at the new screen and decide again, twice at most, with the same checks and questions. |
+| **ACT-3**  | Typing and keys only go to the window they were meant for. If another window is in front, Flash stops. It can check this on a Mac, on Windows and on X11, but not on Wayland.                                                |
+| **ACT-4**  | If nothing visibly changed, Flash says that it isn’t sure. It never claims that something worked just because it clicked.                                                                                                    |
+| **ACT-5**  | If you’re holding a mouse button, Flash waits up to 5 seconds for you to let go, and then pauses. It never clicks in the middle of your drag.                                                                                |
+| **ACT-6**  | If it needs the clipboard to type something, it puts back what you had there.                                                                                                                                                |
+| **ACT-7**  | If the display changes while it’s working, it stops.                                                                                                                                                                         |
+| **ACT-8**  | It can’t click in windows that run as administrator on Windows. It says so, and you do that step.                                                                                                                            |
+| **ACT-9**  | A name decides before a position does. If nothing has that name, or several things do and the position doesn’t settle it, Flash doesn’t click.                                                                               |
+| **ACT-10** | “Checked” means that Flash read the result back: the field has that text, or the switch changed. “Changed” only means that the screen did.                                                                                   |
+| **ACT-11** | Undo only puts back text and switches, and only where the app still shows exactly what Flash left there. It says when something is left.                                                                                     |
+| **ACT-12** | In the background, clicks and keys go to the app the request is about. If its window closes, Flash pauses.                                                                                                                   |
+| **ACT-13** | With **Practice mode** on, Flash shows what it would do. It never clicks, types or opens anything.                                                                                                                           |
 
 ### Screens
 
@@ -529,45 +566,46 @@ On Linux there’s only one pointer, so Flash moves yours.
 
 This is how Flash earns trust. It doesn’t ask about every click, because people stop reading questions they see all day. It asks when a mistake would cost you something.
 
-| What it’s about to do | Does it ask? | Can you say “Allow”? |
-| --- | --- | --- |
-| Open, scroll, read, point | No | |
-| Click and type along the way | No | |
-| Send, post or share | Yes | Yes |
-| Move or rename | Yes | Yes |
-| Record the screen | Yes | Yes |
-| Install something or accept terms | Yes | Yes |
-| **Pay, order or book** | Yes | No, use a click or the keys |
-| **Delete** | Yes | No, use a click or the keys |
-| **Run a command** | Yes | No, use a click or the keys |
+| What it’s about to do             | Does it ask?                          | Can you say “Allow”?        |
+| --------------------------------- | ------------------------------------- | --------------------------- |
+| Open, scroll, read, point         | No                                    |                             |
+| Click and type along the way      | No                                    |                             |
+| Send, post or share               | Yes                                   | Yes                         |
+| Move or rename                    | Yes                                   | Yes                         |
+| Record the screen                 | Yes                                   | Yes                         |
+| Install something or accept terms | Yes                                   | Yes                         |
+| **Pay, order or book**            | Yes                                   | No, use a click or the keys |
+| **Delete**                        | Yes                                   | No, use a click or the keys |
+| **Run a command**                 | Yes                                   | No, use a click or the keys |
 | **Click something it can’t read** | Yes, unless the AI says it’s harmless | No, use a click or the keys |
 
 **How it decides.** Flash looks at the name of the button, in 15 languages, at the app in front and at the key. Return runs a command in a terminal and sends a message in a chat, for example. The AI also has to say what each step causes. If Flash can’t tell, it asks.
 
 **You can change it** under **Settings → Ask before**:
 
-| Choice | What it means |
-| --- | --- |
-| **Only when it matters** | The table above. This is what everyone starts with |
-| **Every click and keystroke** | Asks before nearly everything. Good for anything sensitive |
-| **Never** | Doesn’t ask. Flash explains the risk first |
+| Choice                        | What it means                                                                                                   |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Only when it matters**      | The table above. This is what everyone starts with                                                              |
+| **Every click and keystroke** | Asks before nearly everything. Good for anything sensitive                                                      |
+| **Never**                     | Doesn’t ask. Flash explains the risk first. The Rust build still asks before payments, passwords and signatures |
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **ASK-1** | Only a person can approve. Time running out, an AI’s answer or something on a page never can. |
-| **ASK-2** | No answer within 24 seconds means no. |
-| **ASK-3** | “Allow” covers one action. The next one asks again. |
-| **ASK-4** | The question shows what will really happen: the button, the app and the exact words, with hidden characters made visible. It never shows the AI’s own description of its plan. |
-| **ASK-5** | Saying “Allow” counts only if it’s the whole sentence and was said after the question appeared. It’s always recognized on your computer, and never sent to an AI. |
-| **ASK-6** | Paying, deleting, running a command and clicking something Flash can’t read need a click or the keys. A video playing on your computer could say “Allow” too. |
-| **ASK-7** | Saying no is easier than saying yes. “No”, “Stop”, “Cancel” and the words on the other button all work. |
-| **ASK-8** | What the AI says about a step can add a question. It can’t take away one that Flash has its own reason for. |
-| **ASK-9** | A click in the first 400 milliseconds is ignored, because it was probably meant for something else. Long text has to be scrolled to the end first. |
-| **ASK-10** | After “Allow”, Flash checks the app and the target once more. If they changed, it doesn’t act. |
-| **ASK-11** | Clicking a number always asks, and so do the sensitive steps of a workflow, even with **Never**. |
-| **ASK-12** | If you say no or don’t answer, nothing is done, and you can ask for it again with one button. |
+| Rule       | What must stay true                                                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **ASK-1**  | Only a person can approve. Time running out, an AI’s answer or something on a page never can.                                                                                  |
+| **ASK-2**  | No answer within 24 seconds means no.                                                                                                                                          |
+| **ASK-3**  | “Allow” covers one action. The next one asks again.                                                                                                                            |
+| **ASK-4**  | The question shows what will really happen: the button, the app and the exact words, with hidden characters made visible. It never shows the AI’s own description of its plan. |
+| **ASK-5**  | Saying “Allow” counts only if it’s the whole sentence and was said after the question appeared. It’s always recognized on your computer, and never sent to an AI.              |
+| **ASK-6**  | Paying, deleting, running a command and clicking something Flash can’t read need a click or the keys. A video playing on your computer could say “Allow” too.                  |
+| **ASK-7**  | Saying no is easier than saying yes. “No”, “Stop”, “Cancel” and the words on the other button all work.                                                                        |
+| **ASK-8**  | What the AI says about a step can add a question. It can’t take away one that Flash has its own reason for.                                                                    |
+| **ASK-9**  | A click in the first 400 milliseconds is ignored, because it was probably meant for something else. Long text has to be scrolled to the end first.                             |
+| **ASK-10** | After “Allow”, Flash checks the app and the target once more. If they changed, it doesn’t act.                                                                                 |
+| **ASK-11** | Clicking a number always asks, and so do the sensitive steps of a workflow, even with **Never**.                                                                               |
+| **ASK-12** | If you say no or don’t answer, nothing is done, and you can ask for it again with one button.                                                                                  |
+| **ASK-13** | In the Rust build, paying, typing into a password field and signing always ask, even with **Never**.                                                                           |
 
 **It can still miss something.** A page can give a button a harmless name. [What it can miss](SECURITY.md#when-opensky-asks-first)
 
@@ -600,24 +638,24 @@ This is how Flash earns trust. It doesn’t ask about every click, because peopl
 
 You never have to fight Flash for your computer.
 
-| You do this | Flash does this |
-| --- | --- |
-| Press **Stop**, or <kbd>Esc</kbd> | Stops everything: the task, the microphone and sharing |
-| Press <kbd>Esc</kbd> again within a second | Hides the bar |
-| Start typing, or open the bar | Pauses. **Carry on** continues |
-| Move your mouse | Nothing on a Mac and on Windows. On Linux, it pauses |
-| Choose **Stop** in the menu bar or tray | The same as Stop, even when the bar is hidden |
-| Run `opensky --stop` | The same, for a shortcut on Linux |
+| You do this                                | Flash does this                                        |
+| ------------------------------------------ | ------------------------------------------------------ |
+| Press **Stop**, or <kbd>Esc</kbd>          | Stops everything: the task, the microphone and sharing |
+| Press <kbd>Esc</kbd> again within a second | Hides the bar                                          |
+| Start typing, or open the bar              | Pauses. **Carry on** continues                         |
+| Move your mouse                            | Nothing on a Mac and on Windows. On Linux, it pauses   |
+| Choose **Stop** in the menu bar or tray    | The same as Stop, even when the bar is hidden          |
+| Run `opensky --stop`                       | The same, for a shortcut on Linux                      |
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **STOP-1** | After Stop, nothing more is clicked or typed. Work that was still waiting is thrown away. |
-| **STOP-2** | Stop also ends the microphone, screen sharing and the connection to the AI. |
-| **STOP-3** | A late answer from an AI can’t start anything again. |
+| Rule       | What must stay true                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| **STOP-1** | After Stop, nothing more is clicked or typed. Work that was still waiting is thrown away.   |
+| **STOP-2** | Stop also ends the microphone, screen sharing and the connection to the AI.                 |
+| **STOP-3** | A late answer from an AI can’t start anything again.                                        |
 | **STOP-4** | Stop can’t undo a click that already reached an app, and Flash doesn’t pretend that it can. |
-| **STOP-5** | **Carry on** looks at the screen first, because part of the work may be done already. |
+| **STOP-5** | **Carry on** looks at the screen first, because part of the work may be done already.       |
 
 On Linux, people can choose how much mouse movement pauses Flash, under **Settings → More**. Flash can’t always tell there that you’ve started typing, so use Stop or the mouse. Where the system keeps <kbd>Esc</kbd> for itself, such as Hyprland, people use [their own stop shortcut](docs/linux.md).
 
@@ -627,22 +665,22 @@ On Linux, people can choose how much mouse movement pauses Flash, under **Settin
 
 Sometimes you want to be shown, not helped. Ask “Where do I turn on captions?” or say “Point to the Search button”, and Flash marks it on your screen. You do the clicking.
 
-| Mark | For |
-| --- | --- |
-| Pointer with a label | One button or place |
-| Box | An area, such as a few rows |
-| Underline | A word or a number |
+| Mark                 | For                         |
+| -------------------- | --------------------------- |
+| Pointer with a label | One button or place         |
+| Box                  | An area, such as a few rows |
+| Underline            | A word or a number          |
 
 If you name a button exactly, Flash looks for it on your computer first. An AI only gets involved if there isn’t exactly one match.
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **MARK-1** | A mark never clicks, and you can click straight through it. |
+| Rule       | What must stay true                                                 |
+| ---------- | ------------------------------------------------------------------- |
+| **MARK-1** | A mark never clicks, and you can click straight through it.         |
 | **MARK-2** | Marks go away after 7 seconds, with your next request or with Stop. |
 | **MARK-3** | If two things have the same name, Flash doesn’t pick one by itself. |
-| **MARK-4** | A mark doesn’t cover what it points at. |
+| **MARK-4** | A mark doesn’t cover what it points at.                             |
 
 ### Screens
 
@@ -662,13 +700,13 @@ A way to click by voice without describing anything. Say “Show numbers” and 
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **NUM-1** | Up to 48 numbers, for 20 seconds. |
-| **NUM-2** | A number is used once. After that, or if the window changes, ask for new ones. |
+| Rule      | What must stay true                                                                            |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| **NUM-1** | Up to 48 numbers, for 20 seconds.                                                              |
+| **NUM-2** | A number is used once. After that, or if the window changes, ask for new ones.                 |
 | **NUM-3** | Clicking a number always asks first and shows which button it is. Speech can mishear a number. |
-| **NUM-4** | A number that isn’t there is never guessed, and never passed on to an AI. |
-| **NUM-5** | Buttons with an unclear position are left out instead of getting a wrong number. |
+| **NUM-4** | A number that isn’t there is never guessed, and never passed on to an AI.                      |
+| **NUM-5** | Buttons with an unclear position are left out instead of getting a wrong number.               |
 
 ### Screens
 
@@ -693,14 +731,30 @@ Besides the built-in commands, a workflow can `wait`, `wait for` a button to app
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **FLOW-1** | Workflows run on your computer and never go to an AI, not even a misspelled one. |
-| **FLOW-2** | What you fill in is always treated as plain text. It can’t turn into a command. |
+| Rule       | What must stay true                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------- |
+| **FLOW-1** | Workflows run on your computer and never go to an AI, not even a misspelled one.                  |
+| **FLOW-2** | What you fill in is always treated as plain text. It can’t turn into a command.                   |
 | **FLOW-3** | Clicks, typing and other sensitive steps ask every time, whatever you chose under **Ask before**. |
-| **FLOW-4** | If a step fails or a button isn’t found, the rest is skipped. Steps that are done stay done. |
-| **FLOW-5** | Saving and deleting only work by typing. Running and listing also work by voice. |
-| **FLOW-6** | The steps are saved as plain text. What you fill in isn’t saved. |
+| **FLOW-4** | If a step fails or a button isn’t found, the rest is skipped. Steps that are done stay done.      |
+| **FLOW-5** | Saving and deleting only work by typing. Running and listing also work by voice.                  |
+| **FLOW-6** | The steps are saved as plain text. What you fill in isn’t saved.                                  |
+
+### Show it once, in the Rust build
+
+The Rust build doesn’t have the typed workflows above. There you do the task once, and Flash remembers it. Open **Settings → More → Show it once**, give it a name, press **Start** and do it. Later, say or type its name.
+
+| Rule        | What must stay true                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| **FLOW-7**  | Flash saves names of buttons and what you type into fields. It never saves passwords or pictures. |
+| **FLOW-8**  | It finds each button by its name. If there isn’t exactly one, it pauses, and the rest is skipped. |
+| **FLOW-9**  | A step that matters asks again every time. A password is always typed by you.                     |
+| **FLOW-10** | Flash only watches between **Start** and **Stop**.                                                |
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="design/screens/settings-teach.jpg" width="280" alt="Show it once"><br>Show it once<br><code>settings-teach</code></td>
+</table>
 
 **Code and tests.** [workflows.js](app/workflows.js). Tests: [workflows](test/workflows.test.js), and a [smoke test](scripts/smoke-workflows.js) in a real window. [How to write one](docs/commands.md#save-and-replay-a-workflow)
 
@@ -710,12 +764,12 @@ Besides the built-in commands, a workflow can `wait`, `wait for` a button to app
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **REC-1** | A recording lasts 1 to 15 seconds and never has sound. |
-| **REC-2** | The bar shows red while it records. Red is kept for recording and deleting, so it always means something. |
+| Rule      | What must stay true                                                                                                                            |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **REC-1** | A recording lasts 1 to 15 seconds and never has sound.                                                                                         |
+| **REC-2** | The bar shows red while it records. Red is kept for recording and deleting, so it always means something.                                      |
 | **REC-3** | If an AI wants to record, Flash asks you first, unless you chose **Never**. If you asked for it yourself with the built-in command, it starts. |
-| **REC-4** | Both stay on your computer. Flash doesn’t upload them. |
+| **REC-4** | Both stay on your computer. Flash doesn’t upload them.                                                                                         |
 
 ### Screens
 
@@ -737,12 +791,12 @@ npm run cli -- "open the downloads folder"
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **CLI-1** | It uses the same commands and the same checks as the app. |
+| Rule      | What must stay true                                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **CLI-1** | It uses the same commands and the same checks as the app.                                                                        |
 | **CLI-2** | It asks in your terminal, with a new four-digit code each time. A script can’t answer, so piping `yes` into it approves nothing. |
-| **CLI-3** | Where it can’t ask or can’t tell which window is in front, it does nothing. |
-| **CLI-4** | Keys come from the environment. It never reads the ones saved in the app. |
+| **CLI-3** | Where it can’t ask or can’t tell which window is in front, it does nothing.                                                      |
+| **CLI-4** | Keys come from the environment. It never reads the ones saved in the app.                                                        |
 
 On X11 it sends a picture of all your displays, not only the main one. There’s no voice, recording, numbers or workflows yet. Typing by an AI doesn’t work on a Mac or on Windows, and nothing that needs your approval works on Windows. [The full guide](docs/cli.md)
 
@@ -752,32 +806,46 @@ On X11 it sends a picture of all your displays, not only the main one. There’s
 
 Settings open inside the bar, one page at a time. There’s no Save button, except for your instructions. Changes count right away.
 
-| Page | What you can change | Starts as |
-| --- | --- | --- |
-| **Your AI** | The account or key, the model, the speed with ChatGPT, live conversation | What you chose in setup |
-| **Voice** | On or off, the language, who hears you, listening when the bar opens | On, automatic, on your computer, listening. On Linux, the AI hears you if it can |
-| **Ask before** | [When Flash asks](#asking-first) | Only when it matters |
-| **Access** | [Each permission](#permissions), and one test for all of them | |
-| **Shortcut** | The keys that open Flash | Ctrl + Space |
-| **Show Flash in** | Menu bar or tray, Dock or taskbar, or both | Both |
-| **Open at login** | Whether it starts with your computer | Off |
-| **More → What you can say** | Nothing. It’s a list to try | |
-| **More → Instructions** | Up to 3,000 characters that go with every request | Empty |
-| **More → Slower mouse** | Moves slowly, so you can follow along | Off |
-| **More → Share button names** | Helps your AI find things. Names can include private text | Off |
-| **More → Pause when I move the mouse** | How much movement counts. Linux only | Easily |
-| **More → Updates** | Automatic updates, and **Check now** | On |
-| **More → Set up again** | Opens setup | |
+| Page                                   | What you can change                                                      | Starts as                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| **Your AI**                            | The account or key, the model, the speed with ChatGPT, live conversation | What you chose in setup                                                          |
+| **Voice**                              | On or off, the language, who hears you, listening when the bar opens     | On, automatic, on your computer, listening. On Linux, the AI hears you if it can |
+| **Ask before**                         | [When Flash asks](#asking-first)                                         | Only when it matters                                                             |
+| **Access**                             | [Each permission](#permissions), and one test for all of them            |                                                                                  |
+| **Shortcut**                           | The keys that open Flash                                                 | Ctrl + Space                                                                     |
+| **Show Flash in**                      | Menu bar or tray, Dock or taskbar, or both                               | Both                                                                             |
+| **Open at login**                      | Whether it starts with your computer                                     | Off                                                                              |
+| **More → What you can say**            | Nothing. It’s a list to try                                              |                                                                                  |
+| **More → Instructions**                | Up to 3,000 characters that go with every request                        | Empty                                                                            |
+| **More → Slower mouse**                | Moves slowly, so you can follow along                                    | Off                                                                              |
+| **More → Share button names**          | Helps your AI find things. Names can include private text                | Off                                                                              |
+| **More → Pause when I move the mouse** | How much movement counts. Linux only                                     | Easily                                                                           |
+| **More → Updates**                     | Automatic updates, and **Check now**                                     | On                                                                               |
+| **More → Set up again**                | Opens setup                                                              |                                                                                  |
+
+These are only in the Rust build:
+
+| Page                              | What you can change                                                                | Starts as     |
+| --------------------------------- | ---------------------------------------------------------------------------------- | ------------- |
+| **History**                       | See what Flash did, do it again or undo it. **Keep a history**, and **Delete all** | On            |
+| **Privacy**                       | **Show only one app**, and apps your AI never sees                                 | Off, and none |
+| **Voice → Read answers aloud**    | Reads short answers with a voice from your Mac                                     | Off           |
+| **More → Show it once**           | [Teach Flash a task](#show-it-once-in-the-rust-build)                              | Empty         |
+| **More → Notes for apps**         | What your AI should know in one app. Sent only when you ask for something there    | Empty         |
+| **More → App language**           | Automatic, English or Spanish                                                      | Automatic     |
+| **More → Work in the background** | Whether Flash carries on when you use another app                                  | On            |
+| **More → Practice mode**          | Shows each step and does nothing                                                   | Off           |
+| **More → Copy a report**          | Copies facts for help with a problem. Never your requests, names or keys           |               |
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **SET-1** | Every row shows its current value, so you don’t have to open it to find out. |
-| **SET-2** | A good default is better than another setting. New settings need a reason. |
-| **SET-3** | A setting that doesn’t do anything for you isn’t shown. |
+| Rule      | What must stay true                                                                  |
+| --------- | ------------------------------------------------------------------------------------ |
+| **SET-1** | Every row shows its current value, so you don’t have to open it to find out.         |
+| **SET-2** | A good default is better than another setting. New settings need a reason.           |
+| **SET-3** | A setting that doesn’t do anything for you isn’t shown.                              |
 | **SET-4** | Anything that changes who gets your voice, screen or words says so on the same page. |
-| **SET-5** | An update never changes something you chose, unless it tells you. |
+| **SET-5** | An update never changes something you chose, unless it tells you.                    |
 
 ### Screens
 
@@ -799,6 +867,10 @@ Settings open inside the bar, one page at a time. There’s no Save button, exce
 </tr>
 <tr>
 <td align="center" width="33%"><img src="design/screens/win-settings.jpg" width="280" alt="Settings"><br>Settings<br><code>win-settings</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-history.jpg" width="280" alt="History"><br>History<br><code>settings-history</code></td>
+<td align="center" width="33%"><img src="design/screens/settings-task.jpg" width="280" alt="Task"><br>Task<br><code>settings-task</code></td>
+<tr>
+<td align="center" width="33%"><img src="design/screens/settings-notes.jpg" width="280" alt="Notes for apps"><br>Notes for apps<br><code>settings-notes</code></td>
 </tr>
 </table>
 
@@ -812,14 +884,14 @@ The shortcut is Ctrl + Space. If that isn’t free, Flash tries Alt + Space and 
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **HOME-1** | The menu only shows what works right now. While Flash is busy, **Stop** is at the top. |
-| **HOME-2** | If something is off, the way to fix it comes first. |
+| Rule       | What must stay true                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------ |
+| **HOME-1** | The menu only shows what works right now. While Flash is busy, **Stop** is at the top.                       |
+| **HOME-2** | If something is off, the way to fix it comes first.                                                          |
 | **HOME-3** | If your Mac or another app already uses a shortcut, Flash says so instead of promising keys that do nothing. |
-| **HOME-4** | Opening at login is your choice. Flash then waits quietly: no bar, no microphone, no sharing. |
-| **HOME-5** | **Quit Flash** really quits, including its speech and AI programs. |
-| **HOME-6** | There’s only ever one Flash running. Opening it again brings back the bar. |
+| **HOME-4** | Opening at login is your choice. Flash then waits quietly: no bar, no microphone, no sharing.                |
+| **HOME-5** | **Quit Flash** really quits, including its speech and AI programs.                                           |
+| **HOME-6** | There’s only ever one Flash running. Opening it again brings back the bar.                                   |
 
 ### Screens
 
@@ -842,26 +914,26 @@ The shortcut is Ctrl + Space. If that isn’t free, Flash tries Alt + Space and 
 
 Things go wrong: the internet drops, a key expires, a plan runs out. Flash says what happened, what still works and what to do next, in normal words.
 
-| What happened | What Flash offers |
-| --- | --- |
-| The microphone is off | Turn it on. Typing still works |
-| There’s no internet | Try again. Built-in commands still work |
-| The company didn’t accept your key | Paste a new one |
-| You reached your plan’s limit | Use another AI |
-| ChatGPT signed you out | Sign in |
-| Your server doesn’t answer | Try again, or use another AI |
-| The model on your computer stopped | Try again, or use another AI |
-| A click changed nothing | Look again |
-| Windows protects the window | You do one step, then **Carry on** |
+| What happened                      | What Flash offers                       |
+| ---------------------------------- | --------------------------------------- |
+| The microphone is off              | Turn it on. Typing still works          |
+| There’s no internet                | Try again. Built-in commands still work |
+| The company didn’t accept your key | Paste a new one                         |
+| You reached your plan’s limit      | Use another AI                          |
+| ChatGPT signed you out             | Sign in                                 |
+| Your server doesn’t answer         | Try again, or use another AI            |
+| The model on your computer stopped | Try again, or use another AI            |
+| A click changed nothing            | Look again                              |
+| Windows protects the window        | You do one step, then **Carry on**      |
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **FIX-1** | Never a dead end. Every problem offers a next step. |
+| Rule      | What must stay true                                              |
+| --------- | ---------------------------------------------------------------- |
+| **FIX-1** | Never a dead end. Every problem offers a next step.              |
 | **FIX-2** | No error codes. Name the company or the thing, then the way out. |
-| **FIX-3** | Messages and logs never contain a key. |
-| **FIX-4** | Flash offers another AI. It never switches for you. |
+| **FIX-3** | Messages and logs never contain a key.                           |
+| **FIX-4** | Flash offers another AI. It never switches for you.              |
 
 ### Screens
 
@@ -886,14 +958,14 @@ Flash keeps itself up to date. Once a day it asks GitHub whether there’s a new
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **UPD-1** | Before the very first check, Flash tells you that it will contact GitHub, and lets you turn it off. |
-| **UPD-2** | It never restarts by itself. |
-| **UPD-3** | An update is checked before it’s installed. On a Mac and on Windows, it must also be signed by the same publisher. |
+| Rule      | What must stay true                                                                                                   |
+| --------- | --------------------------------------------------------------------------------------------------------------------- |
+| **UPD-1** | Before the very first check, Flash tells you that it will contact GitHub, and lets you turn it off.                   |
+| **UPD-2** | It never restarts by itself.                                                                                          |
+| **UPD-3** | An update is checked before it’s installed. On a Mac and on Windows, it must also be signed by the same publisher.    |
 | **UPD-4** | The check contains nothing about you, your settings or what you do. GitHub sees your IP address, as any website does. |
-| **UPD-5** | A copy that can’t replace itself, such as the Windows ZIP, shows a link instead. |
-| **UPD-6** | If the daily check fails, Flash doesn’t bother you. It tries again later. |
+| **UPD-5** | A copy that can’t replace itself, such as the Windows ZIP, shows a link instead.                                      |
+| **UPD-6** | If the daily check fails, Flash doesn’t bother you. It tries again later.                                             |
 
 ### Screens
 
@@ -916,20 +988,20 @@ Flash keeps itself up to date. Once a day it asks GitHub whether there’s a new
 
 There are four different things here, and it helps to keep them apart.
 
-| What | Languages |
-| --- | --- |
-| The app itself: menus, setup, settings | English, Korean, Simplified Chinese and Traditional Chinese. It follows your system, and uses English for the rest |
-| Built-in commands | Full in English, more in Chinese, and [the most common phrases](app/phrases.json) in many others |
-| What you say and what the AI answers | **Settings → Voice → Language**, or automatic. The Rust build starts in English. It depends on the speech program and your AI |
-| The guides | The README in [74 languages](docs/languages/README.md) |
+| What                                   | Languages                                                                                                                                                                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The app itself: menus, setup, settings | English, Spanish, Korean, Simplified Chinese and Traditional Chinese. It follows your system, and uses English for the rest. The Rust build has English and Spanish, and you can choose under **Settings → More → App language** |
+| Built-in commands                      | Full in English, more in Chinese, the everyday ones in Spanish in the Rust build, and [the most common phrases](app/phrases.json) in many others                                                                                 |
+| What you say and what the AI answers   | **Settings → Voice → Language**, or automatic. The Rust build starts in English. It depends on the speech program and your AI                                                                                                    |
+| The guides                             | The README in [74 languages](docs/languages/README.md)                                                                                                                                                                           |
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **LANG-1** | Every text in the app can be translated. Nothing is written straight into a screen. |
+| Rule       | What must stay true                                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| **LANG-1** | Every text in the app can be translated. Nothing is written straight into a screen.                   |
 | **LANG-2** | There’s room for text that’s 40% longer than English, and for languages that read from right to left. |
-| **LANG-3** | If the speech program doesn’t know your language, Flash says so instead of writing nonsense. |
+| **LANG-3** | If the speech program doesn’t know your language, Flash says so instead of writing nonsense.          |
 
 **Code and tests.** [i18n.js](app/i18n.js) has the translations, and [languages.js](app/languages.js) the list of languages. Tests: [i18n](test/i18n.test.js), [languages](test/languages.test.js).
 
@@ -939,58 +1011,60 @@ There are four different things here, and it helps to keep them apart.
 
 ### What leaves your computer
 
-| You use | Who gets something | What |
-| --- | --- | --- |
-| Built-in commands, numbers and workflows | Nobody | |
-| The private AI on this computer | Nobody | |
-| ChatGPT | OpenAI | Your words and pictures of your screen. Your voice only if you chose that, or on Linux |
-| An API key | That company, and for OpenRouter, Vercel and TrustedRouter also the company behind the model | Your words, the recent conversation and pictures of your screen |
-| A live conversation | That company, and for OpenRouter also Google | Your voice and your screen, until you stop |
-| Your own server | That server | Your words, the recent conversation and pictures of your screen |
-| Downloads and updates | Hugging Face, npm or GitHub | Your IP address |
+| You use                                  | Who gets something                                                                           | What                                                                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Built-in commands, numbers and workflows | Nobody                                                                                       |                                                                                        |
+| The private AI on this computer          | Nobody                                                                                       |                                                                                        |
+| ChatGPT                                  | OpenAI                                                                                       | Your words and pictures of your screen. Your voice only if you chose that, or on Linux |
+| An API key                               | That company, and for OpenRouter, Vercel and TrustedRouter also the company behind the model | Your words, the recent conversation and pictures of your screen                        |
+| A live conversation                      | That company, and for OpenRouter also Google                                                 | Your voice and your screen, until you stop                                             |
+| Your own server                          | That server                                                                                  | Your words, the recent conversation and pictures of your screen                        |
+| Downloads and updates                    | Hugging Face, npm or GitHub                                                                  | Your IP address                                                                        |
 
 ### What stays on your computer
 
 Flash keeps these in its own folder.
 
-| File | What’s in it |
-| --- | --- |
-| `preferences.json` | Your settings and instructions as plain text, and your keys, encrypted |
-| `workflows.json` | Your workflows, as plain text |
-| `models/` | The private AI, if you downloaded it |
-| `connector/` | OpenAI’s program for ChatGPT, if you needed it |
-| `gnome-session` | On GNOME, the screen you allowed, so it doesn’t ask each time |
+| File               | What’s in it                                                                                                                                              |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `preferences.json` | Your settings and instructions as plain text, and your keys, encrypted                                                                                    |
+| `workflows.json`   | Your workflows, as plain text                                                                                                                             |
+| `models/`          | The private AI, if you downloaded it                                                                                                                      |
+| `connector/`       | OpenAI’s program for ChatGPT, if you needed it                                                                                                            |
+| `history.json`     | Rust build. The last 200 tasks: your request, what each step did and what it cost. Never what was typed, and no pictures. **Keep a history** turns it off |
+| `workflows.json`   | Rust build. Tasks you showed Flash: button names and what you typed, as plain text. Never passwords                                                       |
+| `gnome-session`    | On GNOME, the screen you allowed, so it doesn’t ask each time                                                                                             |
 
 ### Rules
 
-| Rule | What must stay true |
-| --- | --- |
-| **DATA-1** | Flash doesn’t collect anything about how you use it. |
+| Rule       | What must stay true                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **DATA-1** | Flash doesn’t collect anything about how you use it.                                                                     |
 | **DATA-2** | Saved keys stay in the main part of the app. Its windows can’t read them back, and apps that Flash opens don’t get them. |
-| **DATA-3** | A new place that data goes to, a new permission or a new saved value is explained in SECURITY.md in the same change. |
-| **DATA-4** | The speech and AI programs inside the app only listen on your own computer, at a secret address. |
-| **DATA-5** | Flash’s windows can’t open other pages, and have no more access than they need. |
+| **DATA-3** | A new place that data goes to, a new permission or a new saved value is explained in SECURITY.md in the same change.     |
+| **DATA-4** | The speech and AI programs inside the app only listen on your own computer, at a secret address.                         |
+| **DATA-5** | Flash’s windows can’t open other pages, and have no more access than they need.                                          |
 
 **Code and tests.** [providers.js](app/providers.js), [preload.js](app/preload.js), [setup-preload.js](app/setup-preload.js), [menu-preload.js](app/menu-preload.js) and [review-preload.js](app/controls/review-preload.js). Tests: [preload](test/preload.test.js), [provider environment](test/provider-environment.test.js), [Codex environment](test/codex-environment.test.js).
 
 ## Windows, Mac and Linux
 
-| | Mac | Windows | Linux |
-| --- | --- | --- | --- |
-| Download | Apple Silicon | x64 | x64 |
-| Comes as | Installer (DMG) or ZIP | Installer or ZIP | AppImage or archive |
-| Signed | Yes, and checked by Apple | Yes | No, use the checksums |
-| Sends clicks and keys with | macOS itself | Windows itself | `xdotool` on X11, `wlrctl` and `wtype` on Hyprland, the system’s portal on GNOME |
-| Reads button names with | Accessibility | UI Automation | AT-SPI, on X11 |
+|                            | Mac                       | Windows          | Linux                                                                            |
+| -------------------------- | ------------------------- | ---------------- | -------------------------------------------------------------------------------- |
+| Download                   | Apple Silicon             | x64              | x64                                                                              |
+| Comes as                   | Installer (DMG) or ZIP    | Installer or ZIP | AppImage or archive                                                              |
+| Signed                     | Yes, and checked by Apple | Yes              | No, use the checksums                                                            |
+| Sends clicks and keys with | macOS itself              | Windows itself   | `xdotool` on X11, `wlrctl` and `wtype` on Hyprland, the system’s portal on GNOME |
+| Reads button names with    | Accessibility             | UI Automation    | AT-SPI, on X11                                                                   |
 
 **Linux isn’t one system.** What works depends on the desktop:
 
-| Desktop | What works |
-| --- | --- |
-| X11 | Everything that Linux has |
-| Hyprland and Omarchy | One display. No numbers, and people set their own shortcuts |
-| GNOME with Wayland | Asks once through the system, and shows its own sign while sharing. No numbers |
-| niri and Sway | An experiment with four commands: `scroll`, `screenshot`, `open` and `label` |
+| Desktop              | What works                                                                     |
+| -------------------- | ------------------------------------------------------------------------------ |
+| X11                  | Everything that Linux has                                                      |
+| Hyprland and Omarchy | One display. No numbers, and people set their own shortcuts                    |
+| GNOME with Wayland   | Asks once through the system, and shows its own sign while sharing. No numbers |
+| niri and Sway        | An experiment with four commands: `scroll`, `screenshot`, `open` and `label`   |
 
 [How to set up each Linux desktop](docs/linux.md)
 
@@ -1038,32 +1112,32 @@ flowchart LR
 
 ### The files
 
-| Part | Files |
-| --- | --- |
-| Where everything comes together | [main.js](app/main.js) |
-| Understanding a request | [commands.js](app/commands.js), [shortcuts.js](app/shortcuts.js), [phrases.json](app/phrases.json), [languages.js](app/languages.js), [conversation.js](app/conversation.js), [workflows.js](app/workflows.js) |
-| Checks, questions and numbers | Everything in [app/controls](app/controls) |
-| Mouse, keyboard and screen | [native.js](app/native.js), [pointer.js](app/pointer.js), [input-guard.js](app/input-guard.js), [paste.js](app/paste.js), [share.js](app/share.js), [linux.js](app/linux.js), [gnome.js](app/gnome.js), [wayland.js](app/wayland.js), [windows-apps.js](app/windows-apps.js) |
-| Voice | [audio.js](app/audio.js), [speech.js](app/speech.js), [whisper.js](app/whisper.js), [local-services.js](app/local-services.js) |
-| Choosing an AI | [ai.js](app/ai.js), [providers.js](app/providers.js), [connections.js](app/connections.js), [connector.js](app/connector.js), [on-device.js](app/on-device.js), [download.js](app/download.js), [gateway-url.js](app/gateway-url.js) |
-| ChatGPT | [codex.js](app/codex.js) |
-| API keys and your own server | [chat-completions.js](app/chat-completions.js) and [chat-stream.js](app/chat-stream.js) are shared. Then [openai.js](app/openai.js), also for Google without live, [openrouter.js](app/openrouter.js), [vercel.js](app/vercel.js), also for your own server, [deepseek.js](app/deepseek.js), [trustedrouter.js](app/trustedrouter.js) |
-| Live conversations | [gemini.js](app/gemini.js), [gemini-wire.js](app/gemini-wire.js), [realtime.js](app/realtime.js), [minicpm.js](app/minicpm.js) |
-| Private AI, Ollama and Studio | [local-vision.js](app/local-vision.js) |
-| Windows | [bar.js](app/bar.js), [settings.js](app/settings.js), [setup-window.js](app/setup-window.js), [setup.js](app/setup.js), [coach.js](app/coach.js), [helper.js](app/helper.js), [menu.js](app/menu.js), [overlay.js](app/overlay.js), [label.js](app/label.js) |
-| The bridge between windows and main | [preload.js](app/preload.js), [setup-preload.js](app/setup-preload.js), [menu-preload.js](app/menu-preload.js), [review-preload.js](app/controls/review-preload.js) |
-| Looks | [tokens.css](app/tokens.css), [ui.css](app/ui.css), [ui.js](app/ui.js), [wave.js](app/wave.js), [sky.js](app/sky.js), [examples.js](app/examples.js) |
-| Living on your computer | [presence.js](app/presence.js), [hotkey.js](app/hotkey.js), [login.js](app/login.js), [permissions.js](app/permissions.js), [updates.js](app/updates.js), [visibility.js](app/visibility.js), [bar-bounds.js](app/bar-bounds.js), [options.js](app/options.js), [trouble.js](app/trouble.js), [i18n.js](app/i18n.js) |
-| Command line | Everything in [app/headless](app/headless) |
+| Part                                | Files                                                                                                                                                                                                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Where everything comes together     | [main.js](app/main.js)                                                                                                                                                                                                                                                                                                                |
+| Understanding a request             | [commands.js](app/commands.js), [shortcuts.js](app/shortcuts.js), [phrases.json](app/phrases.json), [languages.js](app/languages.js), [conversation.js](app/conversation.js), [workflows.js](app/workflows.js)                                                                                                                        |
+| Checks, questions and numbers       | Everything in [app/controls](app/controls)                                                                                                                                                                                                                                                                                            |
+| Mouse, keyboard and screen          | [native.js](app/native.js), [pointer.js](app/pointer.js), [input-guard.js](app/input-guard.js), [paste.js](app/paste.js), [share.js](app/share.js), [linux.js](app/linux.js), [gnome.js](app/gnome.js), [wayland.js](app/wayland.js), [windows-apps.js](app/windows-apps.js)                                                          |
+| Voice                               | [audio.js](app/audio.js), [speech.js](app/speech.js), [whisper.js](app/whisper.js), [local-services.js](app/local-services.js)                                                                                                                                                                                                        |
+| Choosing an AI                      | [ai.js](app/ai.js), [providers.js](app/providers.js), [connections.js](app/connections.js), [connector.js](app/connector.js), [on-device.js](app/on-device.js), [download.js](app/download.js), [gateway-url.js](app/gateway-url.js)                                                                                                  |
+| ChatGPT                             | [codex.js](app/codex.js)                                                                                                                                                                                                                                                                                                              |
+| API keys and your own server        | [chat-completions.js](app/chat-completions.js) and [chat-stream.js](app/chat-stream.js) are shared. Then [openai.js](app/openai.js), also for Google without live, [openrouter.js](app/openrouter.js), [vercel.js](app/vercel.js), also for your own server, [deepseek.js](app/deepseek.js), [trustedrouter.js](app/trustedrouter.js) |
+| Live conversations                  | [gemini.js](app/gemini.js), [gemini-wire.js](app/gemini-wire.js), [realtime.js](app/realtime.js), [minicpm.js](app/minicpm.js)                                                                                                                                                                                                        |
+| Private AI, Ollama and Studio       | [local-vision.js](app/local-vision.js)                                                                                                                                                                                                                                                                                                |
+| Windows                             | [bar.js](app/bar.js), [settings.js](app/settings.js), [setup-window.js](app/setup-window.js), [setup.js](app/setup.js), [coach.js](app/coach.js), [helper.js](app/helper.js), [menu.js](app/menu.js), [overlay.js](app/overlay.js), [label.js](app/label.js)                                                                          |
+| The bridge between windows and main | [preload.js](app/preload.js), [setup-preload.js](app/setup-preload.js), [menu-preload.js](app/menu-preload.js), [review-preload.js](app/controls/review-preload.js)                                                                                                                                                                   |
+| Looks                               | [tokens.css](app/tokens.css), [ui.css](app/ui.css), [ui.js](app/ui.js), [wave.js](app/wave.js), [sky.js](app/sky.js), [examples.js](app/examples.js)                                                                                                                                                                                  |
+| Living on your computer             | [presence.js](app/presence.js), [hotkey.js](app/hotkey.js), [login.js](app/login.js), [permissions.js](app/permissions.js), [updates.js](app/updates.js), [visibility.js](app/visibility.js), [bar-bounds.js](app/bar-bounds.js), [options.js](app/options.js), [trouble.js](app/trouble.js), [i18n.js](app/i18n.js)                  |
+| Command line                        | Everything in [app/headless](app/headless)                                                                                                                                                                                                                                                                                            |
 
 ## Testing and releasing
 
-| Check | What it does | When |
-| --- | --- | --- |
-| `npm run check` | Formatting and all automated tests, with pretend desktops and pretend AIs | Every code change |
-| `npm run smoke` | Opens real Flash windows with a pretend screen. Doesn’t contact an AI | Anything people see, or that touches the desktop |
-| `npm run audit:deps` | Checks the packages we depend on | Changes to packages |
-| `npm run pack` | Builds the app on your computer, as **Flash Dev** | Changes to packaging |
+| Check                | What it does                                                              | When                                             |
+| -------------------- | ------------------------------------------------------------------------- | ------------------------------------------------ |
+| `npm run check`      | Formatting and all automated tests, with pretend desktops and pretend AIs | Every code change                                |
+| `npm run smoke`      | Opens real Flash windows with a pretend screen. Doesn’t contact an AI     | Anything people see, or that touches the desktop |
+| `npm run audit:deps` | Checks the packages we depend on                                          | Changes to packages                              |
+| `npm run pack`       | Builds the app on your computer, as **Flash Dev**                         | Changes to packaging                             |
 
 Every pull request runs these on Mac, Windows and Linux. The same job builds the app and, on Mac and Windows, tries the packaged speech and AI programs.
 
@@ -1075,17 +1149,18 @@ For a release, the Mac and Windows downloads are signed, the Mac one is also che
 
 Things we know about. [The roadmap](ROADMAP.md) says what comes next, and [the open issues](https://github.com/saadkamal/opensky/issues) have the bugs.
 
-| Gap | Where |
-| --- | --- |
-| Speech isn’t in the Linux download | [Voice](#voice) |
-| The 0.9 look needs a try on real Windows and Linux desktops | [Setup](#setup) |
-| We need a result from Windows 11 with Smart App Control on | [Windows](#windows-mac-and-linux) |
-| The private AI hasn’t been measured on a PC without a graphics card | [Your AI](#your-ai) |
-| The ChatGPT connector needs a try on a computer that never had it | [Your AI](#your-ai) |
-| The tile you drag into System Settings stays at the bottom of the screen. It should follow the window | [Permissions](#permissions) |
-| The cursor and highlight ring from the design aren’t built. The pointer mark does both jobs | [Pointing things out](#pointing-things-out) |
-| Numbers, and finding a button by its name, don’t work on Wayland | [Numbers](#numbers) |
-| Only the main screen is supported | [Seeing the screen](#seeing-the-screen) |
+| Gap                                                                                                     | Where                                       |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Speech isn’t in the Linux download                                                                      | [Voice](#voice)                             |
+| The 0.9 look needs a try on real Windows and Linux desktops                                             | [Setup](#setup)                             |
+| We need a result from Windows 11 with Smart App Control on                                              | [Windows](#windows-mac-and-linux)           |
+| The private AI hasn’t been measured on a PC without a graphics card                                     | [Your AI](#your-ai)                         |
+| The ChatGPT connector needs a try on a computer that never had it                                       | [Your AI](#your-ai)                         |
+| The tile you drag into System Settings stays at the bottom of the screen. It should follow the window   | [Permissions](#permissions)                 |
+| The cursor and highlight ring from the design aren’t built. The pointer mark does both jobs             | [Pointing things out](#pointing-things-out) |
+| Numbers, and finding a button by its name, don’t work on Wayland                                        | [Numbers](#numbers)                         |
+| Nothing in the Rust build that needs a Mac was tried on one yet: background work, covering, names, undo | [Clicking and typing](#clicking-and-typing) |
+| Only the main screen is supported                                                                       | [Seeing the screen](#seeing-the-screen)     |
 
 ## Your first day
 
@@ -1099,22 +1174,22 @@ Things we know about. [The roadmap](ROADMAP.md) says what comes next, and [the o
 
 ## Words we use
 
-| Word | What we mean |
-| --- | --- |
-| Bar | The small strip where you talk or type to Flash |
-| Built-in command | A request Flash understands without an AI |
-| Batch | The 1 to 8 steps an AI sends at once |
-| Step or action | One thing Flash does, such as a click |
+| Word                         | What we mean                                                             |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| Bar                          | The small strip where you talk or type to Flash                          |
+| Built-in command             | A request Flash understands without an AI                                |
+| Batch                        | The 1 to 8 steps an AI sends at once                                     |
+| Step or action               | One thing Flash does, such as a click                                    |
 | Question, review or approval | The window that asks before something that matters. The code says review |
-| Mark | A label, box or line on your screen. It never clicks |
-| Overlay | The see-through window that marks are drawn in |
-| Control | A button, link, tab or similar that Flash knows by name |
-| Frame | One picture of the screen |
-| Live conversation | An AI that hears you directly and follows along |
-| Connection or provider | The AI you chose, and how Flash reaches it. The code says both |
-| Connector | OpenAI’s Codex program, which handles signing in with ChatGPT |
-| Driver | The code that sends clicks and keys on one system |
-| Takeover | You start typing or open the bar, so Flash pauses |
+| Mark                         | A label, box or line on your screen. It never clicks                     |
+| Overlay                      | The see-through window that marks are drawn in                           |
+| Control                      | A button, link, tab or similar that Flash knows by name                  |
+| Frame                        | One picture of the screen                                                |
+| Live conversation            | An AI that hears you directly and follows along                          |
+| Connection or provider       | The AI you chose, and how Flash reaches it. The code says both           |
+| Connector                    | OpenAI’s Codex program, which handles signing in with ChatGPT            |
+| Driver                       | The code that sends clicks and keys on one system                        |
+| Takeover                     | You start typing or open the bar, so Flash pauses                        |
 
 ## Keeping this guide true
 

@@ -94,6 +94,9 @@
   letter-spacing: -0.012em;
   margin-left: -8px;
 }
+.head [role="heading"] {
+  flex: 1;
+}
 .head .rnd {
   background: none;
 }
@@ -137,6 +140,13 @@
   font-weight: 400;
   margin-left: auto;
   text-align: right;
+}
+/* The last picture an AI got. */
+.shot {
+  border-radius: var(--radius-control);
+  display: block;
+  margin: 4px 0;
+  width: 100%;
 }
 .problem {
   color: var(--color-warn);
