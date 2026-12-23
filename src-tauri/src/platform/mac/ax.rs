@@ -1,7 +1,7 @@
 //! What macOS's Accessibility says about an app's windows: the names of its
 //! buttons, a direct way to press them, and where its secrets are. Port of
-//! `app/controls/mac.js`. Everything read here stays on this Mac, except names
-//! when someone turned on “Share button names”.
+//! `app/controls/mac.js`. Everything read here stays on this Mac, except what
+//! `page` finds, unless someone turned off “Share button names”.
 
 use super::Point;
 use core_foundation::array::{CFArray, CFArrayRef};
@@ -9,11 +9,14 @@ use core_foundation::base::{CFGetTypeID, CFRange, CFType, CFTypeRef, TCFType};
 use core_foundation::boolean::CFBoolean;
 use core_foundation::number::CFNumber;
 use core_foundation::string::{CFString, CFStringRef};
+use core_foundation::url::CFURL;
 use core_graphics::geometry::{CGPoint, CGRect, CGSize};
 use flash_core::controls::{self, Control, Rect};
+use flash_core::page::{Found, Page, Web};
 use flash_core::secrets::{self, Why};
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::ffi::c_void;
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 #[link(name = "ApplicationServices", kind = "framework")]
@@ -192,6 +195,13 @@ impl Element {
             // been pressed, so it's never pressed again.
             _ => Pressed::Sent,
         }
+    }
+
+    /// Bring it into the visible part of its window. Changes nothing else.
+    pub fn scroll_to(&self) -> bool {
+        let action = CFString::new("AXScrollToVisible");
+        // SAFETY: the element and the name are alive for the call.
+        unsafe { AXUIElementPerformAction(self.raw(), action.as_concrete_TypeRef()) == 0 }
     }
 
     /// Give a field the keyboard, inside its own app.
@@ -444,9 +454,255 @@ pub enum Want {
     Texts,
 }
 
-/// Apps built with Electron describe their windows only after someone asks.
-fn wake(app: &Element) {
-    app.set("AXManualAccessibility", CFBoolean::true_value().as_CFType());
+/// Apps built with Electron and browsers built on Chromium describe their pages
+/// only after someone asks. Electron starts two seconds after the last time it
+/// was asked, so asking again and again would keep it waiting forever.
+fn rouse(app: &Element) {
+    static ASKED: Mutex<Option<HashMap<i32, Instant>>> = Mutex::new(None);
+    const AGAIN: Duration = Duration::from_secs(10);
+    let pid = app.pid();
+    {
+        let mut asked = ASKED.lock().unwrap();
+        let asked = asked.get_or_insert_with(HashMap::new);
+        if asked.get(&pid).is_some_and(|at| at.elapsed() < AGAIN) {
+            return;
+        }
+        asked.retain(|_, at| at.elapsed() < AGAIN);
+        asked.insert(pid, Instant::now());
+    }
+    // Chromium takes this question as the sign that someone reads the page.
+    let _ = app.get("AXRole");
+    if asleep(app) != Some(false) {
+        app.set("AXManualAccessibility", CFBoolean::true_value().as_CFType());
+    }
+}
+
+/// Only Electron answers this one.
+fn asleep(app: &Element) -> Option<bool> {
+    number(&app.get("AXManualAccessibility")?).map(|on| on == 0)
+}
+
+/// Ask an app early to describe its pages, so they're there when needed.
+pub fn wake(pid: i32) {
+    if let Some(app) = Element::app(pid) {
+        rouse(&app);
+    }
+}
+
+/// The window the person works in.
+fn front_window(app: &Element) -> Option<Element> {
+    app.element("AXFocusedWindow")
+        .or_else(|| list(app.get("AXWindows").as_ref()).into_iter().next())
+}
+
+/// The part of the window that's on the screen.
+fn shown(window: &Node, screen: Rect) -> Rect {
+    let Some(w) = window.rect else { return screen };
+    let (x, y) = (w.x.max(screen.x), w.y.max(screen.y));
+    Rect {
+        x,
+        y,
+        w: ((w.x + w.w).min(screen.x + screen.w) - x).max(0.0),
+        h: ((w.y + w.h).min(screen.y + screen.h) - y).max(0.0),
+    }
+}
+
+fn inside(rect: &Rect, area: &Rect) -> bool {
+    let (x, y) = rect.center();
+    area.contains(x, y)
+}
+
+/// What `walk` tells about one element.
+struct Step<'a> {
+    element: &'a Element,
+    node: &'a Node,
+    names: &'a CFArray<CFString>,
+    /// The visible part of the window.
+    area: Rect,
+    /// Where it is in the tree, for the reading order.
+    path: &'a [u16],
+    /// It's in a web page.
+    web: bool,
+    /// It's in a control that has a name already.
+    named: bool,
+}
+
+/// Go through the front window, wide before deep. `visit` says whether what's
+/// inside is wanted too, and whether it has a name now. False when there was no
+/// time for all of it.
+fn walk(
+    pid: i32,
+    screen: Rect,
+    time: Duration,
+    mut visit: impl FnMut(Step) -> Option<bool>,
+) -> bool {
+    let until = Instant::now() + time;
+    let Some(app) = Element::app(pid) else {
+        return false;
+    };
+    rouse(&app);
+    let names = node_names();
+    let Some(window) = front_window(&app) else {
+        return false;
+    };
+    let area = shown(&Node::read(&window, &names), screen);
+    let mut queue = VecDeque::from([(window, Vec::<u16>::new(), false, false)]);
+    let mut seen = 0;
+    while let Some((element, path, web, named)) = queue.pop_front() {
+        seen += 1;
+        if seen > 6000 || Instant::now() >= until {
+            return false;
+        }
+        let node = Node::read(&element, &names);
+        if node.hidden {
+            continue;
+        }
+        let web = web || node.role == "AXWebArea";
+        let step = Step {
+            element: &element,
+            node: &node,
+            names: &names,
+            area,
+            path: &path,
+            web,
+            named,
+        };
+        let Some(named) = visit(step) else { continue };
+        for (i, child) in node.children.into_iter().enumerate() {
+            let mut path = path.clone();
+            path.push(i.min(usize::from(u16::MAX)) as u16);
+            queue.push_back((child, path, web, named));
+        }
+    }
+    true
+}
+
+/// What the front window says is in it, for the AI: controls by name, also
+/// those outside the visible part, and the visible text. Never what's inside a
+/// field, and nothing about password fields.
+pub fn page(pid: i32, screen: Rect, time: Duration) -> Page {
+    let mut found: Vec<(Vec<u16>, Found)> = Vec::new();
+    let mut texts: Vec<(Vec<u16>, String)> = Vec::new();
+    let complete = walk(pid, screen, time, |s| {
+        let node = s.node;
+        if node.secure() {
+            return None;
+        }
+        if node.field() {
+            if let Some(rect) = node.rect.filter(|_| !node.title.is_empty()) {
+                found.push((
+                    s.path.to_vec(),
+                    Found {
+                        control: Control {
+                            role: "field",
+                            name: node.title.clone(),
+                            rect,
+                        },
+                        visible: inside(&rect, &s.area),
+                        web: s.web,
+                    },
+                ));
+            }
+            // What somebody wrote in it stays here.
+            return None;
+        }
+        if let Some(control) = node.control(s.element, s.names) {
+            if control.name.is_empty() || !node.enabled {
+                return Some(s.named);
+            }
+            found.push((
+                s.path.to_vec(),
+                Found {
+                    visible: inside(&control.rect, &s.area),
+                    control,
+                    web: s.web,
+                },
+            ));
+            return Some(true);
+        }
+        if !s.named && node.rect.is_some_and(|r| r.overlaps(&s.area)) {
+            let text = match node.role.as_str() {
+                "AXStaticText" => s.element.text().unwrap_or_else(|| node.title.clone()),
+                "AXImage" => node.title.clone(),
+                _ => String::new(),
+            };
+            if !text.trim().is_empty() {
+                texts.push((s.path.to_vec(), text.chars().take(4000).collect()));
+            }
+        }
+        Some(s.named)
+    });
+    found.sort_by(|a, b| a.0.cmp(&b.0));
+    texts.sort_by(|a, b| a.0.cmp(&b.0));
+    Page {
+        found: found.into_iter().map(|(_, f)| f).collect(),
+        texts: texts.into_iter().map(|(_, t)| t).collect(),
+        complete,
+    }
+}
+
+/// The controls of the front window outside its visible part. Empty when there
+/// was no time to look at all of it: then nobody knows if a name is there once.
+pub fn beyond(pid: i32, screen: Rect, time: Duration) -> Vec<Item> {
+    let mut items = Vec::new();
+    let complete = walk(pid, screen, time, |s| {
+        if s.node.field() || s.node.secure() {
+            return None;
+        }
+        if let Some(control) = s.node.control(s.element, s.names) {
+            if s.node.enabled && !control.name.is_empty() && !inside(&control.rect, &s.area) {
+                items.push(Item {
+                    control,
+                    element: s.element.clone(),
+                });
+            }
+        }
+        Some(false)
+    });
+    if complete {
+        items
+    } else {
+        Vec::new()
+    }
+}
+
+/// How the web page in the front window is doing, if there is one.
+pub fn web(pid: i32, time: Duration) -> Web {
+    let mut web = Web::default();
+    let Some(app) = Element::app(pid) else {
+        return web;
+    };
+    let everywhere = Rect {
+        x: -50_000.0,
+        y: -50_000.0,
+        w: 100_000.0,
+        h: 100_000.0,
+    };
+    let mut there = false;
+    walk(pid, everywhere, time, |s| {
+        if there {
+            return None;
+        }
+        if s.node.role == "AXWebArea" {
+            there = true;
+            web.filled = !s.node.children.is_empty();
+            web.loaded = s
+                .element
+                .get("AXLoaded")
+                .as_ref()
+                .and_then(number)
+                .map(|on| on != 0);
+            web.host = s
+                .element
+                .get("AXURL")
+                .and_then(|url| url.downcast::<CFURL>())
+                .and_then(|url| flash_core::page::host(&url.get_string().to_string()));
+            return None;
+        }
+        Some(false)
+    });
+    web.asleep = !web.filled && asleep(&app) == Some(true);
+    web
 }
 
 fn roots(app: &Element, want: Want) -> Vec<Element> {
@@ -472,7 +728,7 @@ pub fn scan(pid: i32, area: Rect, want: Want, time: Duration) -> Scan {
     let Some(app) = Element::app(pid) else {
         return result;
     };
-    wake(&app);
+    rouse(&app);
     let names = node_names();
     // Wide before deep, so a slow corner of a page doesn't hide the rest.
     let mut queue: VecDeque<Element> = roots(&app, want).into();

@@ -797,7 +797,7 @@ pub fn tool_parameters(pixels: bool) -> Value {
         "properties": {
             "done": {
                 "type": "boolean",
-                "description": "True when these steps surely finish the request, such as opening an app, a shortcut, typing or scrolling. Flash then ends without another screenshot. Leave false when the result needs checking.",
+                "description": "True when these steps surely finish the request, such as opening an app, a shortcut, typing or scrolling. Flash then ends without another screenshot. Leave false when the result needs checking or when any part of the request is still to do, such as pressing something on a website you open.",
             },
             "steps": {
                 "type": "array",
@@ -813,7 +813,7 @@ pub fn tool_parameters(pixels: bool) -> Value {
                             "type": "string",
                             "description": format!("Literal typing, label or shortcut. For open: a website such as youtube.com, or one of these apps and folders: {}", app_names().join(", ")),
                         },
-                        "name": { "type": "string", "description": "For a click: the exact words on the button, link, tab or menu item, as shown. Flash presses it by that name. Leave it out when it has no words." },
+                        "name": { "type": "string", "description": "For a click: the exact name of the button, link, tab, list item or menu item, from the list of controls, or else the words on it as shown. Flash presses it by that name. An icon without words usually has a name in the list. Leave it out only when there is none." },
                         "dy": { "type": "integer", "description": "Scroll amount. Positive down." },
                         "seconds": { "type": "number", "description": "Recording length, 1–15 seconds" },
                         "effect": {

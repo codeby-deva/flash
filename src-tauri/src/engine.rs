@@ -74,6 +74,8 @@ pub struct Job {
     /// What can be put back, and how many steps can't.
     undo: Vec<act::Back>,
     lasting: usize,
+    /// A page took too long. Flash doesn't wait for it again.
+    tired: bool,
 }
 
 pub struct Engine {
@@ -400,6 +402,10 @@ impl Engine {
                 },
                 ..Default::default()
             };
+            // Browsers need a moment before they describe a page.
+            if let (Some(pid), None) = (self.pid(), &step) {
+                tauri::async_runtime::spawn_blocking(move || platform::ax::wake(pid));
+            }
             if let Some(flow) = flow {
                 return self.repeat(flow, token).await;
             }
@@ -533,6 +539,39 @@ impl Engine {
         // Escape belongs to the app the person is in now. It stops Flash again
         // once they're back.
         crate::watch_escape(&self.app, self.away().is_none());
+    }
+
+    /// Wait a little while a web page loads or an app starts to describe it.
+    /// Otherwise the AI looks at half a page and thinks something is missing.
+    /// `site` is the address that was just opened.
+    pub(super) async fn settle(&self, site: Option<&str>, token: u64) -> Result<(), String> {
+        let limit = Duration::from_secs(if site.is_some() { 8 } else { 3 });
+        let started = Instant::now();
+        loop {
+            if site.is_none() && self.job.lock().unwrap().tired {
+                return Ok(());
+            }
+            let Some(app) = self
+                .pid()
+                .and_then(platform::app)
+                .filter(|app| !self.look().private.contains(&app.id))
+            else {
+                return Ok(());
+            };
+            let (pid, browser) = (app.pid, flash_core::page::browser(&app.id));
+            let mut web =
+                act::blocking(move || platform::ax::web(pid, Duration::from_millis(200))).await?;
+            web.asleep = !web.filled && (web.asleep || browser);
+            if flash_core::page::ready(&web, site, started.elapsed()) {
+                return Ok(());
+            }
+            if started.elapsed() >= limit {
+                self.job.lock().unwrap().tired = true;
+                return Ok(());
+            }
+            sleep(Duration::from_millis(150)).await;
+            self.check(token)?;
+        }
     }
 
     /// A picture for the AI, with passwords and private apps covered. Flash

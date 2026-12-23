@@ -72,6 +72,14 @@ fn allowed(name: &str, value: &Value) -> bool {
     }
 }
 
+/// Whether the AI gets the page's text and names with each picture. On, unless
+/// the person turned it off. An older version saved “off” by itself whenever
+/// the AI changed, so only a choice made in Settings counts.
+pub fn shares(config: &Map<String, Value>) -> bool {
+    let is = |name: &str, on: bool| config.get(name) == Some(&Value::Bool(on));
+    !(is("shareChosen", true) && is("shareControls", false))
+}
+
 pub fn set_option(
     config: &Map<String, Value>,
     name: &str,
@@ -91,6 +99,9 @@ pub fn set_option(
     if name == "reviewMode" {
         next.insert("asksLess".into(), Value::Bool(true));
     }
+    if name == "shareControls" {
+        next.insert("shareChosen".into(), Value::Bool(true));
+    }
     Ok(next)
 }
 
@@ -98,6 +109,21 @@ pub fn set_option(
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn the_page_is_shared_until_someone_turns_it_off() {
+        let mut config = Map::new();
+        assert!(shares(&config));
+        // Saved by an older version when the AI changed, not by the person.
+        config.insert("shareControls".into(), json!(false));
+        assert!(shares(&config));
+        let off = set_option(&config, "shareControls", json!(false)).unwrap();
+        assert!(!shares(&off));
+        let on = set_option(&off, "shareControls", json!(true)).unwrap();
+        assert!(shares(&on));
+        // A window can't set the mark by itself.
+        assert!(set_option(&config, "shareChosen", json!(false)).is_err());
+    }
 
     #[test]
     fn only_known_settings_with_valid_values() {
