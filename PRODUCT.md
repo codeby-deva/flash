@@ -574,7 +574,7 @@ This is how Flash earns trust. It doesn’t ask about every click, because peopl
 | --------------------------------- | ------------------------------------- | --------------------------- |
 | Open, scroll, read, point         | No                                    |                             |
 | Click and type along the way      | No                                    |                             |
-| Send, post or share               | Yes                                   | Yes                         |
+| Send, post or share               | Yes, unless you said to (Rust build)  | Yes                         |
 | Move or rename                    | Yes                                   | Yes                         |
 | Record the screen                 | Yes                                   | Yes                         |
 | Install something or accept terms | Yes                                   | Yes                         |
@@ -584,6 +584,8 @@ This is how Flash earns trust. It doesn’t ask about every click, because peopl
 | **Click something it can’t read** | Yes, unless the AI says it’s harmless | No, use a click or the keys |
 
 **How it decides.** Flash looks at the name of the button, in 15 languages, at the app in front and at the key. Return runs a command in a terminal and sends a message in a chat, for example. The AI also has to say what each step causes. If Flash can’t tell, it asks.
+
+**When you already said it.** In the Rust build, “send this to Ana” or “press Install”, in English or Spanish, is your answer already, so Flash does that one step without a question. “Write to Ana” doesn’t say to send, so it still asks. It also asks if you say “don’t send it” or “ask me first”. Paying, deleting, running a command, passwords and signing always ask here.
 
 **You can change it** under **Settings → Ask before**:
 
@@ -610,6 +612,7 @@ This is how Flash earns trust. It doesn’t ask about every click, because peopl
 | **ASK-11** | Clicking a number always asks, and so do the sensitive steps of a workflow, even with **Never**.                                                                               |
 | **ASK-12** | If you say no or don’t answer, nothing is done, and you can ask for it again with one button.                                                                                  |
 | **ASK-13** | In the Rust build, paying, typing into a password field and signing always ask, even with **Never**.                                                                           |
+| **ASK-14** | In the Rust build, your own “send this” or “press Install” allows that one step. The screen and the AI can’t say it, and it never covers paying, deleting, commands or ASK-13. |
 
 **It can still miss something.** A page can give a button a harmless name. [What it can miss](SECURITY.md#when-opensky-asks-first)
 

@@ -1763,7 +1763,7 @@ fn bar_send(app: &AppHandle, name: &str, args: &[Value]) {
                 let input = if act == "retry" {
                     request
                 } else {
-                    format!("Carry on with this request. Part of it may already be done, so look at the screen first: {request}")
+                    flash_core::told::carry_on(&request)
                 };
                 tauri::async_runtime::spawn(engine.run(input));
             }

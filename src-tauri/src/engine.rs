@@ -74,6 +74,8 @@ pub struct Job {
     /// What can be put back, and how many steps can't.
     undo: Vec<act::Back>,
     lasting: usize,
+    /// What the person's own words already said to send or press.
+    told: flash_core::told::Told,
     /// A page took too long. Flash doesn't wait for it again.
     tired: bool,
 }
@@ -393,6 +395,11 @@ impl Engine {
                 return self.undo_last().await;
             }
             *self.job.lock().unwrap() = Job {
+                // The name of a saved task isn't an order to send something.
+                told: match flow {
+                    Some(_) => Default::default(),
+                    None => flash_core::told::Told::new(&input),
+                },
                 target: platform::front_app().filter(|_| !crate::in_front()),
                 started: Some(Instant::now()),
                 task: flash_core::history::Task {
