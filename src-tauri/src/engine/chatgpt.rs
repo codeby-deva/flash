@@ -6,7 +6,9 @@ use super::Engine;
 use crate::codex::{self, Server};
 use flash_core::{
     agent::{INSTRUCTIONS, MAX_TURNS},
-    commands::{parse_steps, tool_description, tool_parameters, validate, MAX_STEPS, TOOL_NAME},
+    commands::{
+        parse_steps, tool_description, tool_parameters, validate_with, MAX_STEPS, TOOL_NAME,
+    },
 };
 use serde_json::{json, Value};
 use std::sync::Arc;
@@ -249,7 +251,8 @@ impl Engine {
                     }
                     self.disarm();
                     let checked = parse_steps(steps).and_then(|mut steps| {
-                        validate(&mut steps)?;
+                        let apps = self.job.lock().unwrap().apps.clone();
+                        validate_with(&mut steps, &apps)?;
                         Ok(steps)
                     });
                     let refused = checked.is_err();

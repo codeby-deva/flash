@@ -285,6 +285,118 @@ impl Transcript {
     }
 }
 
+/// The same sound as one language's recognizer understood it.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Reading {
+    /// Such as "en" or "es".
+    pub language: &'static str,
+    pub text: String,
+    /// How sure the recognizer was, from 0 to 1. 0 when it didn't say.
+    pub sure: f32,
+}
+
+const ENGLISH: [&str; 45] = [
+    "a", "an", "and", "are", "app", "can", "click", "close", "do", "find", "for", "from", "go",
+    "how", "i", "in", "is", "it", "me", "my", "new", "of", "on", "open", "play", "please", "press",
+    "scroll", "search", "send", "show", "that", "the", "then", "this", "to", "type", "up", "down",
+    "want", "what", "with", "write", "you", "your",
+];
+const SPANISH: [&str; 50] = [
+    "a",
+    "abre",
+    "abrir",
+    "al",
+    "aquí",
+    "baja",
+    "busca",
+    "cierra",
+    "clic",
+    "como",
+    "cómo",
+    "con",
+    "cuál",
+    "de",
+    "del",
+    "el",
+    "en",
+    "envía",
+    "es",
+    "escribe",
+    "esta",
+    "este",
+    "favor",
+    "haz",
+    "la",
+    "las",
+    "lo",
+    "los",
+    "me",
+    "mi",
+    "mis",
+    "muéstrame",
+    "para",
+    "pon",
+    "por",
+    "puedes",
+    "pulsa",
+    "que",
+    "qué",
+    "quiero",
+    "se",
+    "sube",
+    "tu",
+    "un",
+    "una",
+    "ve",
+    "y",
+    "ya",
+    "dile",
+    "manda",
+];
+
+impl Reading {
+    /// The share of everyday words. The wrong language has few of them.
+    fn everyday(&self) -> f32 {
+        let list: &[&str] = if self.language == "es" {
+            &SPANISH
+        } else {
+            &ENGLISH
+        };
+        let words: Vec<String> = self
+            .text
+            .split_whitespace()
+            .map(|w| {
+                w.trim_matches(|c: char| !c.is_alphanumeric())
+                    .to_lowercase()
+            })
+            .collect();
+        let known = words.iter().filter(|w| list.contains(&w.as_str())).count();
+        known as f32 / words.len().max(1) as f32
+    }
+
+    fn score(&self) -> f32 {
+        if self.text.trim().is_empty() {
+            return -1.0;
+        }
+        let sure = if self.sure > 0.0 { self.sure } else { 0.5 };
+        sure + self.everyday() * 0.5
+    }
+
+    /// So clearly right that the other language needn't be tried.
+    pub fn clear(&self) -> bool {
+        self.sure >= 0.85 && self.everyday() >= 0.3
+    }
+
+    /// The likelier of two. The first one stays when they are equally likely.
+    pub fn or(self, other: Reading) -> Reading {
+        if other.score() > self.score() {
+            other
+        } else {
+            self
+        }
+    }
+}
+
 /// The words heard, ready to use as a request. Recognizers sometimes return
 /// filler for noise; that counts as nothing heard.
 pub fn tidy(text: &str) -> String {
@@ -540,6 +652,47 @@ mod tests {
         t.pause();
         // The whole text again, only tidied.
         assert_eq!(t.hear("Open the YouTube."), "Open the YouTube.");
+    }
+
+    #[test]
+    fn the_language_that_was_spoken_wins() {
+        let read = |language, text: &str, sure| Reading {
+            language,
+            text: text.into(),
+            sure,
+        };
+        for (en, es, spoken) in [
+            (("Aubrey cursor", 0.45), ("abre Cursor", 0.9), "es"),
+            (
+                ("open the last email", 0.8),
+                ("o pende las timel", 0.3),
+                "en",
+            ),
+            // Neither recognizer says how sure it is.
+            (("Boosca la photo", 0.0), ("busca la foto", 0.0), "es"),
+            (("open Cursor", 0.0), ("open cursor", 0.0), "en"),
+            // One of them heard nothing.
+            (("", 0.0), ("baja", 0.4), "es"),
+            (("scroll down", 0.3), ("", 0.9), "en"),
+        ] {
+            let (en, es) = (read("en", en.0, en.1), read("es", es.0, es.1));
+            assert_eq!(en.clone().or(es.clone()).language, spoken, "{en:?} {es:?}");
+            assert_eq!(es.or(en).language, spoken);
+        }
+    }
+
+    #[test]
+    fn only_a_clear_reading_skips_the_other_language() {
+        let read = |text: &str, sure| Reading {
+            language: "en",
+            text: text.into(),
+            sure,
+        };
+        assert!(read("open the mail", 0.95).clear());
+        assert!(!read("open the mail", 0.6).clear());
+        assert!(!read("open the mail", 0.0).clear());
+        // Sure of itself, but these aren't words people use.
+        assert!(!read("Aubrey cursor", 0.95).clear());
     }
 
     #[test]

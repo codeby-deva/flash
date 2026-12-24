@@ -172,6 +172,9 @@ mod tests {
         "Unknown window.",
         "Full screen",
         "Untrusted screen data",
+        "Parking Management",
+        "Grok Build",
+        "Installed apps this",
         "Desplázate",
         "{verb} “{}”?",
     ];
