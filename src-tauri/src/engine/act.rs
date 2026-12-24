@@ -800,6 +800,7 @@ impl Engine {
             )
         };
         let mode = crate::with_store(&self.app, |s| review_level(s.str("reviewMode")).to_string());
+        let mut told = None;
         if review && asks(&mode, kind, false) && !self.practice() {
             // Only a finished answer may ask for something that matters.
             if let Some(mut whole) = whole {
@@ -809,6 +810,12 @@ impl Engine {
                 }
                 self.check(token)?;
             }
+            // The person already said to do this. "Every click" still asks.
+            if mode == "matters" {
+                told = self.job.lock().unwrap().told.covers(step, kind, aim.name());
+            }
+        }
+        if review && told.is_none() && asks(&mode, kind, false) && !self.practice() {
             let words = self.written(app.as_ref());
             let hand = needs_hand(step, kind, aim.name().is_some());
             let question = review::question(
@@ -853,6 +860,9 @@ impl Engine {
             return Err(MOVED.into());
         }
         self.check(token)?;
+        if let Some(order) = told {
+            self.job.lock().unwrap().told.done(order);
+        }
         Ok(Some(frame))
     }
 

@@ -154,6 +154,7 @@ cd src-tauri/core && cargo test
 | `core/src/secrets.rs`                                         | What to cover in a picture                                   | new                                                   |
 | `core/src/stream.rs`                                          | Reading an answer while it arrives                           | `chat-stream.js`                                      |
 | `core/src/pointer.rs`                                         | The way Flash's pointer moves                                | new                                                   |
+| `core/src/told.rs`                                            | What the request already said to send or press               | new                                                   |
 | `core/src/asks.rs`                                            | "Tell me when…", "Undo this task"                            | new                                                   |
 | `core/src/flows.rs`, `src/teach.rs`                           | Tasks you show once                                          | new                                                   |
 | `core/src/history.rs`                                         | The list of tasks and the report                             | new                                                   |
@@ -186,6 +187,7 @@ cd src-tauri/core && cargo test
   - At start, Flash removes `*_API_KEY` variables from its own environment, so apps it opens don't inherit them.
   - A key for your own server only works with the address it was saved for.
 - **Some things always ask.** Paying, typing into a password field and signing ask even with "Never".
+- **An order isn't questioned.** "Send this to Ana" or "press Install" allows that one step (`core/src/told.rs`). Without such words, Flash asks as before.
 - **No shell.** Apps, folders and websites open through `/usr/bin/open`, with fixed names or a checked site name. Other screen text and model replies never reach a command line.
 - **No page can use the microphone or camera.** Voice records in Rust; every window refuses a page's request.
 - **Sound goes to Apple only if you turn on "Use Apple's online recognition"**, and only for a language the Mac has no speech model for. System Settings pages that setup can open are a fixed list in Rust.
@@ -210,7 +212,7 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 140 passed. `cargo test -p flash`: 4 passed, with a slow stand-in server that shows the first step running before the answer ends.
+- `cargo test` in `core`: 146 passed. `cargo test -p flash`: 4 passed, with a slow stand-in server that shows the first step running before the answer ends.
 - `npm run check`: formatting and all tests of the shared pages.
 - Every new page in English and Spanish in Chromium, with made-up data.
 - The Linux build in a virtual display with real key presses and clicks: opening the bar, a Spanish command, History, one task, Delete all with its second press, switching the app language and copying a report.

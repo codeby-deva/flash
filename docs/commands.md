@@ -160,6 +160,8 @@ When the model targets the center of a supported button in the active window, Fl
 
 When Flash asks, check the app and exactly what it will click, type or send. **Allow** covers that one action. You can press it, say it or use the keys shown. Paying, deleting, running a command and clicking something Flash can’t read need a click or the keys, not your voice. The other button, **Stop** or 24 seconds without an answer cancels. Where global shortcuts work, **Esc** cancels too. After a button press it isn’t sure about, Flash stops rather than click twice.
 
+In the Rust build, saying it is enough: “send this to Ana” or “press Install” does that one step without a question. “Write to Ana” still asks before sending. Paying, deleting and running a command ask either way.
+
 **Settings → Ask before** has three choices. **Only when it matters** is the default for new setups. It asks before a step that could pay, send, share, delete, move or record something, or when Flash can’t tell. **Every click and keystroke** asks before nearly everything. **Never** doesn’t ask. If you had **Every click and keystroke** before 0.9.1, the update moves you to **Only when it matters** once and tells you. Choose it again and it stays. [What it can miss](../SECURITY.md#when-opensky-asks-first)
 
 Numbered selections always ask. Switching to another AI changes **Never** back to **Only when it matters**. Flash still checks the target and pauses if you take control or an action has no visible effect.

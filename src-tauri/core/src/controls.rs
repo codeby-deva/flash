@@ -107,7 +107,7 @@ pub fn shareable(name: &str) -> bool {
 }
 
 /// Letters and digits only, so “Save…”, “ save ” and “Save” are the same name.
-fn key(text: &str) -> String {
+pub(crate) fn key(text: &str) -> String {
     text.to_lowercase()
         .replace(['’', '\''], "")
         .split(|c: char| !c.is_alphanumeric())
