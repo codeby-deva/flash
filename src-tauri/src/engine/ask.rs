@@ -135,6 +135,7 @@ impl Engine {
         let (extra, headers) = providers::extras(&id);
         let asked = format!("{endpoint} {model}");
         let mut seen = Vec::new();
+        let apps = self.job.lock().unwrap().apps.clone();
         let mut replans = 0;
         for i in 0..MAX_TURNS {
             self.arm();
@@ -303,7 +304,7 @@ impl Engine {
                 self.answer(&shown);
                 return Ok(());
             }
-            let call = agent::accept_call(&reply, talking, &mut seen, label, scale)?;
+            let call = agent::accept_call(&reply, talking, &mut seen, label, scale, &apps)?;
             let acting = Instant::now();
             let (call_id, done) = (call.id.clone(), agent::ends(&call, text));
             let (result, again) = self.rest(call, early, &mut replans, pixels).await?;
@@ -349,7 +350,7 @@ impl Engine {
             return Ok(());
         }
         let checked = if early.ran < MAX_STEPS {
-            agent::steps(&json!([step]), scale)
+            agent::steps(&json!([step]), scale, &self.job.lock().unwrap().apps)
         } else {
             Err(format!("Expected 1–{MAX_STEPS} actions"))
         };
@@ -431,6 +432,12 @@ impl Engine {
             .or_else(platform::front_app)
             .filter(|app| !look.private.contains(&app.id));
         let mut parts = Vec::new();
+        let apps = self.job.lock().unwrap().apps.join(", ");
+        if !apps.is_empty() {
+            parts.push(format!(
+                "Installed apps this request names, which open can also open: {apps}"
+            ));
+        }
         let (note, share) = crate::with_store(&self.app, |s| {
             (
                 target.as_ref().and_then(|t| crate::app_note(s, &t.id)),
@@ -543,7 +550,7 @@ mod tests {
             };
             assert_eq!(*whole.borrow(), Some(true));
             let reply = agent::parse(Format::Chat, &body, "Test").unwrap();
-            let call = agent::accept_call(&reply, false, &mut vec![], "Test", Scale::Thousand);
+            let call = agent::accept_call(&reply, false, &mut vec![], "Test", Scale::Thousand, &[]);
             assert_eq!(call.unwrap().steps.len(), 2);
         });
     }

@@ -123,18 +123,18 @@ flowchart TD
 
 An AI has one tool, called `desktop`, and these are the only things it can do with it.
 
-| Action                                 | What it does                                                                        | Limits                                                                                                     |
-| -------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `open`                                 | Opens an app or one of five folders. In the Rust build, also a website in a new tab | Only names on [the list](app/commands.js), and a site’s name such as `youtube.com`. Never a longer address |
-| `move`                                 | Points the mouse somewhere, for menus that open on hover                            | Inside the main screen                                                                                     |
-| `click`, `double_click`, `right_click` | Clicks                                                                              | Inside the main screen                                                                                     |
-| `scroll`                               | Scrolls up or down                                                                  | 3,000 at most                                                                                              |
-| `press`                                | Presses keys, such as Command + C                                                   | Only keys on a fixed list                                                                                  |
-| `type`                                 | Types text                                                                          | 5,000 characters                                                                                           |
-| `label`, `box`, `line`                 | Points something out to you                                                         | They never click                                                                                           |
-| `copy_region`                          | Copies part of the screen to the clipboard                                          |                                                                                                            |
-| `record`                               | Records the screen without sound                                                    | 1 to 15 seconds                                                                                            |
-| `wait`                                 | Waits 400 milliseconds                                                              |                                                                                                            |
+| Action                                 | What it does                                                                        | Limits                                                                                                                                                                       |
+| -------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `open`                                 | Opens an app or one of five folders. In the Rust build, also a website in a new tab | Only names on [the list](app/commands.js), and a site’s name such as `youtube.com`. Never a longer address. In the Rust build, also an installed app that your request names |
+| `move`                                 | Points the mouse somewhere, for menus that open on hover                            | Inside the main screen                                                                                                                                                       |
+| `click`, `double_click`, `right_click` | Clicks                                                                              | Inside the main screen                                                                                                                                                       |
+| `scroll`                               | Scrolls up or down                                                                  | 3,000 at most                                                                                                                                                                |
+| `press`                                | Presses keys, such as Command + C                                                   | Only keys on a fixed list                                                                                                                                                    |
+| `type`                                 | Types text                                                                          | 5,000 characters                                                                                                                                                             |
+| `label`, `box`, `line`                 | Points something out to you                                                         | They never click                                                                                                                                                             |
+| `copy_region`                          | Copies part of the screen to the clipboard                                          |                                                                                                                                                                              |
+| `record`                               | Records the screen without sound                                                    | 1 to 15 seconds                                                                                                                                                              |
+| `wait`                                 | Waits 400 milliseconds                                                              |                                                                                                                                                                              |
 
 With every step, the AI must also say what the step causes: pay, delete, send, move, run, agree or nothing. That can only make Flash ask more often, never less.
 
@@ -259,18 +259,18 @@ Flash doesn’t have an AI of its own. You choose one, and you can change it whe
 
 ### Rules
 
-| Rule      | What must stay true                                                                                                                                                    |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **AI-1**  | The AI you have stays connected until the new one works.                                                                                                               |
-| **AI-2**  | A key is checked before it’s saved, with one small request that carries no voice, screen or request of yours.                                                          |
-| **AI-3**  | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another.                                                 |
-| **AI-4**  | Keys are encrypted by your system. If it can’t do that, Flash doesn’t save the key.                                                                                    |
-| **AI-5**  | Flash never switches to another AI by itself, and a failed ChatGPT request never turns into API charges.                                                               |
+| Rule      | What must stay true                                                                                                                                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **AI-1**  | The AI you have stays connected until the new one works.                                                                                                                                                                              |
+| **AI-2**  | A key is checked before it’s saved, with one small request that carries no voice, screen or request of yours.                                                                                                                         |
+| **AI-3**  | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another.                                                                                                                |
+| **AI-4**  | Keys are encrypted by your system. If it can’t do that, Flash doesn’t save the key.                                                                                                                                                   |
+| **AI-5**  | Flash never switches to another AI by itself, and a failed ChatGPT request never turns into API charges.                                                                                                                              |
 | **AI-6**  | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. In the Rust build, **Share button names** stays as you set it. |
-| **AI-7**  | Only models that can see pictures are offered. Your own server’s models are tried with a tiny test picture, never with your screen.                                    |
-| **AI-8**  | Servers on the internet need encryption (`https`). Servers on this computer and your home network don’t, but Flash warns you about the home network.                   |
-| **AI-9**  | Downloads are checked against a fingerprint built into the app. They continue where they stopped, and a file that doesn’t match is deleted.                            |
-| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Flash starts it read-only, so it can’t change files.                                                             |
+| **AI-7**  | Only models that can see pictures are offered. Your own server’s models are tried with a tiny test picture, never with your screen.                                                                                                   |
+| **AI-8**  | Servers on the internet need encryption (`https`). Servers on this computer and your home network don’t, but Flash warns you about the home network.                                                                                  |
+| **AI-9**  | Downloads are checked against a fingerprint built into the app. They continue where they stopped, and a file that doesn’t match is deleted.                                                                                           |
+| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Flash starts it read-only, so it can’t change files.                                                                                                                            |
 
 ### Screens
 
@@ -419,6 +419,8 @@ On a Mac and on Windows, voice works as soon as you install Flash. A speech prog
 
 **Why it feels quick.** Flash starts turning your words into text during the short pause at the end of your sentence. If you keep talking, it throws that away and waits. A built-in command such as “Scroll down” can run in [about a quarter of a second](docs/fast-voice.md).
 
+**Names in the Rust build.** It tells the Mac’s speech recognition to expect your projects and the apps you have installed, and corrects names that it still gets wrong. That list stays on your Mac, and your AI gets the corrected words.
+
 ### Rules
 
 | Rule        | What must stay true                                                                                                                                                                                  |
@@ -468,14 +470,14 @@ Flash understands many short requests by itself. They run at once, don’t need 
 
 ### Rules
 
-| Rule      | What must stay true                                                                                                                                                                                                                                                  |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece.                                                                                                                                        |
-| **CMD-2** | “Hey Flash”, “can you” and “please” are fine, but not needed. “Hey Flash” doesn’t turn on the microphone.                                                                                                                                                            |
-| **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that.                                                                                                                                                                   |
-| **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command.                                                                                                                                                                                          |
-| **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way.                                                                                                                                                                              |
-| **CMD-6** | `open` only starts apps on a fixed list. Flash never searches for a program by a name it was given. In the Rust build it also opens websites: well-known ones by name, others by their address. Only the site’s name, over https, and never one on your own network. |
+| Rule      | What must stay true                                                                                                                                                                                                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **CMD-1** | The whole sentence has to match. “Scroll down and then send it” isn’t a built-in command, so it goes to your AI in one piece.                                                                                                                                                                                                                                                              |
+| **CMD-2** | “Hey Flash”, “can you” and “please” are fine, but not needed. “Hey Flash” doesn’t turn on the microphone.                                                                                                                                                                                                                                                                                  |
+| **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that.                                                                                                                                                                                                                                                                                         |
+| **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command.                                                                                                                                                                                                                                                                                                                |
+| **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way.                                                                                                                                                                                                                                                                                                    |
+| **CMD-6** | `open` only starts apps on a fixed list. Flash never searches for a program by a name it was given. In the Rust build it also opens an app in your Applications folders, but only one that your own request names. An AI can’t pick another. It opens websites too: well-known ones by name, others by their address. Only the site’s name, over https, and never one on your own network. |
 
 ### Screens
 
@@ -493,23 +495,23 @@ Your AI needs to see the screen to help with it. Flash takes a picture of your m
 
 ### Rules
 
-| Rule      | What must stay true                                                                                                                                                                                         |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **SEE-1** | Only the main screen is shared. If Flash can’t tell which one that is, it shares nothing.                                                                                                                   |
-| **SEE-2** | Without a live conversation, a picture goes to the AI only when you ask for something and while that request runs.                                                                                          |
-| **SEE-3** | A live conversation keeps sharing while it listens, even when you’re quiet. Flash says so before it starts, and Stop ends it.                                                                               |
-| **SEE-4** | Pictures for the AI are never saved to disk by Flash.                                                                                                                                                       |
-| **SEE-5** | While a question is open, no new picture goes to the AI.                                                                                                                                                    |
-| **SEE-6** | Flash’s own pointer isn’t in the pictures.                                                                                                                                                                  |
+| Rule      | What must stay true                                                                                                                                                                                                                                                        |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **SEE-1** | Only the main screen is shared. If Flash can’t tell which one that is, it shares nothing.                                                                                                                                                                                  |
+| **SEE-2** | Without a live conversation, a picture goes to the AI only when you ask for something and while that request runs.                                                                                                                                                         |
+| **SEE-3** | A live conversation keeps sharing while it listens, even when you’re quiet. Flash says so before it starts, and Stop ends it.                                                                                                                                              |
+| **SEE-4** | Pictures for the AI are never saved to disk by Flash.                                                                                                                                                                                                                      |
+| **SEE-5** | While a question is open, no new picture goes to the AI.                                                                                                                                                                                                                   |
+| **SEE-6** | Flash’s own pointer isn’t in the pictures.                                                                                                                                                                                                                                 |
 | **SEE-7** | Flash can read the names of buttons in the window in front, to aim better. The names stay on your computer unless you turn on **Share button names**. It never reads what’s inside text or password fields. The Rust build shares them unless you turn it off: see SEE-11. |
 
 **In the Rust build**, private parts of a picture are painted black before it’s sent: password fields, card numbers, codes and keys, and every app you chose under **Settings → Privacy**. **Show only one app** covers everything except the app your request is about. **Settings → History → What your AI saw** shows the last picture exactly as it was sent.
 
-| Rule       | What must stay true                                                                  |
-| ---------- | ------------------------------------------------------------------------------------ |
-| **SEE-8**  | If Flash can’t check the screen for passwords, it sends no picture.                  |
-| **SEE-9**  | Flash never clicks in a part it covered, and never types in an app you keep private. |
-| **SEE-10** | The last picture is only in memory. It’s gone when Flash closes.                     |
+| Rule       | What must stay true                                                                                                                                                                                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **SEE-8**  | If Flash can’t check the screen for passwords, it sends no picture.                                                                                                                                                                                                                                        |
+| **SEE-9**  | Flash never clicks in a part it covered, and never types in an app you keep private.                                                                                                                                                                                                                       |
+| **SEE-10** | The last picture is only in memory. It’s gone when Flash closes.                                                                                                                                                                                                                                           |
 | **SEE-11** | With each picture, your AI also gets the names of buttons, links and list items in that app’s front window and its visible text, unless you turn off **Share button names**. Names can come from parts you’d have to scroll to. What’s inside fields, card numbers, codes, keys and private apps stay out. |
 
 A picture alone can’t say which Discord server an icon stands for. The app itself can. That’s why the Rust build sends both. It also waits for a web page to load before it looks, for 8 seconds at most after opening one and 3 seconds otherwise.
@@ -997,7 +999,7 @@ There are four different things here, and it helps to keep them apart.
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The app itself: menus, setup, settings | English, Spanish, Korean, Simplified Chinese and Traditional Chinese. It follows your system, and uses English for the rest. The Rust build has English and Spanish, and you can choose under **Settings → More → App language** |
 | Built-in commands                      | Full in English, more in Chinese, the everyday ones in Spanish in the Rust build, and [the most common phrases](app/phrases.json) in many others                                                                                 |
-| What you say and what the AI answers   | **Settings → Voice → Language**, or automatic. The Rust build starts in English. It depends on the speech program and your AI                                                                                                    |
+| What you say and what the AI answers   | **Settings → Voice → Language**, or automatic. In the Rust build, automatic means English and Spanish. It depends on the speech program and your AI                                                                              |
 | The guides                             | The README in [74 languages](docs/languages/README.md)                                                                                                                                                                           |
 
 ### Rules

@@ -74,7 +74,8 @@ impl Engine {
         mut steps: Vec<Step>,
         local_only: bool,
     ) -> Result<String, String> {
-        validate(&mut steps)?;
+        let apps = self.job.lock().unwrap().apps.clone();
+        validate_with(&mut steps, &apps)?;
         let count = steps.len();
         let mut result = String::new();
         for (index, step) in steps.into_iter().enumerate() {

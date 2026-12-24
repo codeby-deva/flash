@@ -12,6 +12,7 @@ pub mod cost;
 pub mod flows;
 pub mod focus;
 pub mod history;
+pub mod names;
 pub mod options;
 pub mod page;
 pub mod picture;
