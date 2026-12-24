@@ -41,7 +41,7 @@ A Claude or SuperGrok subscription can't be used here, because their terms don't
 
 ### Opening apps and websites
 
-"Open YouTube", "go to github.com" and "hey, can you open Claude Code?" run at once, without the AI. A website opens in a new tab of your usual browser and never replaces the page you're on. The AI can do the same. Flash only accepts a site's name over https (no pages, searches, sign-ins or ports, and nothing on your own network). The apps and well-known sites are fixed lists in `core/src/commands.rs`. "Claude Code" opens the Claude app, or claude.ai if the app isn't installed.
+"Open YouTube", "go to github.com" and "hey, can you open Claude Code?" run at once, without the AI. A website opens in a new tab of your usual browser and never replaces the page you're on. The AI can do the same. Flash only accepts a site's name over https (no pages, searches, sign-ins or ports, and nothing on your own network). The apps and well-known sites are fixed lists in `core/src/commands.rs`. Apps in your Applications folders also open, when you name them (see Voice). "Claude Code" opens the Claude app, or claude.ai if the app isn't installed.
 
 ### Clicking by name
 
@@ -119,9 +119,15 @@ Flash keeps listening after each request, also when one fails, so the next one c
 
 By default Flash refuses a language that has no on-device model, so the sound is never sent anywhere. Settings → Voice → "Use Apple's online recognition" (off by default) lets Apple's servers do it for such a language: the sound then goes to Apple while Flash listens. When the Mac has the model, Flash always uses it, even with this on.
 
+With both languages, the one you spoke last listens first. If it isn't clearly right, the other one hears the same sound again and the likelier text counts. That takes a moment longer, and at most 4 seconds. The sound stays in memory until then. A language your Mac has no speech model for is left out, and the terminal says so (`flash: not listening for …`).
+
+**Names.** Flash tells the recognizer which names to expect: the projects in `PROJECTS` in `core/src/names.rs`, the name you gave Flash, and the apps in your Applications folders, up to 100. When the recognizer has several ideas, one with a known name wins. Then Flash corrects what is still wrong, such as "grog build" or "open curser". The bar, commands and your AI only get the corrected text. To add a project, add it to `PROJECTS`, and what it's heard as to `HEARD`.
+
+**Opening apps.** "Open Cursor" or "Abre Cursor" opens any app in your Applications folders without an AI. In a longer request, the AI may open an installed app only if you named it. The list of apps stays on your Mac.
+
 macOS asks twice: once for the microphone, then once for speech recognition.
 
-When voice can't start, the bar says what's missing and offers "Fix it". That opens a check in setup (also at Settings → Voice → "Fix voice problems") that goes through the microphone permission, speech recognition, a connected microphone and the speech model for your language. Each problem has a button that fixes it: allow, open the right System Settings page (Microphone, Speech Recognition, Sound or Keyboard), switch to a language the Mac already has, or use Apple's online recognition. Flash checks again every 1.5 seconds, so it carries on by itself once Dictation's download ends or a switch is turned on. When Flash opens by itself and voice can't start, it stays quiet. In Settings → Voice → Language, Flash listens for English until you choose Spanish or "Automatic", which follows your Mac's language.
+When voice can't start, the bar says what's missing and offers "Fix it". That opens a check in setup (also at Settings → Voice → "Fix voice problems") that goes through the microphone permission, speech recognition, a connected microphone and the speech model for your language. Each problem has a button that fixes it: allow, open the right System Settings page (Microphone, Speech Recognition, Sound or Keyboard), switch to a language the Mac already has, or use Apple's online recognition. Flash checks again every 1.5 seconds, so it carries on by itself once Dictation's download ends or a switch is turned on. When Flash opens by itself and voice can't start, it stays quiet. In Settings → Voice → Language, "Automatic" is the default. On a Mac in English or Spanish it listens for both. On any other it follows your Mac's language.
 
 Tests for the logic that doesn't need a screen (commands, costs, review rules, providers, settings) run on any system:
 
@@ -141,6 +147,7 @@ cd src-tauri/core && cargo test
 | `core/src/options.rs`                                         | Settings validation                                          | `options.js`                                          |
 | `core/src/presets.rs`                                         | Services on the "API key" screen                             | `providers.js`                                        |
 | `core/src/chatgpt.rs`                                         | ChatGPT model list, sign-in check, unpacking Codex           | `codex.js`, `connector.js`                            |
+| `core/src/names.rs`                                           | Names speech recognition gets wrong, and installed apps      | –                                                     |
 | `core/src/speech.rs`                                          | Where a spoken request starts and ends, resampling to 16 kHz | `speech.js`                                           |
 | `core/src/focus.rs`                                           | Who has the keyboard, and what the shortcut does             | new                                                   |
 | `core/src/controls.rs`                                        | Which button a name means                                    | `controls/map.js`                                     |
@@ -205,7 +212,7 @@ On Linux, with a cross-compile for `aarch64-apple-darwin`:
 
 - `cargo check` and `cargo clippy` on the whole workspace: clean.
 - `cargo fmt --check`: clean.
-- `cargo test` in `core`: 136 passed. `cargo test -p flash`: 3 passed, with a slow stand-in server that shows the first step running before the answer ends.
+- `cargo test` in `core`: 146 passed. `cargo test -p flash`: 4 passed, with a slow stand-in server that shows the first step running before the answer ends.
 - `npm run check`: formatting and all tests of the shared pages.
 - Every new page in English and Spanish in Chromium, with made-up data.
 - The Linux build in a virtual display with real key presses and clicks: opening the bar, a Spanish command, History, one task, Delete all with its second press, switching the app language and copying a report.

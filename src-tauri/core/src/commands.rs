@@ -320,13 +320,21 @@ pub fn site(text: &str) -> Option<String> {
         .then(|| format!("https://{name}"))
 }
 
-/// What `open` may open: a listed app or folder, or a website.
-fn openable(text: &str) -> Option<String> {
+/// A listed app, folder or website, by any of its names.
+pub fn known(text: &str) -> bool {
+    openable(text, &[]).is_some()
+}
+
+/// What `open` may open: a listed app or folder, a website, or one of `apps`.
+fn openable(text: &str, apps: &[String]) -> Option<String> {
     let name = app_name(text);
     if app_names().contains(&name.as_str()) {
         return Some(name);
     }
-    named_site(&name).or_else(|| site(text))
+    crate::names::installed(text, apps)
+        .cloned()
+        .or_else(|| named_site(&name))
+        .or_else(|| site(text))
 }
 
 fn whitespace() -> &'static Regex {
@@ -383,6 +391,11 @@ fn integer(n: Option<f64>) -> Option<i64> {
 /// Check a whole batch before the first action. Normalizes app names and
 /// shortcuts in place.
 pub fn validate(steps: &mut [Step]) -> Result<(), String> {
+    validate_with(steps, &[])
+}
+
+/// The same, when the request names installed `apps` that may be opened too.
+pub fn validate_with(steps: &mut [Step], apps: &[String]) -> Result<(), String> {
     if steps.is_empty() || steps.len() > MAX_STEPS {
         return Err(format!("Expected 1–{MAX_STEPS} actions"));
     }
@@ -398,7 +411,7 @@ pub fn validate(steps: &mut [Step]) -> Result<(), String> {
             }
         }
         if a == "open" {
-            s.text = Some(openable(s.text()).ok_or("Unsupported app")?);
+            s.text = Some(openable(s.text(), apps).ok_or("Unsupported app")?);
         }
         if a == "press" {
             let chord = normalize_shortcut(s.text());
@@ -1008,6 +1021,16 @@ mod tests {
             steps(json!([{"action": "press", "text": "ctrl++a"}])).unwrap_err(),
             "Unsupported shortcut"
         );
+    }
+
+    #[test]
+    fn opens_an_installed_app_only_when_it_is_allowed() {
+        let mut list = vec![Step::with_text("open", "cursor")];
+        assert_eq!(validate(&mut list).unwrap_err(), "Unsupported app");
+        validate_with(&mut list, &["Cursor".to_string()]).unwrap();
+        assert_eq!(list[0].text(), "Cursor");
+        let mut other = vec![Step::with_text("open", "terminal")];
+        assert!(validate_with(&mut other, &["Cursor".to_string()]).is_err());
     }
 
     #[test]

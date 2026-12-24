@@ -360,9 +360,20 @@ pub fn apps() -> Vec<FrontApp> {
 /// A running app by the name on its icon.
 pub fn named(name: &str) -> Option<FrontApp> {
     let apps = NSWorkspace::sharedWorkspace().runningApplications();
-    let found = apps.iter().filter_map(|app| describe(&app));
     let wanted = name.trim_end_matches(".app");
-    found.into_iter().find(|app| app.name == wanted)
+    // Some call themselves something else than their file, such as “Code”.
+    let file = format!("/{wanted}.app");
+    let found = apps
+        .iter()
+        .find(|app| {
+            app.localizedName().is_some_and(|n| n.to_string() == wanted)
+                || app
+                    .bundleURL()
+                    .and_then(|url| url.path())
+                    .is_some_and(|path| path.to_string().trim_end_matches('/').ends_with(&file))
+        })
+        .and_then(|app| describe(&app));
+    found
 }
 
 /// The app that opens websites, if it's running.

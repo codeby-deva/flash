@@ -3,7 +3,8 @@
 //! The loop that sends requests and runs actions lives in the app crate.
 
 use crate::commands::{
-    finishes_safely, parse_steps, tool_description, tool_parameters, validate, Step, TOOL_NAME,
+    finishes_safely, parse_steps, tool_description, tool_parameters, validate, validate_with, Step,
+    TOOL_NAME,
 };
 use crate::picture::Scale;
 use crate::providers::Format;
@@ -369,7 +370,7 @@ pub const MOVED: &str = "The screen changed at the target before the click, so t
 
 /// Steps as a model wrote them, with its places turned into Flash's own. Every
 /// one of them has to make sense, or none of them do.
-pub fn steps(list: &Value, scale: Scale) -> Result<Vec<Step>, String> {
+pub fn steps(list: &Value, scale: Scale, apps: &[String]) -> Result<Vec<Step>, String> {
     let mut steps = parse_steps(list)?;
     for s in &mut steps {
         s.x = s.x.map(|v| scale.across(v));
@@ -377,7 +378,7 @@ pub fn steps(list: &Value, scale: Scale) -> Result<Vec<Step>, String> {
         s.y = s.y.map(|v| scale.down(v));
         s.h = s.h.map(|v| scale.down(v));
     }
-    validate(&mut steps)?;
+    validate_with(&mut steps, apps)?;
     Ok(steps)
 }
 
@@ -390,6 +391,7 @@ pub fn accept_call(
     seen: &mut Vec<String>,
     label: &str,
     scale: Scale,
+    apps: &[String],
 ) -> Result<Call, String> {
     if dialogue
         || reply.calls.len() != 1
@@ -405,7 +407,7 @@ pub fn accept_call(
     seen.push(call.id.clone());
     let parsed: Value = serde_json::from_str(&call.arguments)
         .map_err(|_| format!("Invalid tool arguments from {label}."))?;
-    let (steps, problem) = match self::steps(&parsed["steps"], scale) {
+    let (steps, problem) = match self::steps(&parsed["steps"], scale, apps) {
         Ok(steps) => (steps, None),
         Err(problem) => (Vec::new(), Some(problem)),
     };
@@ -568,7 +570,7 @@ mod tests {
             }]));
             let reply = parse(Format::Chat, &body, "X").unwrap();
             let scale = Scale::Pixels(1512, 982);
-            accept_call(&reply, false, &mut vec![], "X", scale).unwrap()
+            accept_call(&reply, false, &mut vec![], "X", scale, &[]).unwrap()
         };
         let step = &call(1134).steps[0];
         assert_eq!((step.x, step.y), (Some(750.0), Some(500.0)));
@@ -621,6 +623,7 @@ mod tests {
                 &mut vec![],
                 "X",
                 Scale::Thousand,
+                &[],
             )
             .unwrap()
         };
@@ -649,7 +652,7 @@ mod tests {
     fn opening_a_website_does_not_end_a_longer_request() {
         let call = |args: &str| Call {
             id: "c1".into(),
-            steps: steps(&serde_json::from_str(args).unwrap(), Scale::Thousand).unwrap(),
+            steps: steps(&serde_json::from_str(args).unwrap(), Scale::Thousand, &[]).unwrap(),
             done: true,
             problem: None,
         };
@@ -678,13 +681,13 @@ mod tests {
         }]));
         let reply = parse(Format::Chat, &body, "X").unwrap();
         let mut seen = vec![];
-        let call = accept_call(&reply, false, &mut seen, "X", Scale::Thousand).unwrap();
+        let call = accept_call(&reply, false, &mut seen, "X", Scale::Thousand, &[]).unwrap();
         assert_eq!(call.id, "c1");
         assert_eq!(call.steps[0].text(), "primary+l");
         assert!(!call.done);
         // The same id twice is refused.
         assert_eq!(
-            accept_call(&reply, false, &mut seen, "X", Scale::Thousand).unwrap_err(),
+            accept_call(&reply, false, &mut seen, "X", Scale::Thousand, &[]).unwrap_err(),
             "Paused · Duplicate tool request."
         );
         // Two calls, a wrong name or bad arguments are refused.
@@ -697,7 +700,8 @@ mod tests {
             false,
             &mut vec![],
             "X",
-            Scale::Thousand
+            Scale::Thousand,
+            &[],
         )
         .is_err());
         let shell =
@@ -707,7 +711,8 @@ mod tests {
             false,
             &mut vec![],
             "X",
-            Scale::Thousand
+            Scale::Thousand,
+            &[],
         )
         .is_err());
         let bad = chat_reply(
@@ -719,13 +724,14 @@ mod tests {
                 false,
                 &mut vec![],
                 "X",
-                Scale::Thousand
+                Scale::Thousand,
+                &[],
             )
             .unwrap_err(),
             "Invalid tool arguments from X."
         );
         // A conversation-only reply may not act.
-        assert!(accept_call(&reply, true, &mut vec![], "X", Scale::Thousand).is_err());
+        assert!(accept_call(&reply, true, &mut vec![], "X", Scale::Thousand, &[]).is_err());
     }
 
     #[test]

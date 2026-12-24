@@ -4,7 +4,8 @@
 use serde_json::{Map, Value};
 
 /// The language people speak and type, until they choose another in Settings.
-pub const DEFAULT_LANGUAGE: &str = "en";
+/// Automatic listens for English and Spanish.
+pub const DEFAULT_LANGUAGE: &str = "auto";
 
 fn language_code(value: &str) -> bool {
     value == "auto"

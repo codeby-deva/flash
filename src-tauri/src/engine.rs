@@ -14,7 +14,7 @@ use flash_core::picture::{self, Scale};
 use flash_core::{
     agent::{self, MAX_TURNS, MOVED},
     asks::Ask,
-    commands::{validate, Step},
+    commands::{validate_with, Step},
     cost::{cost, needs_hand},
     providers,
     review::{self, asks, mutates, needs_review, patch_matches, review_level},
@@ -71,6 +71,8 @@ pub struct Job {
     unseen: bool,
     started: Option<Instant>,
     pub task: flash_core::history::Task,
+    /// Installed apps the request names. They can be opened like the listed ones.
+    pub apps: Vec<String>,
     /// What can be put back, and how many steps can't.
     undo: Vec<act::Back>,
     lasting: usize,
@@ -372,6 +374,12 @@ impl Engine {
                 .lock()
                 .unwrap()
                 .matches(&input, &language, cfg!(target_os = "macos"));
+        let installed = act::blocking(crate::installed::names)
+            .await
+            .unwrap_or_default();
+        let step = step.or_else(|| {
+            flash_core::names::opens(&input, &installed).map(|app| Step::with_text("open", &app))
+        });
         let asked = flash_core::asks::parse(&input);
         let flow = crate::teach::find(&self.app, &input);
         let local = step.is_some() || asked.is_some() || flow.is_some();
@@ -407,6 +415,7 @@ impl Engine {
                     request: input.clone(),
                     ..Default::default()
                 },
+                apps: flash_core::names::mentioned(&input, &installed),
                 ..Default::default()
             };
             // Browsers need a moment before they describe a page.

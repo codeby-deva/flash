@@ -10,6 +10,7 @@
 mod capture;
 mod codex;
 mod engine;
+mod installed;
 mod modifiers;
 mod platform;
 mod review_window;
@@ -877,9 +878,9 @@ pub(crate) fn copy_image(app: &AppHandle, image: image::RgbaImage) -> Result<(),
         .map_err(|_| "Couldn’t copy the screenshot.".to_string())
 }
 
-/// Open a listed folder or app, or a website in a new tab of the browser the
-/// person uses. Names were validated against fixed lists, an address is only a
-/// site's name, and no shell is involved. `behind` keeps the person's app in
+/// Open a listed folder or app, an installed app the request named, or a
+/// website in a new tab of the browser the person uses. Names were validated
+/// against those lists, an address is only a site's name, and no shell is involved. `behind` keeps the person's app in
 /// front. Says which app it opened, or nothing for a website.
 pub(crate) fn open_program(name: &str, behind: bool) -> Result<Option<String>, String> {
     let folder = match name {
@@ -902,9 +903,15 @@ pub(crate) fn open_program(name: &str, behind: bool) -> Result<Option<String>, S
         command.arg(dir);
         opened = Some("Finder".to_string());
     } else {
-        let (mac, _) = commands::program(name).ok_or("Unsupported app")?;
-        command.args(["-a", mac]);
-        opened = Some(mac.to_string());
+        if let Some((mac, _)) = commands::program(name) {
+            command.args(["-a", mac]);
+            opened = Some(mac.to_string());
+        } else {
+            // An app the request named. Only one that is really there opens.
+            let path = installed::path(name).ok_or("Unsupported app")?;
+            command.arg("-a").arg(path);
+            opened = Some(name.to_string());
+        }
     }
     let status = command
         .stdin(std::process::Stdio::null())
@@ -1106,7 +1113,6 @@ fn settings(app: &AppHandle) -> Value {
                 .map(|p| p.name),
             "hears": "here",
             "language": language(s),
-            "languageDefault": options::DEFAULT_LANGUAGE,
             "languages": [
                 { "id": "en", "label": "English", "native": "English", "whisper": true, "examples": null, "status": null },
                 { "id": "es", "label": "Spanish", "native": "Español", "whisper": true, "examples": ["Desplázate hacia abajo"], "status": null },
